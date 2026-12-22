@@ -6,9 +6,18 @@ if (file('google-services.json').exists()) {
     apply plugin: 'com.google.gms.google-services'
 }
 
+// Bottom banner ad. The real AdMob IDs (public identifiers, not secrets) come from the build environment or gradle.properties.
+// Without them the Play Store build shows no banner; the test build always uses Google's public test IDs.
+def admobAppId = System.getenv('ADMOB_APP_ID') ?: (project.findProperty('ADMOB_APP_ID') ?: '')
+def admobBannerId = System.getenv('ADMOB_BANNER_ID') ?: (project.findProperty('ADMOB_BANNER_ID') ?: '')
+def hasAdmob = admobAppId && admobBannerId
+
 android {
     namespace 'com.teachingkishan.current'
     compileSdk 36
+    buildFeatures {
+        resValues true
+    }
 
     defaultConfig {
         applicationId 'com.teachingkishan.current'
@@ -16,6 +25,11 @@ android {
         targetSdk 36
         versionCode 1          // raise by 1 for every upload to Play Store; keep MainActivity.APP_VERSION the same number
         versionName '1.0'
+        manifestPlaceholders = [
+                adsMetaName : hasAdmob ? 'com.google.android.gms.ads.APPLICATION_ID' : 'com.google.android.gms.ads.INTEGRATION_MANAGER',
+                adsMetaValue: hasAdmob ? admobAppId : 'webview'
+        ]
+        resValue 'string', 'banner_unit', hasAdmob ? admobBannerId : ''
     }
     // The upload key comes from the build environment (GitHub secrets); it is never stored in this repository.
     def keystoreFile = System.getenv('UPLOAD_KEYSTORE_FILE')
@@ -30,6 +44,13 @@ android {
         }
     }
     buildTypes {
+        debug {
+            manifestPlaceholders = [
+                    adsMetaName : 'com.google.android.gms.ads.APPLICATION_ID',
+                    adsMetaValue: 'ca-app-pub-3940256099942544~3347511713'   // Google's sample app ID for testing
+            ]
+            resValue 'string', 'banner_unit', 'ca-app-pub-3940256099942544/9214589741'   // Google's test banner
+        }
         release {
             minifyEnabled false
             if (keystoreFile) signingConfig signingConfigs.release

@@ -16,6 +16,8 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
+import android.view.Gravity;
+import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowInsets;
 import android.webkit.CookieManager;
@@ -26,9 +28,15 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
+import android.widget.LinearLayout;
 import android.widget.Toast;
 import android.window.OnBackInvokedDispatcher;
 
+import com.google.android.gms.ads.AdListener;
+import com.google.android.gms.ads.AdRequest;
+import com.google.android.gms.ads.AdSize;
+import com.google.android.gms.ads.AdView;
+import com.google.android.gms.ads.LoadAdError;
 import com.google.android.gms.ads.MobileAds;
 import com.google.firebase.FirebaseApp;
 import com.google.firebase.messaging.FirebaseMessaging;
@@ -51,16 +59,23 @@ public class MainActivity extends Activity {
     private boolean loadError;   // the page load in progress hit an error
     private ConnectivityManager.NetworkCallback networkCallback;
     private String testHost;     // test builds only
+    private AdView banner;
 
     @Override
     protected void onCreate(Bundle saved) {
         super.onCreate(saved);
 
-        FrameLayout root = new FrameLayout(this);
+        // The page fills the screen; a banner ad, when one loads, sits in its own strip below the page.
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
         root.setBackgroundColor(BRAND);
         web = new WebView(this);
         web.setBackgroundColor(BRAND);
-        root.addView(web, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        root.addView(web, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+        FrameLayout adBox = new FrameLayout(this);
+        adBox.setVisibility(View.GONE);
+        adBox.setPadding(0, dp(4), 0, 0);
+        root.addView(adBox, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         setContentView(root);
 
         // From Android 15 the app draws behind the status and navigation bars: keep the page clear of them and of the keyboard.
@@ -144,6 +159,7 @@ public class MainActivity extends Activity {
         }
 
         web.requestFocus();
+        setupBanner(adBox);
         if (saved == null || web.restoreState(saved) == null) web.loadUrl(startUrl(getIntent()));
         web.postDelayed(this::setupNotifications, 4000);
     }
@@ -161,8 +177,54 @@ public class MainActivity extends Activity {
         web.saveState(out);
     }
 
+    private int dp(int value) {
+        return Math.round(value * getResources().getDisplayMetrics().density);
+    }
+
+    /** One small banner at the bottom. The strip stays hidden until an ad has actually loaded. */
+    private void setupBanner(FrameLayout box) {
+        String unit = getString(R.string.banner_unit);
+        if (unit.isEmpty()) return;
+        try {
+            MobileAds.initialize(this, status -> { });
+            AdView ad = new AdView(this);
+            ad.setAdUnitId(unit);
+            int widthDp = (int) (getResources().getDisplayMetrics().widthPixels / getResources().getDisplayMetrics().density);
+            ad.setAdSize(AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(this, widthDp));
+            ad.setAdListener(new AdListener() {
+                @Override
+                public void onAdLoaded() {
+                    box.setVisibility(View.VISIBLE);
+                }
+
+                @Override
+                public void onAdFailedToLoad(LoadAdError error) {
+                    box.setVisibility(View.GONE);
+                }
+            });
+            box.addView(ad, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL));
+            ad.loadAd(new AdRequest.Builder().build());
+            banner = ad;
+        } catch (Throwable ignored) {
+            // the app works without ads
+        }
+    }
+
+    @Override
+    protected void onPause() {
+        if (banner != null) banner.pause();
+        super.onPause();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (banner != null) banner.resume();
+    }
+
     @Override
     protected void onDestroy() {
+        if (banner != null) banner.destroy();
         if (networkCallback != null) {
             try {
                 getSystemService(ConnectivityManager.class).unregisterNetworkCallback(networkCallback);

@@ -33,6 +33,7 @@ adb shell "am start -W -n $APP/.MainActivity --es testUrl 'https://google.github
 
 # 4. dark mode
 adb shell am force-stop $APP; adb shell cmd uimode night yes; sleep 2
-adb shell am start -W -n $APP/.MainActivity; sleep 16; shot 8-dark-mode
+adb shell am start -W -n $APP/.MainActivity; sleep 18; shot 8-dark-mode-with-bottom-banner
+adb shell "am start -n $APP/.MainActivity --es link '#ca'"; sleep 5; adb shell input swipe 500 1600 500 600 400; sleep 3; shot 9-reading-with-bottom-banner
 adb logcat -d -s AndroidRuntime:E | tail -n 60 > shots/crash-log.txt
 ls -la shots

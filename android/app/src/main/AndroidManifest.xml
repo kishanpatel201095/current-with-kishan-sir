@@ -34,10 +34,10 @@
             </intent-filter>
         </service>
 
-        <!-- Google Mobile Ads is used only to connect ads on the website to this app (no AdMob app ID). -->
+        <!-- Google Mobile Ads: the AdMob app ID when one is set at build time, otherwise only the website-ads connection. -->
         <meta-data
-            android:name="com.google.android.gms.ads.INTEGRATION_MANAGER"
-            android:value="webview" />
+            android:name="${adsMetaName}"
+            android:value="${adsMetaValue}" />
 
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_channel_id"
