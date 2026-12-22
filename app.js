@@ -96,9 +96,12 @@ addEventListener("hashchange",()=>{clearInterval(timer);Q=null;snap();show(view(
 function snap(){window.claude?.hot?.snapshot?.(()=>({Q}))}
 
 /* ---------- home ---------- */
-/* Only the newest 50 Gujarat and 30 central recruitments are kept; the daily update trims the file the same way. */
-const JOB_CAP={gujarat:50,central:30};
-const liveJobs=s=>JOBS.jobs.filter(j=>j.scope===s).sort((a,b)=>(b.posted||"").localeCompare(a.posted||"")).slice(0,JOB_CAP[s]||30).filter(j=>!(j.last&&daysTo(j.last)<0));
+/* The newest 100 Gujarat and 60 central recruitments are kept; the daily update trims the file the same way.
+   A recruitment whose last date has passed stays in the list, shown in grey below the open ones. */
+const JOB_CAP={gujarat:100,central:60},JOB_PAGE=20;
+const jobsOf=s=>JOBS.jobs.filter(j=>j.scope===s).sort((a,b)=>(b.posted||"").localeCompare(a.posted||"")).slice(0,JOB_CAP[s]||60);
+const jobOver=j=>!!(j.last&&daysTo(j.last)<0);
+const liveJobs=s=>jobsOf(s).filter(j=>!jobOver(j));
 function renderHome(){
   $("today").textContent=new Date().toLocaleDateString("gu-IN",{weekday:"long",day:"numeric",month:"long"});
   $("streakN").textContent=streak();
@@ -203,23 +206,24 @@ function renderCA(){
 }
 
 /* ---------- new recruitment ---------- */
-let jScope="gujarat",jShown=[];
+let jScope="gujarat",jShown=[],jMore=JOB_PAGE;
 function renderBharti(){
   $("jScope").innerHTML=[["gujarat","ગુજરાત ભરતી"],["central","Central ભરતી"]].map(([k,n])=>`<button data-s="${k}" aria-pressed="${k===jScope}">${n}<b>${liveJobs(k).length}</b></button>`).join("");
-  const list=liveJobs(jScope).sort((a,b)=>(b.posted||"").localeCompare(a.posted||""));
+  const all=jobsOf(jScope),open=all.filter(j=>!jobOver(j)),over=all.filter(jobOver).sort((a,b)=>b.last.localeCompare(a.last));
+  const list=open.concat(over),left=list.length-jMore;
   const row=(k,v)=>v?`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`:"";
   jShown=[];
-  $("jList").innerHTML=list.map(j=>{
-    const isNew=j.posted&&daysTo(j.posted)>=-3,dl=j.last?daysTo(j.last):null;
+  $("jList").innerHTML=list.slice(0,jMore).map((j,i)=>{
+    const done=jobOver(j),isNew=!done&&j.posted&&daysTo(j.posted)>=-3,dl=j.last?daysTo(j.last):null;
     const last=j.lastTxt||(j.last?gDate(j.last):""),walk=j.mode.includes("વોક-ઇન");
-    return`<article class="job">
+    return`${done&&i===open.length?'<h2 class="jover">છેલ્લી તારીખ પૂરી થયેલી ભરતી</h2>':""}<article class="job${done?" over":""}">
       <div class="jtop">${jobIcon(j)}<div><div class="nh"><span class="pill s-${j.scope==="gujarat"?"gujarat":"world"}">${esc(j.org)}</span>${isNew?'<span class="pill new">નવી</span>':""}${j.vac?`<span class="vac"><b>${esc(j.vac)}</b> જગ્યા</span>`:""}</div>
       <h3>${esc(j.title)}</h3></div></div>
       <dl>${row("જગ્યાઓ",j.posts)}${row("લાયકાત",j.qual)}${row("વય મર્યાદા",j.age)}${row("અરજી",j.mode)}${row("શરૂઆત",j.start?gDate(j.start):"")}${row("ફી",j.fee)}</dl>
-      ${last?`<div class="last ${dl!==null&&dl<=3?"hot":""}"><span>${walk?"ઇન્ટરવ્યૂ":"છેલ્લી તારીખ"}</span><b>${esc(last)}</b>${dl!==null?`<em>${dl===0?"આજે":dl+" દિવસ બાકી"}</em>`:""}</div>`:""}
+      ${last?`<div class="last ${dl!==null&&dl<=3?"hot":""}"><span>${walk?"ઇન્ટરવ્યૂ":"છેલ્લી તારીખ"}</span><b>${esc(last)}</b>${dl!==null?`<em>${done?"તારીખ પૂરી":dl===0?"આજે":dl+" દિવસ બાકી"}</em>`:""}</div>`:""}
       ${!j.posts&&!j.qual&&!last?'<p class="small">પૂરી વિગત માટે જાહેરાત જુઓ.</p>':""}
-      <div class="jf">${j.posted?`<span class="small">જાહેર થઈ: ${esc(gDate(j.posted))}</span>`:"<span></span>"}<span class="jb"><button class="wa ic" data-n="${jShown.push(j)-1}" aria-label="આ ભરતી WhatsApp પર મોકલો">${SH}</button>${j.official?`<a class="btn sm" href="${esc(j.official)}" target="_blank" rel="noopener">વિગત અને અરજી</a>`:""}</span></div></article>`}).join("")
-    ||`<p class="box">${ready||JOBS.jobs.length?"આ વિભાગમાં હાલ કોઈ ચાલુ ભરતી નથી.":"લોડ થઈ રહ્યું છે…"}</p>`;
+      <div class="jf">${j.posted?`<span class="small">જાહેર થઈ: ${esc(gDate(j.posted))}</span>`:"<span></span>"}<span class="jb">${done?"":`<button class="wa ic" data-n="${jShown.push(j)-1}" aria-label="આ ભરતી WhatsApp પર મોકલો">${SH}</button>`}${j.official?`<a class="btn sm" href="${esc(j.official)}" target="_blank" rel="noopener">${done?"વિગત જુઓ":"વિગત અને અરજી"}</a>`:""}</span></div></article>`}).join("")+(left>0?`<button class="btn jmore" data-more="1">વધુ ભરતી બતાવો (${left} બાકી)</button>`:"")
+    ||`<p class="box">${ready||JOBS.jobs.length?"આ વિભાગમાં હાલ કોઈ ભરતી નથી.":"લોડ થઈ રહ્યું છે…"}</p>`;
   $("jUpd").textContent=JOBS.updated?"છેલ્લે અપડેટ: "+gDate(JOBS.updated)+" · ":"";
 }
 
@@ -468,7 +472,7 @@ onBtn("caScope",b=>{caScope=b.dataset.s;renderCA()});
 onBtn("caList",b=>{const x=caShown[+b.dataset.n];if(!x)return;
   if(b.classList.contains("wa"))return waShare("📰 *"+x.it.title+"*\n\n"+x.it.news+"\n\n📲 રોજના કરંટ અફેર્સ, PDF અને નવી ભરતી માટે Current With Kishan Sir એપ:");
   const k=x.d+"|"+x.it.title;if(S.saved[k])delete S.saved[k];else S.saved[k]={d:x.d,it:x.it};save();renderCA()});
-onBtn("jScope",b=>{jScope=b.dataset.s;renderBharti()});
+onBtn("jScope",b=>{jScope=b.dataset.s;jMore=JOB_PAGE;renderBharti()});
 onBtn("fTabs",b=>{fTab=b.dataset.t;renderPdf()});
 onBtn("mTabs",b=>{mSub=b.dataset.s;renderMcq()});
 onBtn("mTests",b=>{const t=mShown[+b.dataset.i];if(t)start({id:t.id,title:mSub+" · "+t.name,qs:shuffle(t.qs),mode:"test",total:t.qs.length*45,back:"mcq"})});
@@ -555,7 +559,8 @@ async function checkNotice(){
   }
 }
 
-onBtn("jList",b=>{const j=jShown[+b.dataset.n];if(!j||!b.classList.contains("wa"))return;
+onBtn("jList",b=>{if(b.dataset.more){jMore+=JOB_PAGE;renderBharti();return}
+  const j=jShown[+b.dataset.n];if(!j||!b.classList.contains("wa"))return;
   const last=j.lastTxt||(j.last?gDate(j.last):"");
   waShare(["📢 *"+j.org+" ભરતી*",j.title,j.vac?"જગ્યા: "+j.vac:"",j.qual?"લાયકાત: "+j.qual:"",last?(j.mode.includes("વોક-ઇન")?"ઇન્ટરવ્યૂ: ":"છેલ્લી તારીખ: ")+last:"","","📲 પૂરી વિગત અને બીજી નવી ભરતી માટે Current With Kishan Sir એપ:"].filter((l,i)=>l||i===5).join("\n"))});
 window.addEventListener("offline",()=>toast("ઇન્ટરનેટ નથી. છેલ્લે આવેલી માહિતી દેખાશે."));
