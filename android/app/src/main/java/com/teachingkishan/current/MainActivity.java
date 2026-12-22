@@ -1,0 +1,211 @@
+package com.teachingkishan.current;
+
+import android.Manifest;
+import android.app.Activity;
+import android.app.DownloadManager;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
+import android.graphics.Insets;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.os.Environment;
+import android.view.ViewGroup;
+import android.view.WindowInsets;
+import android.webkit.URLUtil;
+import android.webkit.WebResourceError;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.widget.FrameLayout;
+import android.widget.Toast;
+import android.window.OnBackInvokedDispatcher;
+
+import com.google.firebase.FirebaseApp;
+import com.google.firebase.messaging.FirebaseMessaging;
+
+/**
+ * The whole app is the website. This screen shows it, opens other sites and apps outside,
+ * downloads PDFs, and sets up notifications.
+ */
+public class MainActivity extends Activity {
+    /** Same number as versionCode. It is added to the user agent as CWKS/n so the website can show "update the app". */
+    static final int APP_VERSION = 1;
+    static final String HOST = "current.teachingkishan.com";
+    static final String HOME = "https://" + HOST + "/";
+    static final String CHANNEL = "updates";
+    static final String[] TOPICS = {"ca", "bharti", "test"};
+    private static final int BRAND = 0xFF101C80;
+
+    private WebView web;
+    private boolean failed;
+
+    @Override
+    protected void onCreate(Bundle saved) {
+        super.onCreate(saved);
+
+        FrameLayout root = new FrameLayout(this);
+        root.setBackgroundColor(BRAND);
+        web = new WebView(this);
+        web.setBackgroundColor(BRAND);
+        root.addView(web, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        setContentView(root);
+
+        // From Android 15 the app draws behind the status and navigation bars: keep the page clear of them and of the keyboard.
+        root.setOnApplyWindowInsetsListener((v, insets) -> {
+            if (Build.VERSION.SDK_INT >= 30) {
+                Insets i = insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime());
+                v.setPadding(i.left, i.top, i.right, i.bottom);
+                return WindowInsets.CONSUMED;
+            }
+            v.setPadding(insets.getSystemWindowInsetLeft(), insets.getSystemWindowInsetTop(),
+                    insets.getSystemWindowInsetRight(), insets.getSystemWindowInsetBottom());
+            return insets.consumeSystemWindowInsets();
+        });
+
+        WebSettings s = web.getSettings();
+        s.setJavaScriptEnabled(true);
+        s.setDomStorageEnabled(true);
+        s.setDatabaseEnabled(true);
+        s.setSupportMultipleWindows(false);
+        s.setUserAgentString(s.getUserAgentString() + " CWKS/" + APP_VERSION);
+
+        web.setWebViewClient(new WebViewClient() {
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                Uri u = request.getUrl();
+                if (isOurs(u)) {
+                    if (!isPdf(u)) return false;
+                    download(u);
+                    return true;
+                }
+                openOutside(u);
+                return true;
+            }
+
+            @Override
+            public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
+                if (request.isForMainFrame()) showOffline();
+            }
+
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                if (url != null && url.startsWith(HOME)) failed = false;
+            }
+        });
+        web.setDownloadListener((url, userAgent, contentDisposition, mimeType, contentLength) -> download(Uri.parse(url)));
+
+        if (Build.VERSION.SDK_INT >= 33) {
+            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::goBack);
+        }
+
+        if (saved == null || web.restoreState(saved) == null) web.loadUrl(startUrl(getIntent()));
+        web.postDelayed(this::setupNotifications, 4000);
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        if (linkOf(intent) != null) web.loadUrl(startUrl(intent));
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle out) {
+        super.onSaveInstanceState(out);
+        web.saveState(out);
+    }
+
+    @Override
+    public void onBackPressed() {
+        goBack();
+    }
+
+    private void goBack() {
+        if (!failed && web.canGoBack()) web.goBack();
+        else finish();
+    }
+
+    /** A notification carries link = "#ca", "#bharti" or "#mcq": the screen to open. */
+    private static String linkOf(Intent intent) {
+        String link = intent == null ? null : intent.getStringExtra("link");
+        return link != null && link.matches("#[a-z]{2,12}") ? link : null;
+    }
+
+    private static String startUrl(Intent intent) {
+        String link = linkOf(intent);
+        return link == null ? HOME : HOME + link;
+    }
+
+    private static boolean isOurs(Uri u) {
+        return "https".equals(u.getScheme()) && HOST.equals(u.getHost());
+    }
+
+    private static boolean isPdf(Uri u) {
+        String p = u.getPath();
+        return p != null && p.toLowerCase().endsWith(".pdf");
+    }
+
+    /** WhatsApp, YouTube, Play Store, official recruitment sites and everything else open in their own app or the browser. */
+    private void openOutside(Uri u) {
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW, u).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        } catch (Exception e) {
+            Toast.makeText(this, "આ link ખોલી શકાઈ નથી.", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void download(Uri u) {
+        if (Build.VERSION.SDK_INT >= 29 && isOurs(u)) {
+            try {
+                String name = URLUtil.guessFileName(u.toString(), null, "application/pdf");
+                DownloadManager.Request q = new DownloadManager.Request(u);
+                q.setMimeType("application/pdf");
+                q.setTitle(name);
+                q.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
+                q.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, name);
+                ((DownloadManager) getSystemService(DOWNLOAD_SERVICE)).enqueue(q);
+                Toast.makeText(this, "PDF ડાઉનલોડ થઈ રહી છે. Downloads ફોલ્ડરમાં મળશે.", Toast.LENGTH_LONG).show();
+                return;
+            } catch (Exception ignored) {
+                // fall through to the browser
+            }
+        }
+        openOutside(u);
+    }
+
+    private void showOffline() {
+        failed = true;
+        String html = "<!doctype html><meta name=viewport content='width=device-width,initial-scale=1'>"
+                + "<body style=\"margin:0;min-height:100vh;display:grid;place-content:center;justify-items:center;gap:14px;"
+                + "text-align:center;font:18px sans-serif;color:#fff;background:#101c80;padding:24px;box-sizing:border-box\">"
+                + "<div style='font-size:23px;font-weight:700'>ઇન્ટરનેટ જોડાણ નથી</div>"
+                + "<div>ઇન્ટરનેટ ચાલુ કરીને ફરી પ્રયત્ન કરો.</div>"
+                + "<a href='" + HOME + "' style='margin-top:10px;background:#ff8a00;color:#3a1a00;font-weight:700;"
+                + "text-decoration:none;padding:14px 28px;border-radius:16px'>ફરી પ્રયત્ન કરો</a></body>";
+        web.loadDataWithBaseURL(null, html, "text/html", "UTF-8", null);
+    }
+
+    private void setupNotifications() {
+        if (isFinishing()) return;
+        if (Build.VERSION.SDK_INT >= 26) {
+            NotificationChannel ch = new NotificationChannel(CHANNEL, "રોજના અપડેટ", NotificationManager.IMPORTANCE_DEFAULT);
+            ch.setDescription("કરંટ અફેર્સ, નવી ભરતી અને ટેસ્ટની સૂચના");
+            getSystemService(NotificationManager.class).createNotificationChannel(ch);
+        }
+        if (FirebaseApp.getApps(this).isEmpty()) return; // built without google-services.json
+        for (String topic : TOPICS) FirebaseMessaging.getInstance().subscribeToTopic(topic);
+        if (Build.VERSION.SDK_INT >= 33
+                && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            SharedPreferences prefs = getSharedPreferences("app", MODE_PRIVATE);
+            if (!prefs.getBoolean("askedNotifications", false)) {
+                prefs.edit().putBoolean("askedNotifications", true).apply();
+                requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 1);
+            }
+        }
+    }
+}
