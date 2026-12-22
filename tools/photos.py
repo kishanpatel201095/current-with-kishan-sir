@@ -54,6 +54,9 @@ def lookup(name):
     return {"src": src, "credit": credit, "page": info.get("descriptionurl", ""), "alt": ""}, "ok"
 
 
+LOG = []
+
+
 def main():
     files = sys.argv[1:] or sorted(glob.glob(os.path.join(ROOT, "ca", "*.json")))
     for path in files:
@@ -75,7 +78,8 @@ def main():
                 img, why = lookup(name)
             except Exception as e:  # network or API trouble: leave the item without a photo
                 img, why = None, f"lookup failed: {e}"
-            print(f"{os.path.basename(path)} | {name} | {why}")
+            LOG.append(f"{os.path.basename(path)} | {name} | {why}")
+            print(LOG[-1])
             if img:
                 img["alt"] = alt[:120]
                 item["img"] = img
@@ -83,6 +87,9 @@ def main():
             with open(path, "w", encoding="utf-8") as f:
                 json.dump(doc, f, ensure_ascii=False, indent=1)
                 f.write("\n")
+    if LOG:  # what happened to each proposed photo in the last run (kept in the repository so it can be read later)
+        with open(os.path.join(ROOT, "ca", "photos-log.txt"), "w", encoding="utf-8") as f:
+            f.write("\n".join(LOG) + "\n")
 
 
 if __name__ == "__main__":
