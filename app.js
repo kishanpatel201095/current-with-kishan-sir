@@ -19,7 +19,7 @@ let S={papers:{},pdfs:[],history:[],wrong:{},okq:{},saved:{},days:[],plan:{},gam
 try{const raw=localStorage.getItem(KEY);if(raw)Object.assign(S,JSON.parse(raw))}catch(e){}
 function defaults(){
   S.plan=Object.assign({date:"",hours:4,done:{}},S.plan);
-  S.game=Object.assign({tl:0,rf:0},S.game);
+  S.game=Object.assign({tl:0,rf:0,mm:0,tp:0,sm:0},S.game);
   for(const k of["papers","wrong","okq","saved"])S[k]=S[k]||{};
   for(const k of["pdfs","history","days"])if(!Array.isArray(S[k]))S[k]=[];
 }
@@ -64,8 +64,8 @@ function normJobs(d){
 function normPdf(d){
   if(!d)return null;
   const ok=f=>/^pdf\/[\w.-]+\.pdf$/.test(f||"");
-  return{daily:(Array.isArray(d.daily)?d.daily:[]).filter(x=>x&&isISO(x.date)&&ok(x.file)).map(x=>({date:x.date,file:x.file,n:+x.n||0})).sort((a,b)=>b.date.localeCompare(a.date)),
-    monthly:(Array.isArray(d.monthly)?d.monthly:[]).filter(x=>x&&/^\d{4}-\d{2}$/.test(x.month||"")&&ok(x.file)).map(x=>({month:x.month,file:x.file,n:+x.n||0})).sort((a,b)=>b.month.localeCompare(a.month))};
+  return{daily:(Array.isArray(d.daily)?d.daily:[]).filter(x=>x&&isISO(x.date)&&ok(x.file)).map(x=>({date:x.date,file:x.file,n:+x.n||0})).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,50),
+    monthly:(Array.isArray(d.monthly)?d.monthly:[]).filter(x=>x&&/^\d{4}-\d{2}$/.test(x.month||"")&&ok(x.file)).map(x=>({month:x.month,file:x.file,n:+x.n||0})).sort((a,b)=>b.month.localeCompare(a.month)).slice(0,12)};
 }
 const caDates=()=>Object.keys(CA).filter(isISO).sort().reverse();
 const inScope=(it,s)=>s==="world"||it.scope===s||(s==="india"&&it.scope==="gujarat");
@@ -226,10 +226,12 @@ function renderPlanner(){
 /* ---------- games ---------- */
 let tl=[],tlDone=false,rf=null,rfT=null;
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
-function gPanel(p){for(const id of["gMenu","gTlBox","gRfBox"])$(id).hidden=id!==p;window.scrollTo(0,0)}
+function gPanel(p){for(const id of["gMenu","gTlBox","gRfBox","gMmBox","gTpBox","gSmBox"])$(id).hidden=id!==p;window.scrollTo(0,0)}
 function renderGames(){
   clearInterval(rfT);
   $("gTlBest").textContent=S.game.tl+" રાઉન્ડ પૂરા સાચા";$("gRfBest").textContent="શ્રેષ્ઠ સ્કોર "+S.game.rf;
+  $("gMmBest").textContent=S.game.mm?"રેકોર્ડ: "+S.game.mm+" ચાલ":"હજુ રમ્યા નથી";
+  $("gTpBest").textContent="શ્રેષ્ઠ: લેવલ "+S.game.tp+" / 10";$("gSmBest").textContent="શ્રેષ્ઠ સ્કોર "+S.game.sm;
   gPanel("gMenu");
 }
 function tlNew(){tl=shuffle(TK.events).slice(0,5);tlDone=false;$("tlMsg").textContent="";tlDraw()}
@@ -261,6 +263,77 @@ function rfEnd(){
   clearInterval(rfT);$("rfTrue").disabled=$("rfFalse").disabled=true;$("rfAgain").hidden=false;
   const best=rf.score>S.game.rf;if(best){S.game.rf=rf.score;save()}
   $("rfMsg").className="note";$("rfMsg").textContent="સમય પૂરો! "+rf.n+" માંથી "+rf.score+" સાચા."+(best?" નવો શ્રેષ્ઠ સ્કોર!":"");
+}
+
+/* જોડી મેળવો (memory match) */
+let mm=null;
+function mmNew(){
+  const ps=shuffle(TK.pairs).slice(0,6);
+  mm={cards:shuffle(ps.flatMap((p,i)=>[{k:i,t:p[0]},{k:i,t:p[1]}])),open:[],done:[],moves:0,lock:false};
+  $("mmMsg").textContent="";mmDraw();
+}
+function mmDraw(){
+  $("mmGrid").innerHTML=mm.cards.map((c,i)=>{const ok=mm.done.includes(i),up=ok||mm.open.includes(i);return`<button data-i="${i}" class="${ok?"ok":up?"up":""}" ${up?"disabled":""}>${up?esc(c.t):"?"}</button>`}).join("");
+  $("mmMoves").textContent=mm.moves;$("mmLeft").textContent=(mm.cards.length-mm.done.length)/2;
+}
+function mmPick(i){
+  if(mm.lock||mm.open.includes(i)||mm.done.includes(i))return;
+  mm.open.push(i);
+  if(mm.open.length===2){
+    mm.moves++;const[a,b]=mm.open;
+    if(mm.cards[a].k===mm.cards[b].k){
+      mm.done.push(a,b);mm.open=[];
+      if(mm.done.length===mm.cards.length){const best=!S.game.mm||mm.moves<S.game.mm;if(best){S.game.mm=mm.moves;save()}$("mmMsg").textContent="બધી જોડી મળી ગઈ! "+mm.moves+" ચાલમાં."+(best?" નવો રેકોર્ડ!":"")}
+    }else{mm.lock=true;const cur=mm;setTimeout(()=>{cur.open=[];cur.lock=false;if(mm===cur&&!$("gMmBox").hidden)mmDraw()},900)}
+  }
+  mmDraw();
+}
+
+/* ટોપર ચેલેન્જ (10 levels, one wrong answer ends, two lifelines) */
+let tp=null;
+function tpNew(){tp={qs:shuffle(TK.bank),i:0,lv:0,ff:true,sw:true,hide:[],over:false};$("tpMsg").textContent="";$("tpMsg").className="note";tpDraw()}
+function tpDraw(){
+  const q=tp.qs[tp.i];
+  $("tpLv").innerHTML=[...Array(10)].map((_,k)=>`<i class="${k<tp.lv?"on":k===tp.lv&&!tp.over?"cur":""}"></i>`).join("");
+  $("tpNo").textContent="લેવલ "+Math.min(tp.lv+1,10)+" / 10";
+  $("tpQ").textContent=q.q;
+  $("tpOpts").innerHTML=q.options.map((o,k)=>tp.hide.includes(k)?"":`<button data-k="${k}" class="${tp.over&&k===q.answer?"ok":""}" ${tp.over?"disabled":""}><span>${L[k]}</span>${esc(o)}</button>`).join("");
+  $("tp50").disabled=!tp.ff||tp.over;$("tpSw").disabled=!tp.sw||tp.over;$("tpAgain").hidden=!tp.over;
+}
+function tpEnd(t){tp.over=true;if(tp.lv>S.game.tp){S.game.tp=tp.lv;save()}$("tpMsg").textContent=t;$("tpMsg").className="note";tpDraw()}
+function tpPick(k){
+  if(tp.over)return;const q=tp.qs[tp.i];
+  if(k!==q.answer)return tpEnd("ખોટો જવાબ. સાચો જવાબ: "+q.options[q.answer]+". તમે "+tp.lv+" લેવલ પાર કર્યા.");
+  tp.lv++;
+  if(tp.lv>=10)return tpEnd("શાબાશ, તમે ટોપર! દસે દસ લેવલ પાર.");
+  tp.i++;tp.hide=[];$("tpMsg").textContent="સાચું! હવે લેવલ "+(tp.lv+1)+".";$("tpMsg").className="note ok-t";tpDraw();
+}
+
+/* સ્પીડ મેથ (60 seconds of mental maths) */
+let sm=null;
+function smMake(){
+  const r=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),t=r(0,4);let q,a;
+  if(t===0){const x=r(12,99),y=r(12,99);q=x+" + "+y;a=x+y}
+  else if(t===1){const x=r(40,150),y=r(11,x-5);q=x+" − "+y;a=x-y}
+  else if(t===2){const x=r(3,19),y=r(3,12);q=x+" × "+y;a=x*y}
+  else if(t===3){const p=rnd([10,20,25,50]),n=r(2,30)*20;q=n+" ના "+p+"%";a=n*p/100}
+  else{const x=r(11,25);q=x+" નો વર્ગ";a=x*x}
+  const set=new Set([a]);while(set.size<4){const v=a+rnd([-10,-5,-2,-1,1,2,5,10]);if(v>0)set.add(v)}
+  return{q,a,o:shuffle([...set])};
+}
+function smDraw(){$("smTime").textContent=sm.left;$("smScore").textContent=sm.score;$("smQ").textContent=sm.cur.q+" = ?";$("smOpts").innerHTML=sm.cur.o.map(v=>`<button data-v="${v}" ${sm.left<=0?"disabled":""}>${v}</button>`).join("")}
+function smStart(){
+  clearInterval(rfT);sm={left:60,score:0,n:0,cur:smMake()};$("smMsg").textContent="";$("smMsg").className="note";$("smAgain").hidden=true;smDraw();
+  rfT=setInterval(()=>{sm.left--;$("smTime").textContent=sm.left;if(sm.left<=0)smEnd()},1000);
+}
+function smAns(v){
+  if(!sm||sm.left<=0)return;const ok=v===sm.cur.a;sm.n++;if(ok)sm.score++;
+  $("smMsg").textContent=ok?"સાચું!":"ખોટું — "+sm.cur.q+" = "+sm.cur.a;$("smMsg").className="note "+(ok?"ok-t":"bad-t");
+  sm.cur=smMake();smDraw();
+}
+function smEnd(){
+  clearInterval(rfT);const best=sm.score>S.game.sm;if(best){S.game.sm=sm.score;save()}
+  smDraw();$("smAgain").hidden=false;$("smMsg").className="note";$("smMsg").textContent="સમય પૂરો! "+sm.n+" માંથી "+sm.score+" સાચા."+(best?" નવો શ્રેષ્ઠ સ્કોર!":"");
 }
 
 /* ---------- MCQ engine: A–D plus E (Not Attempted); +1, −0.25, 0 ---------- */
@@ -363,6 +436,18 @@ $("tlNext").addEventListener("click",tlNew);
 $("rfTrue").addEventListener("click",()=>rfAns(true));
 $("rfFalse").addEventListener("click",()=>rfAns(false));
 $("rfAgain").addEventListener("click",rfStart);
+$("gMm").addEventListener("click",()=>{gPanel("gMmBox");mmNew()});
+$("gTp").addEventListener("click",()=>{gPanel("gTpBox");tpNew()});
+$("gSm").addEventListener("click",()=>{gPanel("gSmBox");smStart()});
+for(const b of document.querySelectorAll(".gback"))b.addEventListener("click",renderGames);
+onBtn("mmGrid",b=>mmPick(+b.dataset.i));
+$("mmNew").addEventListener("click",mmNew);
+onBtn("tpOpts",b=>tpPick(+b.dataset.k));
+$("tp50").addEventListener("click",()=>{const q=tp.qs[tp.i];tp.hide=shuffle([0,1,2,3].filter(k=>k!==q.answer&&k<q.options.length)).slice(0,2);tp.ff=false;tpDraw()});
+$("tpSw").addEventListener("click",()=>{tp.i++;tp.hide=[];tp.sw=false;tpDraw()});
+$("tpAgain").addEventListener("click",tpNew);
+onBtn("smOpts",b=>smAns(+b.dataset.v));
+$("smAgain").addEventListener("click",smStart);
 
 onBtn("opts",b=>pick(+b.dataset.k));
 onBtn("pal",b=>{Q.i=+b.dataset.i;renderQ();snap()});
