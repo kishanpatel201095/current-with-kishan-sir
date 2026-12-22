@@ -190,6 +190,11 @@ function renderMcq(){
   $("mName").textContent=mSub;$("mCount").textContent=qs.length;
   $("mOk").textContent=ok+"/"+qs.length+" પ્રશ્ન સાચા કર્યા";$("mBar").style.width=(qs.length?ok/qs.length*100:0)+"%";
   $("mAll").innerHTML=TK.subjects.map(s=>{const a=TK.bank.filter(q=>q.sub===s),o=a.filter(q=>S.okq[qid(q)]).length;return`<div class="sb"><span>${esc(s)}</span><div class="bar"><i style="width:${a.length?o/a.length*100:0}%"></i></div><b>${o}/${a.length}</b></div>`}).join("");
+  const n=Math.min(+$("mNum").value,qs.length);
+  $("mInfo").textContent=qs.length?"ટેસ્ટ: "+n+" પ્રશ્ન · "+Math.ceil(n*45/60)+" મિનિટ · ખોટા જવાબ પર −"+NEG:"આ વિષયમાં હજુ પ્રશ્નો નથી.";
+  $("mTest").disabled=$("mPractice").disabled=!qs.length;
+  const hs=S.history.filter(x=>x.mode==="test"&&/^(subtest-|mock$)/.test(x.set||"")).slice(-6).reverse();
+  $("mHist").innerHTML=hs.length?hs.map(x=>`<div class="sb th"><span>${esc(x.set==="mock"?"મિશ્ર વિષય":x.set.slice(8))}<small>${esc(new Date(x.at).toLocaleDateString("gu-IN",{day:"numeric",month:"short"}))}</small></span><div class="bar"><i style="width:${Math.max(0,x.score/x.total*100)}%"></i></div><b>${fmt(x.score)}/${x.total}</b></div>`).join(""):'<p class="small">હજુ કોઈ ટેસ્ટ આપ્યો નથી. ઉપર વિષય પસંદ કરીને પહેલો ટેસ્ટ આપો.</p>';
   const w=Object.keys(S.wrong).length;
   $("wrongTxt").textContent=w?w+" પ્રશ્નો ફરી કરવાના બાકી છે.":"હજુ કોઈ ભૂલ નથી.";$("revBtn").hidden=!w;
 }
@@ -203,22 +208,14 @@ function renderPapers(){
   $("pList").innerHTML=all.map((p,i)=>pExam&&p.exam!==pExam?"":`<div class="rowc"><div><b>${esc(p.title||(p.exam+" "+p.year))}</b><div class="small">${esc([p.exam,p.year,p.questions.length+" પ્રશ્ન"].filter(Boolean).join(" · "))}</div></div><div class="pb"><button data-i="${i}" data-m="practice" class="sm">પ્રેક્ટિસ</button><button data-i="${i}" data-m="test" class="sm ghost">ટેસ્ટ</button></div></div>`).join("");
 }
 
-/* ---------- mock test ---------- */
-let tSel=new Set(TK.subjects);
-function renderTest(){
-  $("tSubs").innerHTML=TK.subjects.map(s=>`<button class="chip" data-s="${esc(s)}" aria-pressed="${tSel.has(s)}">${esc(s)}</button>`).join("");
-  const pool=TK.bank.filter(q=>tSel.has(q.sub)).length,n=Math.min(+$("tCount").value,pool);
-  $("tInfo").textContent=pool?n+" પ્રશ્ન · "+Math.ceil(n*45/60)+" મિનિટ · સાચો +1 · ખોટો −"+NEG+" · E (Not Attempted) 0":"ઓછામાં ઓછો એક વિષય પસંદ કરો.";
-  $("tStart").disabled=!pool;
-  const h=S.history.filter(x=>x.mode==="test").slice(-5).reverse();
-  $("tHist").innerHTML=h.length?h.map(x=>`<div class="sb"><span>${esc(new Date(x.at).toLocaleDateString("gu-IN",{day:"numeric",month:"short"}))}</span><div class="bar"><i style="width:${Math.max(0,x.score/x.total*100)}%"></i></div><b>${fmt(x.score)}/${x.total}</b></div>`).join(""):'<p class="small">હજુ કોઈ ટેસ્ટ આપ્યો નથી.</p>';
-}
+/* ---------- mock test: empty for now (subject tests live in the MCQ tab) ---------- */
+function renderTest(){}
 
 /* ---------- planner ---------- */
 const daysLeft=()=>Math.max(0,daysTo(S.plan.date));
 function tasks(){
   const w=new Date().getDay(),h=+S.plan.hours/2,sub=TK.subjects;
-  return["આજના કરંટ અફેર્સ વાંચો",sub[w%6]+" — "+h+" કલાક",sub[(w+3)%6]+" — "+h+" કલાક","વિષયવાર MCQ ની પ્રેક્ટિસ",w===0?"મોક ટેસ્ટ આપો":"ભૂલેલા પ્રશ્નો ફરી કરો"];
+  return["આજના કરંટ અફેર્સ વાંચો",sub[w%6]+" — "+h+" કલાક",sub[(w+3)%6]+" — "+h+" કલાક","વિષયવાર MCQ ની પ્રેક્ટિસ",w===0?"વિષયવાર MCQ ટેસ્ટ આપો":"ભૂલેલા પ્રશ્નો ફરી કરો"];
 }
 function renderPlanner(){
   $("plDate").value=S.plan.date;$("plHours").value=S.plan.hours;
@@ -426,13 +423,11 @@ onBtn("jScope",b=>{jScope=b.dataset.s;renderBharti()});
 onBtn("fTabs",b=>{fTab=b.dataset.t;renderPdf()});
 onBtn("mTabs",b=>{mSub=b.dataset.s;renderMcq()});
 $("mPractice").addEventListener("click",()=>{const qs=subQs(),todo=qs.filter(q=>!S.okq[qid(q)]);start({id:"sub-"+mSub,title:mSub,qs:shuffle(todo.length?todo:qs),mode:"practice",back:"mcq"})});
-$("mTest").addEventListener("click",()=>{const qs=shuffle(subQs());start({id:"subtest-"+mSub,title:mSub+" ટેસ્ટ",qs,mode:"test",total:qs.length*45,back:"mcq"})});
+$("mNum").addEventListener("change",renderMcq);
+$("mTest").addEventListener("click",()=>{const qs=shuffle(subQs()).slice(0,+$("mNum").value);start({id:"subtest-"+mSub,title:mSub+" ટેસ્ટ",qs,mode:"test",total:qs.length*45,back:"mcq"})});
 $("revBtn").addEventListener("click",()=>start({id:"rev",title:"રિવિઝન",qs:Object.values(S.wrong),mode:"practice",back:"mcq"}));
 onBtn("pChips",b=>{pExam=b.dataset.e;renderPapers()});
 onBtn("pList",b=>{const p=allPapers()[+b.dataset.i],n=p.questions.length;start({id:p.id,title:p.title||p.exam,qs:p.questions,mode:b.dataset.m,total:n*45,back:"papers"})});
-onBtn("tSubs",b=>{const s=b.dataset.s;tSel.has(s)?tSel.delete(s):tSel.add(s);renderTest()});
-$("tCount").addEventListener("change",renderTest);
-$("tStart").addEventListener("click",()=>{const qs=shuffle(TK.bank.filter(q=>tSel.has(q.sub))).slice(0,+$("tCount").value);start({id:"mock",title:"મોક ટેસ્ટ",qs,mode:"test",total:qs.length*45,back:"test"})});
 for(const id of["plDate","plHours"])$(id).addEventListener("change",()=>{S.plan.date=$("plDate").value;S.plan.hours=+$("plHours").value;save();renderPlanner()});
 $("plTasks").addEventListener("change",e=>{const i=+e.target.dataset.i,t=today(),d=new Set(S.plan.done[t]||[]);e.target.checked?d.add(i):d.delete(i);S.plan.done[t]=[...d];save();renderPlanner()});
 $("gTl").addEventListener("click",()=>{gPanel("gTlBox");tlNew()});
