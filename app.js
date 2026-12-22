@@ -96,7 +96,9 @@ addEventListener("hashchange",()=>{clearInterval(timer);Q=null;snap();show(view(
 function snap(){window.claude?.hot?.snapshot?.(()=>({Q}))}
 
 /* ---------- home ---------- */
-const liveJobs=s=>JOBS.jobs.filter(j=>j.scope===s&&!(j.last&&daysTo(j.last)<0));
+/* Only the newest 50 Gujarat and 30 central recruitments are kept; the daily update trims the file the same way. */
+const JOB_CAP={gujarat:50,central:30};
+const liveJobs=s=>JOBS.jobs.filter(j=>j.scope===s).sort((a,b)=>(b.posted||"").localeCompare(a.posted||"")).slice(0,JOB_CAP[s]||30).filter(j=>!(j.last&&daysTo(j.last)<0));
 function renderHome(){
   $("today").textContent=new Date().toLocaleDateString("gu-IN",{weekday:"long",day:"numeric",month:"long"});
   $("streakN").textContent=streak();
