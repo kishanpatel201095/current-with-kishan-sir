@@ -48,7 +48,7 @@ def lookup(name):
         return None, "licence not allowed: " + (licence or "none stated")
     src = info.get("thumburl") or info.get("url") or ""
     if not src.startswith("https://upload.wikimedia.org/"):
-        return None, "unexpected image address"
+        return None, "unexpected image address: " + repr(src)[:160] + " keys=" + ",".join(sorted(info.keys()))
     artist = text(meta.get("Artist", {}).get("value"))[:60] or "Wikimedia Commons contributor"
     credit = f"{artist} / Wikimedia Commons · {licence}"
     return {"src": src, "credit": credit, "page": info.get("descriptionurl", ""), "alt": ""}, "ok"
