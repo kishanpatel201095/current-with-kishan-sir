@@ -18,7 +18,12 @@ const fmt=n=>String(Math.round(n*100)/100);
 let S={papers:{},pdfs:[],history:[],wrong:{},okq:{},saved:{},days:[],plan:{},game:{},seen:"",updAsk:""};
 try{const raw=localStorage.getItem(KEY);if(raw)Object.assign(S,JSON.parse(raw))}catch(e){}
 function defaults(){
-  S.plan=Object.assign({date:"",hours:4,done:{}},S.plan);
+  S.plan=Object.assign({date:"",hours:4,exam:"",subs:[],week:{},done:{},log:{}},S.plan);
+  const P=S.plan;if(P.v!==2){P.done={};P.log={};P.v=2}
+  if(!Array.isArray(P.subs))P.subs=[];
+  for(const k of["week","done","log"])if(!P[k]||typeof P[k]!=="object"||Array.isArray(P[k]))P[k]={};
+  for(let d=0;d<7;d++)P.week[d]=(Array.isArray(P.week[d])?P.week[d]:[]).filter(x=>x&&typeof x.sub==="string"&&x.min>0);
+  const cut=addDays(-60);for(const k of["done","log"])for(const d of Object.keys(P[k]))if(d<cut)delete P[k][d];
   S.game=Object.assign({tl:0,rf:0,mm:0,tp:0,sm:0},S.game);
   for(const k of["papers","wrong","okq","saved"])S[k]=S[k]||{};
   for(const k of["pdfs","history","days"])if(!Array.isArray(S[k]))S[k]=[];
@@ -202,6 +207,7 @@ function renderCA(){
   const pdf=PDFX.daily.find(p=>p.date===caDate);
   const yt=/^https:\/\/(www\.)?youtube\.com\//.test(TK.YT_URL||"");$("caYt").hidden=caSavedOnly||!yt||caDate!==dates[0];if(yt)$("caYt").href=TK.YT_URL;
   $("caPdf").hidden=caSavedOnly||!pdf;if(pdf)$("caPdfA").href=BASE()+pdf.file;
+  if(!caSavedOnly&&caDate===today()&&S.read!==caDate){S.read=caDate;save()}
   if(!caSavedOnly&&caDate===today()&&!S.days.includes(caDate)){S.days.push(caDate);save()}
 }
 
@@ -264,19 +270,69 @@ function renderMcq(){
 /* ---------- mock test: empty for now (subject tests live in the MCQ tab) ---------- */
 function renderTest(){}
 
-/* ---------- planner ---------- */
-const daysLeft=()=>Math.max(0,daysTo(S.plan.date));
-function tasks(){
-  const w=new Date().getDay(),h=+S.plan.hours/2,sub=TK.subjects;
-  return["આજના કરંટ અફેર્સ વાંચો",sub[w%6]+" — "+h+" કલાક",sub[(w+3)%6]+" — "+h+" કલાક","એક વિષયનો MCQ ટેસ્ટ આપો",w===0?"બે વિષયના MCQ ટેસ્ટ આપો":"આજની કરંટ અફેર્સ PDF થી રિવિઝન કરો"];
-}
+/* ---------- planner: the student picks an exam, their own subjects and a weekly timetable ---------- */
+const P_DAY=["રવિ","સોમ","મંગળ","બુધ","ગુરુ","શુક્ર","શનિ"],P_FULL=["રવિવાર","સોમવાર","મંગળવાર","બુધવાર","ગુરુવાર","શુક્રવાર","શનિવાર"],P_ORDER=[1,2,3,4,5,6,0];
+const P_PRESET=["બંધારણ","ઇતિહાસ","ભૂગોળ","વિજ્ઞાન","ગુજરાત","ગણિત","રીઝનિંગ","ગુજરાતી વ્યાકરણ","અંગ્રેજી વ્યાકરણ","કમ્પ્યુટર","સાંસ્કૃતિક વારસો","અર્થશાસ્ત્ર","પર્યાવરણ","કરંટ અફેર્સ"];
+const P_COL=["#4a68ff","#f97316","#16a34a","#d946ef","#0ea5e9","#e11d48","#ca8a04","#7c3aed"],P_MIN=[30,60,90,120,150,180,240],P_MAXSUB=20,P_MAXTASK=10;
+const pMin=m=>m<60?m+" મિનિટ":fmt(m/60)+" કલાક";
+const pCol=s=>P_COL[Math.max(0,S.plan.subs.indexOf(s))%P_COL.length];
+const pSum=l=>l.reduce((a,x)=>a+x.min,0);
+const pId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+let pDay=new Date().getDay();
 function renderPlanner(){
-  $("plDate").value=S.plan.date;$("plHours").value=S.plan.hours;
-  $("plDays").textContent=S.plan.date?daysLeft():"—";
-  $("plSub").textContent=S.plan.date?"દિવસ બાકી · પરીક્ષા "+gDate(S.plan.date):"પરીક્ષાની તારીખ પસંદ કરો";
-  const done=S.plan.done[today()]||[];
-  $("plTasks").innerHTML=tasks().map((t,i)=>`<label><input type="checkbox" data-i="${i}" ${done.includes(i)?"checked":""}><span>${esc(t)}</span></label>`).join("");
-  $("plWeek").innerHTML=[6,5,4,3,2,1,0].map(n=>{const k=addDays(-n),c=(S.plan.done[k]||[]).length;return`<div class="sb"><span>${esc(pDate(k).toLocaleDateString("gu-IN",{weekday:"short"}))}</span><div class="bar"><i style="width:${c/5*100}%"></i></div><b>${c}/5</b></div>`}).join("");
+  const P=S.plan,wd=new Date().getDay(),t=today(),left=isISO(P.date)?daysTo(P.date):null;
+  $("plExam").value=P.exam;$("plDate").value=P.date;$("plHours").value=P.hours;
+  const big=$("plDays");big.classList.toggle("txt",left===null||left<=0);
+  big.textContent=left===null?"સ્ટડી પ્લાનર":left<0?"તારીખ પૂરી":left===0?"આજે પરીક્ષા":left;
+  $("plSub").textContent=left===null?"પરીક્ષાની તારીખ, તમારા વિષયો અને રોજનો સમય જાતે ગોઠવો.":left<0?"પરીક્ષાની તારીખ નીકળી ગઈ છે. નીચે નવી તારીખ પસંદ કરો.":(left?"દિવસ બાકી · ":"")+(P.exam||"પરીક્ષા")+" · "+gDate(P.date);
+  /* today */
+  const tl=P.week[wd],ids=new Set(P.done[t]||[]),dn=tl.filter(x=>ids.has(x.id)),read=S.read===t;
+  P.log[t]={d:dn.length,n:tl.length};
+  $("plToday").textContent=P_FULL[wd];
+  $("plTasks").innerHTML=`<a class="ptask auto${read?" ok":""}" href="#ca" style="--c:#ff8a00"><span><b>આજના કરંટ અફેર્સ</b><small>${read?"આજે વાંચી લીધા":"રોજ સવારે નવા આવે છે"}</small></span><em>${read?"✓ થઈ ગયું":"વાંચો ›"}</em></a>`
+    +(tl.length?tl.map(x=>`<label class="ptask${ids.has(x.id)?" ok":""}" style="--c:${pCol(x.sub)}"><input type="checkbox" class="pcheck" data-id="${esc(x.id)}" ${ids.has(x.id)?"checked":""}><span><b>${esc(x.sub)}</b>${x.note?`<small>${esc(x.note)}</small>`:""}</span><em>${pMin(x.min)}</em></label>`).join("")
+      +`<div class="sb pp"><span>${dn.length}/${tl.length} પૂર્ણ</span><div class="bar"><i style="width:${dn.length/tl.length*100}%"></i></div><b>${pMin(pSum(dn))} / ${pMin(pSum(tl))}</b></div>`
+    :`<div class="pguide">${P_ORDER.some(d=>P.week[d].length)?`<b>${P_FULL[wd]} માટે કોઈ કામ ગોઠવ્યું નથી.</b> નીચે ટાઇમટેબલમાં ${P_FULL[wd]} પસંદ કરીને વિષય ઉમેરો.`:`<b>તમારું ટાઇમટેબલ હજુ ખાલી છે.</b><ol><li>નીચે "મારા વિષયો"માં તમારા વિષયો પસંદ કરો.</li><li>ટાઇમટેબલમાં દરેક વાર માટે વિષય અને સમય ઉમેરો.</li><li>રોજ અહીં આવીને પૂરું થયેલું કામ ટિક કરો.</li></ol>`}</div>`);
+  /* my subjects */
+  $("plSubs").innerHTML=P.subs.map(s=>`<button class="chip" aria-pressed="true" data-sub="${esc(s)}" aria-label="${esc(s)} કાઢો">${esc(s)} ✕</button>`).join("")
+    +P_PRESET.filter(s=>!P.subs.includes(s)).map(s=>`<button class="chip" aria-pressed="false" data-sub="${esc(s)}">+ ${esc(s)}</button>`).join("");
+  /* weekly timetable */
+  $("plTabs").innerHTML=P_ORDER.map(d=>`<button data-d="${d}" aria-pressed="${d===pDay}"${d===wd?' class="now"':""}>${P_DAY[d]}<small>${P.week[d].length?fmt(pSum(P.week[d])/60)+" ક.":"—"}</small></button>`).join("");
+  const dl=P.week[pDay];
+  $("plDay").innerHTML=`<div class="pdh">${P_FULL[pDay]}${pDay===wd?" (આજ)":""}<span>${dl.length?"કુલ "+pMin(pSum(dl)):"કંઈ ગોઠવ્યું નથી"}</span></div>`
+    +dl.map(x=>`<div class="ptask" style="--c:${pCol(x.sub)}"><span><b>${esc(x.sub)}</b>${x.note?`<small>${esc(x.note)}</small>`:""}</span><em>${pMin(x.min)}</em><button class="pdel" data-del="${esc(x.id)}" aria-label="${esc(x.sub)} કાઢો">✕</button></div>`).join("");
+  const sel=$("plSel"),keep=sel.value;
+  sel.innerHTML=P.subs.length?P.subs.map(s=>`<option>${esc(s)}</option>`).join(""):"<option value=\"\">પહેલા વિષય પસંદ કરો</option>";
+  if(P.subs.includes(keep))sel.value=keep;
+  if(!$("plMin").options.length){$("plMin").innerHTML=P_MIN.map(m=>`<option value="${m}">${pMin(m)}</option>`).join("");$("plMin").value="60"}
+  $("plAddT").textContent=P_FULL[pDay]+"માં ઉમેરો";
+  $("plAddBtn").disabled=sel.disabled=!P.subs.length;
+  /* last 7 days */
+  $("plWeek").innerHTML=[6,5,4,3,2,1,0].map(n=>{const k=addDays(-n),l=P.log[k];return`<div class="sb"><span>${esc(pDate(k).toLocaleDateString("gu-IN",{weekday:"short"}))}</span><div class="bar"><i style="width:${l&&l.n?l.d/l.n*100:0}%"></i></div><b>${l&&l.n?l.d+"/"+l.n:"—"}</b></div>`}).join("");
+}
+function planAddSub(name){
+  const P=S.plan,s=name.replace(/\s+/g," ").trim().slice(0,30);
+  if(!s)return false;
+  if(P.subs.includes(s)){toast("આ વિષય પહેલેથી છે.");return false}
+  if(P.subs.length>=P_MAXSUB){toast("વધુમાં વધુ "+P_MAXSUB+" વિષય રાખી શકાય.");return false}
+  P.subs.push(s);return true;
+}
+function planAct(act){
+  const P=S.plan,empty=P_ORDER.filter(d=>!P.week[d].length);
+  if(act==="copy"){
+    const src=P.week[pDay];
+    if(!src.length)return toast("પહેલા "+P_FULL[pDay]+"માં કામ ઉમેરો.");
+    if(!empty.length)return toast("કોઈ વાર ખાલી નથી.");
+    for(const d of empty)P.week[d]=src.map(x=>({id:pId(),sub:x.sub,note:x.note,min:x.min}));
+    toast(empty.length+" વારમાં કૉપી થયું.");
+  }else{
+    if(!P.subs.length)return toast("પહેલા તમારા વિષયો પસંદ કરો.");
+    if(!empty.length)return toast("કોઈ વાર ખાલી નથી.");
+    const k=Math.min(P.subs.length,P.hours>=6?3:2),min=Math.max(30,Math.round(P.hours*60/k/30)*30);let n=0;
+    for(const d of empty)P.week[d]=Array.from({length:k},()=>({id:pId(),sub:P.subs[n++%P.subs.length],note:"",min}));
+    toast(empty.length+" વાર ભરાઈ ગયા. જરૂર મુજબ બદલી શકો છો.");
+  }
+  save();renderPlanner();
 }
 
 /* ---------- games ---------- */
@@ -476,8 +532,19 @@ onBtn("jScope",b=>{jScope=b.dataset.s;jMore=JOB_PAGE;renderBharti()});
 onBtn("fTabs",b=>{fTab=b.dataset.t;renderPdf()});
 onBtn("mTabs",b=>{mSub=b.dataset.s;renderMcq()});
 onBtn("mTests",b=>{const t=mShown[+b.dataset.i];if(t)start({id:t.id,title:mSub+" · "+t.name,qs:shuffle(t.qs),mode:"test",total:t.qs.length*45,back:"mcq"})});
-for(const id of["plDate","plHours"])$(id).addEventListener("change",()=>{S.plan.date=$("plDate").value;S.plan.hours=+$("plHours").value;save();renderPlanner()});
-$("plTasks").addEventListener("change",e=>{const i=+e.target.dataset.i,t=today(),d=new Set(S.plan.done[t]||[]);e.target.checked?d.add(i):d.delete(i);S.plan.done[t]=[...d];save();renderPlanner()});
+for(const id of["plExam","plDate","plHours"])$(id).addEventListener("change",()=>{const P=S.plan,d=$("plDate").value;P.exam=$("plExam").value.replace(/\s+/g," ").trim().slice(0,40);P.date=isISO(d)?d:"";P.hours=+$("plHours").value||4;save();renderPlanner()});
+$("plTasks").addEventListener("change",e=>{const id=e.target.dataset.id;if(!id)return;const t=today(),d=new Set(S.plan.done[t]||[]);e.target.checked?d.add(id):d.delete(id);S.plan.done[t]=[...d];save();renderPlanner()});
+onBtn("plSubs",b=>{const P=S.plan,s=b.dataset.sub,i=P.subs.indexOf(s);if(i>=0)P.subs.splice(i,1);else if(!planAddSub(s))return;save();renderPlanner()});
+const planNew=()=>{if(planAddSub($("plNew").value)){$("plNew").value="";save();renderPlanner()}};
+$("plNewBtn").addEventListener("click",planNew);$("plNew").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();planNew()}});
+onBtn("plTabs",b=>{pDay=+b.dataset.d;renderPlanner()});
+onBtn("plDay",b=>{const l=S.plan.week[pDay],i=l.findIndex(x=>x.id===b.dataset.del);if(i<0)return;l.splice(i,1);save();renderPlanner()});
+$("plAddBtn").addEventListener("click",()=>{const P=S.plan,l=P.week[pDay],sub=$("plSel").value;
+  if(!P.subs.includes(sub))return toast("પહેલા તમારા વિષયો પસંદ કરો.");
+  if(l.length>=P_MAXTASK)return toast("એક વારમાં વધુમાં વધુ "+P_MAXTASK+" કામ રાખી શકાય.");
+  l.push({id:pId(),sub,note:$("plNote").value.replace(/\s+/g," ").trim().slice(0,60),min:P_MIN.includes(+$("plMin").value)?+$("plMin").value:60});
+  $("plNote").value="";save();renderPlanner()});
+onBtn("plAct",b=>{if(b.dataset.act)planAct(b.dataset.act)});
 $("gTl").addEventListener("click",()=>{gPanel("gTlBox");tlNew()});
 $("gRf").addEventListener("click",()=>{gPanel("gRfBox");rfStart()});
 for(const id of["gBack1","gBack2"])$(id).addEventListener("click",renderGames);

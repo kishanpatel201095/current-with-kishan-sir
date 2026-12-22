@@ -357,19 +357,67 @@ header .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
 <!-- PLANNER -->
 <style>
 .big{font-size:clamp(60px,17vw,92px);line-height:1;font-weight:700;display:block}
-#plTasks label{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);min-height:48px}
-#plTasks input{width:26px;min-height:26px;height:26px;flex:none;accent-color:var(--saf)}
-#plTasks input:checked+span{text-decoration:line-through;color:var(--mute)}
+.big.txt{font-size:clamp(30px,9vw,44px);line-height:1.15;margin-bottom:6px}
+#planner h2 .small{font-weight:500;margin-inline-start:6px}
+.ptask{display:flex;gap:12px;align-items:center;margin-top:10px;padding:12px 14px;min-height:60px;border-radius:16px;background:var(--card);border:1px solid var(--line);border-inline-start:6px solid var(--c,var(--sec));box-shadow:var(--sh);color:inherit;text-decoration:none}
+.ptask>span{flex:1;min-width:0;display:grid;line-height:1.3}.ptask b{font-size:17px}.ptask small{font-size:14px;color:var(--mute)}
+.ptask em{font-style:normal;flex:none;font-size:13.5px;font-weight:600;background:var(--soft);border-radius:99px;padding:3px 11px}
+.ptask.ok b{text-decoration:line-through;color:var(--mute)}.ptask.ok{box-shadow:none}
+.ptask.auto em{background:var(--tint);color:var(--acc)}.ptask.auto.ok em{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
+.pcheck{appearance:none;-webkit-appearance:none;flex:none;width:30px;height:30px;min-height:30px;padding:0;border-radius:10px;border:2px solid var(--mute);background:var(--card);display:grid;place-items:center;cursor:pointer}
+.pcheck:checked{background:linear-gradient(135deg,#22c55e,#15803d);border-color:transparent}
+.pcheck:checked::after{content:"";width:7px;height:13px;border:solid #fff;border-width:0 3px 3px 0;transform:translateY(-2px) rotate(45deg)}
+.sb.pp{grid-template-columns:auto minmax(0,1fr) auto;margin-top:12px;font-weight:600}
+.pguide{margin-top:10px;padding:14px 16px;border-radius:16px;background:var(--soft);line-height:1.5}.pguide ol{margin:6px 0 0;padding-inline-start:22px}
+.padd{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;margin-top:12px}
+#plSubs .chip[aria-pressed=true]{background:linear-gradient(135deg,#a21caf,#d946ef)}
+.pdays{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-top:12px}
+.pdays button{display:grid;gap:0;min-height:58px;padding:6px 0;border-radius:14px;background:var(--card);border:1.5px solid var(--line);color:var(--ink);box-shadow:none!important;font-size:15px}
+.pdays small{font-size:11.5px;font-weight:500;color:var(--mute)}
+.pdays .now{border-color:var(--saf)}
+.pdays [aria-pressed=true]{background:linear-gradient(135deg,#a21caf,#d946ef);border-color:transparent;color:#fff}.pdays [aria-pressed=true] small{color:rgba(255,255,255,.85)}
+.pdh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-top:16px;font-weight:600}.pdh span{font-size:14px;color:var(--mute);font-weight:500}
+.pdel{flex:none;width:40px;min-height:40px;padding:0;border-radius:50%;background:var(--soft);color:var(--mute);box-shadow:none!important;font-size:17px}
+.padf{margin-top:14px;padding:14px 16px 16px;border-radius:18px;background:var(--soft);display:grid;gap:10px}.padf .form{margin-top:0}
+.pnote{font-size:15px;font-weight:600;display:grid;gap:4px}
+.pact{display:grid;gap:12px;margin-top:14px}.pact .chip{justify-self:start;text-align:start;line-height:1.3}
+.pauto{display:flex;flex-wrap:wrap;gap:10px;align-items:end}.pauto label{font-size:14px;font-weight:600;display:grid;gap:4px}.pauto select{width:auto;min-width:86px}
 </style>
 <main id="planner" hidden>
-  <section class="band"><div class="wrap"><b class="big" id="plDays">—</b><p id="plSub"></p></div></section>
+  <section class="band"><div class="wrap"><b class="big" id="plDays"></b><p id="plSub"></p></div></section>
   <div class="wrap">
-    <div class="form">
-      <label>પરીક્ષાની તારીખ<input type="date" id="plDate"></label>
-      <label>રોજ વાંચનના કલાક<select id="plHours"><option>2</option><option>4</option><option>6</option><option>8</option></select></label>
-    </div>
-    <h2>આજનું કામ</h2>
+    <h2>આજનું કામ <span class="small" id="plToday"></span></h2>
     <div id="plTasks"></div>
+
+    <h2>પરીક્ષા</h2>
+    <div class="form">
+      <label>પરીક્ષાનું નામ<input type="text" id="plExam" maxlength="40" placeholder="દા.ત. GPSC, પોલીસ, તલાટી" autocomplete="off"></label>
+      <label>પરીક્ષાની તારીખ<input type="date" id="plDate"></label>
+    </div>
+
+    <h2>મારા વિષયો</h2>
+    <p class="small">જે વિષયો વાંચવાના છે તેના પર ટેપ કરો. યાદીમાં ન હોય તે વિષય નીચે લખીને ઉમેરો.</p>
+    <div class="chips" id="plSubs"></div>
+    <div class="padd"><input type="text" id="plNew" maxlength="30" placeholder="નવો વિષય લખો" autocomplete="off" aria-label="નવો વિષય"><button id="plNewBtn">ઉમેરો</button></div>
+
+    <h2>અઠવાડિયાનું ટાઇમટેબલ</h2>
+    <p class="small">દરેક વારે કયો વિષય કેટલો સમય વાંચવો તે ગોઠવો. આ ટાઇમટેબલ દર અઠવાડિયે ફરી લાગુ પડે છે.</p>
+    <div class="pdays" id="plTabs"></div>
+    <div id="plDay"></div>
+    <div class="padf" id="plAdd">
+      <b id="plAddT"></b>
+      <div class="form">
+        <label>વિષય<select id="plSel"></select></label>
+        <label>સમય<select id="plMin"></select></label>
+      </div>
+      <label class="pnote">ટોપિક (લખવું હોય તો)<input type="text" id="plNote" maxlength="60" placeholder="દા.ત. મૂળભૂત અધિકારો" autocomplete="off"></label>
+      <button id="plAddBtn">+ ટાઇમટેબલમાં ઉમેરો</button>
+    </div>
+    <div class="pact" id="plAct">
+      <button class="chip" data-act="copy">આ વારનું કામ ખાલી વારોમાં કૉપી કરો</button>
+      <div class="pauto"><label>રોજ વાંચનના કલાક<select id="plHours"><option>2</option><option>4</option><option>6</option><option>8</option><option>10</option></select></label><button class="chip" data-act="auto">ખાલી વારો આપમેળે ભરો</button></div>
+    </div>
+
     <h2>છેલ્લા 7 દિવસ</h2>
     <div id="plWeek"></div>
   </div>
