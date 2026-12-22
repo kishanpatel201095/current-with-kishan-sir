@@ -9,6 +9,8 @@
 <link rel="apple-touch-icon" href="logo-192.png">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#101c80">
+<link rel="preload" as="image" href="logo-360.jpg">
+<script>try{if(sessionStorage.getItem("tk_sp"))document.documentElement.classList.add("nosp");else sessionStorage.setItem("tk_sp","1")}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Hind+Vadodara:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -57,10 +59,61 @@ h2{font-size:21px;margin:28px 0 12px;line-height:1.25}
 .tag.yes,.yes:active:not(:disabled){box-shadow:0 4px 0 #0a5c33;background:var(--ok);color:light-dark(#fff,#06210f)}.tag.no{background:var(--soft);color:var(--mute)}
 .ok-t{color:var(--ok);font-weight:600}.bad-t{color:var(--bad);font-weight:600}
 [hidden]{display:none!important}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#splash{position:fixed;inset:0;z-index:50;display:grid;place-content:center;justify-items:center;gap:4px;padding:24px;text-align:center;color:#fff;overflow:hidden;background:radial-gradient(circle at 86% 4%,rgba(56,189,248,.5),transparent 42%),radial-gradient(circle at 6% 96%,rgba(236,72,153,.45),transparent 46%),linear-gradient(155deg,#0b1466,#2236c9 52%,#6d28d9);transition:opacity .45s ease,transform .45s ease,visibility 0s .45s}
+#splash.out{opacity:0;transform:scale(1.07);visibility:hidden;pointer-events:none}
+.nosp #splash{display:none}
+.sp-dots i{position:absolute;border-radius:50%;opacity:.95;box-shadow:0 0 14px currentColor;animation:sp-float 5s ease-in-out infinite alternate}
+.sp-dots i:nth-child(1){width:16px;height:16px;background:#ffc533;left:14%;top:20%}
+.sp-dots i:nth-child(2){width:10px;height:10px;background:#fff;left:80%;top:30%;animation-delay:-1.2s}
+.sp-dots i:nth-child(3){width:22px;height:22px;background:#22d3ee;left:74%;top:74%;animation-delay:-2.1s}
+.sp-dots i:nth-child(4){width:12px;height:12px;background:#f472b6;left:20%;top:78%;animation-delay:-.6s}
+.sp-dots i:nth-child(5){width:8px;height:8px;background:#a3e635;left:50%;top:12%;animation-delay:-3s}
+.sp-dots i:nth-child(6){width:14px;height:14px;background:#ff8a00;left:8%;top:50%;animation-delay:-1.8s}
+.sp-logo{position:relative;width:164px;height:164px;margin-bottom:18px;opacity:0}
+.sp-ring{position:absolute;inset:0;border-radius:50%;border:3px solid rgba(255,255,255,.75);opacity:0}
+.sp-face{position:absolute;inset:0;border-radius:50%;overflow:hidden;background:#fff;border:5px solid #fff;box-shadow:0 0 0 5px #ff8a00,0 18px 44px rgba(0,0,0,.4)}
+.sp-face img{width:100%;height:100%;object-fit:cover;display:block}
+.sp-face::after{content:"";position:absolute;inset:-20% auto -20% -70%;width:46%;transform:skewX(-20deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.75),transparent)}
+.sp-name{display:grid;line-height:1.05}
+.sp-name small{font-size:17px;font-weight:500;letter-spacing:.34em;text-transform:uppercase;opacity:0;padding-left:.34em}
+.sp-name b{font-size:clamp(40px,12vw,54px);font-weight:700;margin-top:6px;background:linear-gradient(180deg,#fff 30%,#ffd98a);-webkit-background-clip:text;background-clip:text;color:transparent;opacity:0}
+.sp-tag{margin:12px 0 0;font-size:16px;opacity:0;color:#e6eaff}
+.sp-bar{width:150px;height:6px;border-radius:9px;background:rgba(255,255,255,.22);margin-top:26px;overflow:hidden}
+.sp-bar i{display:block;height:100%;width:100%;border-radius:9px;background:linear-gradient(90deg,#ffc533,#ff7a00);transform:translateX(-101%)}
+.play .sp-logo{animation:sp-pop .85s cubic-bezier(.2,1.5,.4,1) forwards}
+.play .sp-ring{animation:sp-ring 1.5s .55s ease-out infinite}.play .sp-ring.r2{animation-delay:1.05s}
+.play .sp-face::after{animation:sp-shine .8s .8s ease-out forwards}
+.play .sp-name small{animation:sp-up .5s .5s ease-out forwards}
+.play .sp-name b{animation:sp-up .55s .68s cubic-bezier(.2,1.3,.4,1) forwards}
+.play .sp-tag{animation:sp-up .5s .95s ease-out forwards}
+.play .sp-bar i{animation:sp-fill 1.9s .25s ease-in-out forwards}
+@keyframes sp-pop{0%{opacity:0;transform:scale(.2) rotate(-14deg)}100%{opacity:1;transform:none}}
+@keyframes sp-ring{0%{opacity:.7;transform:scale(1)}100%{opacity:0;transform:scale(1.75)}}
+@keyframes sp-shine{to{left:130%}}
+@keyframes sp-up{0%{opacity:0;transform:translateY(18px)}100%{opacity:1;transform:none}}
+@keyframes sp-fill{to{transform:none}}
+@keyframes sp-float{to{transform:translate(10px,-22px)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.sp-logo,.sp-name small,.sp-name b,.sp-tag{opacity:1}.sp-bar i{transform:none}}
 </style>
 </head>
 <body>
+<div id="splash" aria-hidden="true">
+  <div class="sp-dots"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="sp-logo"><span class="sp-ring"></span><span class="sp-ring r2"></span><div class="sp-face"><img src="logo-360.jpg" alt="" width="164" height="164"></div></div>
+  <div class="sp-name"><small>Current With</small><b>Kishan Sir</b></div>
+  <p class="sp-tag">રોજના કરંટ અફેર્સ · PDF · ભરતી · MCQ</p>
+  <div class="sp-bar"><i></i></div>
+</div>
+<script>
+(function(){var s=document.getElementById("splash"),done=false,started=false;
+function fin(){window.tkSplashDone=true;try{window.dispatchEvent(new Event("tk-splash-done"))}catch(e){}}
+function end(){if(done)return;done=true;s.classList.add("out");fin();setTimeout(function(){s.remove()},650)}
+if(document.documentElement.classList.contains("nosp")){done=true;s.remove();fin();return}
+var img=s.querySelector("img"),calm=!!(window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches);
+function start(){if(started)return;started=true;s.classList.add("play");setTimeout(end,calm?900:2350)}
+if(img.complete)start();else{img.addEventListener("load",start);img.addEventListener("error",start);setTimeout(start,700)}
+s.addEventListener("click",end);})();
+</script>
 
 <style>
 header{padding:12px 0 8px}
@@ -455,6 +508,32 @@ nav a{position:relative;display:grid;justify-items:center;gap:1px;padding:8px 2p
 nav a[aria-current]{color:#fff;font-weight:700}
 nav a[aria-current]::before{content:"";position:absolute;inset:0;border-radius:18px;background:linear-gradient(135deg,#4a68ff,#2236c9);box-shadow:0 3px 0 #16248f;z-index:-1}
 </style>
+<style>
+#pop{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:20px;background:rgba(8,13,38,.62);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);animation:pop-bg .25s ease-out}
+.pop-card{position:relative;width:100%;max-width:400px;max-height:calc(100dvh - 40px);overflow:auto;background:var(--card);border-radius:28px;box-shadow:0 24px 60px rgba(0,0,0,.45);animation:pop-in .38s cubic-bezier(.2,1.4,.4,1)}
+.pop-top{position:relative;overflow:hidden;padding:26px 22px 20px;color:#fff;text-align:center;background:radial-gradient(circle at 88% -10%,rgba(255,255,255,.35),transparent 45%),linear-gradient(135deg,#5b21b6,#2f47e6 60%,#0891b2)}
+#pop[data-kind=update] .pop-top{background:radial-gradient(circle at 88% -10%,rgba(255,255,255,.35),transparent 45%),linear-gradient(135deg,#0f766e,#16a34a 60%,#84cc16)}
+.pop-top::before,.pop-top::after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.12)}
+.pop-top::before{width:120px;height:120px;left:-40px;bottom:-60px}.pop-top::after{width:70px;height:70px;right:24px;bottom:-30px}
+.pop-ic{position:relative;z-index:1;width:68px;height:68px;margin:0 auto 10px;border-radius:22px;display:grid;place-items:center;background:linear-gradient(135deg,#ffc533,#ff7a00);box-shadow:0 5px 0 #c85400,0 12px 22px rgba(0,0,0,.25);animation:pop-wig 1.6s .4s ease-in-out 2}
+.pop-ic svg{width:36px;height:36px;fill:none;stroke:#3a1a00;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pop-k{position:relative;z-index:1;display:inline-block;font-size:13px;font-weight:700;letter-spacing:.08em;background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.35);border-radius:99px;padding:2px 12px}
+.pop-top h3{position:relative;z-index:1;margin:8px 0 0;font-size:23px;line-height:1.25}
+#popL{list-style:none;margin:0;padding:18px 20px 4px;display:grid;gap:12px}
+#popL li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:start;line-height:1.45}
+#popL li::before{content:"";width:26px;height:26px;border-radius:50%;margin-top:1px;box-shadow:0 2px 0 #0a5c33;background:center/cover url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='12' fill='%2316a34a'/%3E%3Cpath d='M7 12.5l3.2 3.2L17 9' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.pop-b{display:grid;gap:12px;padding:16px 20px 22px}
+.pop-x,.pop-x:active:not(:disabled){position:absolute;z-index:2;top:10px;right:10px;width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.35);color:#fff;font-size:24px;line-height:1;box-shadow:none}
+@keyframes pop-bg{from{opacity:0}}
+@keyframes pop-in{from{opacity:0;transform:translateY(30px) scale(.9)}}
+@keyframes pop-wig{0%,100%{transform:none}25%{transform:rotate(-9deg)}75%{transform:rotate(9deg)}}
+</style>
+<div id="pop" hidden><div class="pop-card" role="dialog" aria-modal="true" aria-labelledby="popT">
+  <button class="pop-x" id="popX" aria-label="બંધ કરો">×</button>
+  <div class="pop-top"><div class="pop-ic" id="popIc"></div><div class="pop-k" id="popK"></div><h3 id="popT"></h3></div>
+  <ul id="popL"></ul>
+  <div class="pop-b"><button class="go" id="popGo"></button><button class="ghost" id="popLater">પછી</button></div>
+</div></div>
 <div id="toast" role="status" hidden></div>
 <nav id="nav" aria-label="મુખ્ય મેનુ"><div>
   <a href="#home"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>હોમ</a>

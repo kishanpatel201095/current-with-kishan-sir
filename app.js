@@ -15,7 +15,7 @@ const SCOPES=[["world","વિશ્વ"],["india","ભારત"],["gujarat","�
 const SNAME={world:"વિશ્વ",india:"ભારત",gujarat:"ગુજરાત"};
 const fmt=n=>String(Math.round(n*100)/100);
 
-let S={papers:{},pdfs:[],history:[],wrong:{},okq:{},saved:{},days:[],plan:{},game:{}};
+let S={papers:{},pdfs:[],history:[],wrong:{},okq:{},saved:{},days:[],plan:{},game:{},seen:"",updAsk:""};
 try{const raw=localStorage.getItem(KEY);if(raw)Object.assign(S,JSON.parse(raw))}catch(e){}
 function defaults(){
   S.plan=Object.assign({date:"",hours:4,done:{}},S.plan);
@@ -472,11 +472,47 @@ document.addEventListener("click",async e=>{
   catch(err){if(!err||err.code!=="declined")toast("અહીં PDF ડાઉનલોડ થઈ શકી નથી.")}
 });
 
+/* ---------- pop-up on opening the app ----------
+   notice.json (online, changed without an app update):
+   {"news":{"id":"…","title":"…","lines":["…"],"btn":"…","go":"games","until":"YYYY-MM-DD"},
+    "update":{"version":2,"title":"…","lines":["…"],"link":"https://play.google.com/store/apps/details?id=…","force":false}}
+   news  = shown once per id, to everyone.
+   update = shown only inside the Android app whose version is lower than "version" (the app adds CWKS/<n> to its user agent); once a day, or every time when force is true. */
+const APPV=(()=>{const m=/\bCWKS\/(\d+)/.exec(navigator.userAgent||"");return m?+m[1]:0})();
+const POP_IC={news:'<svg viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8zM5 3l.6 1.4L7 5l-1.4.6L5 7l-.6-1.4L3 5l1.4-.6z"/></svg>',
+  update:'<svg viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5"/><path d="M5 19h14"/></svg>'};
+let popBack=null,popAct=null,popForce=false;
+const lines=x=>(Array.isArray(x)?x:[]).map(str).filter(Boolean).slice(0,6);
+function openPop(o){
+  $("pop").dataset.kind=o.kind;$("popIc").innerHTML=POP_IC[o.kind];$("popK").textContent=o.kind==="update"?"અપડેટ":"નવું";
+  $("popT").textContent=o.title;$("popL").innerHTML=o.lines.map(l=>"<li><span>"+esc(l)+"</span></li>").join("");$("popL").hidden=!o.lines.length;
+  $("popGo").textContent=o.btn;popAct=o.act;popForce=!!o.force;$("popX").hidden=$("popLater").hidden=popForce;$("popLater").textContent=o.later||"પછી";
+  popBack=document.activeElement;$("pop").hidden=false;$("popGo").focus();
+}
+function closePop(){if($("pop").hidden)return;$("pop").hidden=true;if(popBack&&popBack.focus)try{popBack.focus()}catch(e){}}
+$("popGo").addEventListener("click",()=>{const a=popAct;if(!popForce)closePop();if(a)a()});
+$("popX").addEventListener("click",closePop);$("popLater").addEventListener("click",closePop);
+$("pop").addEventListener("click",e=>{if(e.target===$("pop")&&!popForce)closePop()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!popForce)closePop()});
+const afterSplash=f=>window.tkSplashDone||!$("splash")?f():window.addEventListener("tk-splash-done",f,{once:true});
+async function checkNotice(){
+  const d=await getJSON("notice.json");if(!d||(Q&&!Q.done))return;
+  const u=d.update,n=d.news,today=addDays(0);
+  if(u&&APPV&&+u.version>APPV&&/^https:\/\/play\.google\.com\//.test(u.link||"")&&(u.force||S.updAsk!==today)){
+    S.updAsk=today;save();
+    return afterSplash(()=>openPop({kind:"update",title:str(u.title)||"એપની નવી અપડેટ આવી છે",lines:lines(u.lines),btn:"અપડેટ કરો",force:u.force===true,act:()=>window.open(u.link,"_blank","noopener")}));
+  }
+  if(n&&str(n.id)&&str(n.title)&&S.seen!==str(n.id)&&(!isISO(n.until)||today<=n.until)){
+    const to=VIEWS.includes(n.go)?n.go:"";
+    afterSplash(()=>{if(Q&&!Q.done)return;S.seen=str(n.id);save();openPop({kind:"news",title:str(n.title),lines:lines(n.lines),btn:str(n.btn)||(to?"જોઈએ":"બરાબર"),later:to?"પછી":"બંધ કરો",act:to?()=>go(to):null})});
+  }
+}
+
 const RENDER={home:renderHome,ca:renderCA,bharti:renderBharti,mcq:renderMcq,papers:renderPapers,pdf:renderPdf,test:renderTest,planner:renderPlanner,games:renderGames};
 
 function boot(d){
   if(d&&d.Q&&!d.Q.done&&d.Q.qs){Q=d.Q;show("run");runTimer();if(Q&&!Q.done)renderQ()}else show(view());
-  loadOnline();
+  loadOnline();checkNotice();
 }
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
 }
