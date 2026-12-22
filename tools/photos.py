@@ -49,7 +49,8 @@ def lookup(name):
     src = info.get("thumburl") or info.get("url") or ""
     if not re.match(r"https://(upload|thumb)\.wikimedia\.org/", src):
         return None, "unexpected image address: " + src[:120]
-    artist = text(meta.get("Artist", {}).get("value"))[:60] or "Wikimedia Commons contributor"
+    artist = text(meta.get("Artist", {}).get("value"))
+    artist = re.sub(r"^(.{3,40}?)(?: \1)+$", r"\1", artist)[:60] or "Wikimedia Commons contributor"  # "Unknown author Unknown author" -> once
     credit = f"{artist} / Wikimedia Commons · {licence}"
     return {"src": src, "credit": credit, "page": info.get("descriptionurl", ""), "alt": ""}, "ok"
 
