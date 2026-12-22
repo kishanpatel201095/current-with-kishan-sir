@@ -5,7 +5,7 @@ The daily pipeline may put  "imgFile": "<file name on Wikimedia Commons>"  and  
 on a news item. This script (run by GitHub Actions, which can reach Wikimedia) asks Wikimedia Commons for that
 file's licence and author. Only when the licence allows reuse does it write
 
-    "img": {"src": <500px thumbnail on upload.wikimedia.org>, "credit": "<author> / Wikimedia Commons · <licence>",
+    "img": {"src": <500px thumbnail on Wikimedia's image servers>, "credit": "<author> / Wikimedia Commons · <licence>",
             "page": <file page>, "alt": <imgAlt>}
 
 Otherwise the photo is dropped. "imgFile" is always removed, so nothing is retried forever.
@@ -47,8 +47,8 @@ def lookup(name):
     if not licence or REFUSED.search(licence) or not ALLOWED.match(licence):
         return None, "licence not allowed: " + (licence or "none stated")
     src = info.get("thumburl") or info.get("url") or ""
-    if not src.startswith("https://upload.wikimedia.org/"):
-        return None, "unexpected image address: " + repr(src)[:160] + " keys=" + ",".join(sorted(info.keys()))
+    if not re.match(r"https://(upload|thumb)\.wikimedia\.org/", src):
+        return None, "unexpected image address: " + src[:120]
     artist = text(meta.get("Artist", {}).get("value"))[:60] or "Wikimedia Commons contributor"
     credit = f"{artist} / Wikimedia Commons · {licence}"
     return {"src": src, "credit": credit, "page": info.get("descriptionurl", ""), "alt": ""}, "ok"

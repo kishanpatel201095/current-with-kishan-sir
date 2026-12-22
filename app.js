@@ -50,7 +50,7 @@ let caDate="",caScope="world",caSavedOnly=false,ready=false,caShown=[];
 const CA_DAYS=5; // days of current affairs kept in the app; older ones are in the PDFs
 /* A photo is shown only from Wikimedia Commons, with its credit: {src, credit, page, alt}. tools/photos.py checks the licence and writes it. */
 function okImg(m){
-  if(!m||!/^https:\/\/upload\.wikimedia\.org\//.test(m.src||"")||!str(m.credit))return null;
+  if(!m||!/^https:\/\/(upload|thumb)\.wikimedia\.org\//.test(m.src||"")||!str(m.credit))return null;
   return{src:m.src,credit:str(m.credit).slice(0,140),page:/^https:\/\/commons\.wikimedia\.org\//.test(m.page||"")?m.page:"",alt:str(m.alt).slice(0,120)};
 }
 function normCA(d){
