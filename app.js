@@ -28,7 +28,7 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const cache=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(KEY+k));localStorage.setItem(KEY+k,JSON.stringify(v))}catch(e){return null}};
 
 let Q=null,timer=null,left=0;
-const SAMPLE_PAPERS=[0,1].map(k=>({id:"sp"+k,sample:true,exam:"નમૂનો",year:"",title:"નમૂના પેપર "+(k+1)+" (મિશ્ર વિષય)",questions:TK.bank.filter((_,i)=>i%2===k)}));
+const SAMPLE_PAPERS=[0,1].map(k=>({id:"sp"+k,sample:true,exam:"નમૂનો",year:"",title:"નમૂના પેપર "+(k+1)+" (મિશ્ર વિષય)",questions:TK.bank.filter((_,i)=>i%6===k)}));
 const allPapers=()=>Object.values(S.papers).concat(SAMPLE_PAPERS);
 const qid=q=>q.q.slice(0,80);
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -111,7 +111,7 @@ function renderHome(){
   $("sQuiz").textContent=h.length;
   $("sAvg").textContent=h.length?Math.round(h.reduce((a,x)=>a+Math.max(0,x.score)/x.total,0)/h.length*100)+"%":"0%";
   $("sRead").textContent=S.days.length;
-  $("tMcq").textContent=TK.bank.length+" પ્રશ્ન · "+TK.subjects.length+" વિષય";
+  $("tMcq").textContent=TK.subjects.length+" વિષય · "+TK.bank.length+" પ્રશ્ન";
   $("tJobs").textContent=liveJobs("gujarat").length+" ગુજરાત · "+liveJobs("central").length+" Central";
   $("tPapers").textContent=allPapers().length+" પેપર";
   $("tPdf").textContent=PDFX.daily.length+" દૈનિક · "+PDFX.monthly.length+" માસિક";
@@ -184,17 +184,20 @@ function renderPdf(){
 /* ---------- subject MCQ ---------- */
 let mSub=TK.subjects[0];
 const subQs=()=>TK.bank.filter(q=>q.sub===mSub);
+const setOf=q=>str(q.set)||"ટેસ્ટ 1";
+const subTests=()=>{const m=new Map();for(const q of subQs()){const k=setOf(q);if(!m.has(k))m.set(k,[]);m.get(k).push(q)}return[...m].map(([name,qs])=>({name,qs,id:"subtest-"+mSub+"|"+name}))};
+let mShown=[];
 function renderMcq(){
   $("mTabs").innerHTML=TK.subjects.map(s=>`<button class="chip" role="tab" data-s="${esc(s)}" aria-pressed="${s===mSub}">${esc(s)}</button>`).join("");
   const qs=subQs(),ok=qs.filter(q=>S.okq[qid(q)]).length;
-  $("mName").textContent=mSub;$("mCount").textContent=qs.length;
+  mShown=subTests();
+  $("mName").textContent=mSub;$("mCount").textContent=mShown.length+" ટેસ્ટ · "+qs.length+" પ્રશ્ન";
+  $("mTests").innerHTML=mShown.map((t,i)=>{const done=S.history.filter(x=>x.mode==="test"&&x.set===t.id),best=done.length?Math.max(...done.map(x=>x.score)):null;
+    return`<div class="tst"><i>${i+1}</i><div><b>${esc(t.name)}</b><span class="small">${t.qs.length} પ્રશ્ન · ${Math.ceil(t.qs.length*45/60)} મિનિટ${best!==null?` · <span class="best">શ્રેષ્ઠ ${fmt(best)}/${t.qs.length}</span>`:""}</span></div><button class="go" data-i="${i}">${done.length?"ફરી આપો":"ટેસ્ટ આપો"}</button></div>`}).join("")||'<p class="box" style="margin-top:12px">આ વિષયમાં હજુ ટેસ્ટ નથી.</p>';
   $("mOk").textContent=ok+"/"+qs.length+" પ્રશ્ન સાચા કર્યા";$("mBar").style.width=(qs.length?ok/qs.length*100:0)+"%";
   $("mAll").innerHTML=TK.subjects.map(s=>{const a=TK.bank.filter(q=>q.sub===s),o=a.filter(q=>S.okq[qid(q)]).length;return`<div class="sb"><span>${esc(s)}</span><div class="bar"><i style="width:${a.length?o/a.length*100:0}%"></i></div><b>${o}/${a.length}</b></div>`}).join("");
-  const n=Math.min(+$("mNum").value,qs.length);
-  $("mInfo").textContent=qs.length?"ટેસ્ટ: "+n+" પ્રશ્ન · "+Math.ceil(n*45/60)+" મિનિટ · ખોટા જવાબ પર −"+NEG:"આ વિષયમાં હજુ પ્રશ્નો નથી.";
-  $("mTest").disabled=$("mPractice").disabled=!qs.length;
   const hs=S.history.filter(x=>x.mode==="test"&&/^(subtest-|mock$)/.test(x.set||"")).slice(-6).reverse();
-  $("mHist").innerHTML=hs.length?hs.map(x=>`<div class="sb th"><span>${esc(x.set==="mock"?"મિશ્ર વિષય":x.set.slice(8))}<small>${esc(new Date(x.at).toLocaleDateString("gu-IN",{day:"numeric",month:"short"}))}</small></span><div class="bar"><i style="width:${Math.max(0,x.score/x.total*100)}%"></i></div><b>${fmt(x.score)}/${x.total}</b></div>`).join(""):'<p class="small">હજુ કોઈ ટેસ્ટ આપ્યો નથી. ઉપર વિષય પસંદ કરીને પહેલો ટેસ્ટ આપો.</p>';
+  $("mHist").innerHTML=hs.length?hs.map(x=>`<div class="sb th"><span>${esc(x.set==="mock"?"મિશ્ર વિષય":x.set.slice(8).replace("|"," · "))}<small>${esc(new Date(x.at).toLocaleDateString("gu-IN",{day:"numeric",month:"short"}))}</small></span><div class="bar"><i style="width:${Math.max(0,x.score/x.total*100)}%"></i></div><b>${fmt(x.score)}/${x.total}</b></div>`).join(""):'<p class="small">હજુ કોઈ ટેસ્ટ આપ્યો નથી. ઉપર વિષય પસંદ કરીને પહેલો ટેસ્ટ આપો.</p>';
   const w=Object.keys(S.wrong).length;
   $("wrongTxt").textContent=w?w+" પ્રશ્નો ફરી કરવાના બાકી છે.":"હજુ કોઈ ભૂલ નથી.";$("revBtn").hidden=!w;
 }
@@ -422,9 +425,7 @@ onBtn("caList",b=>{const x=caShown[+b.dataset.n];if(!x)return;
 onBtn("jScope",b=>{jScope=b.dataset.s;renderBharti()});
 onBtn("fTabs",b=>{fTab=b.dataset.t;renderPdf()});
 onBtn("mTabs",b=>{mSub=b.dataset.s;renderMcq()});
-$("mPractice").addEventListener("click",()=>{const qs=subQs(),todo=qs.filter(q=>!S.okq[qid(q)]);start({id:"sub-"+mSub,title:mSub,qs:shuffle(todo.length?todo:qs),mode:"practice",back:"mcq"})});
-$("mNum").addEventListener("change",renderMcq);
-$("mTest").addEventListener("click",()=>{const qs=shuffle(subQs()).slice(0,+$("mNum").value);start({id:"subtest-"+mSub,title:mSub+" ટેસ્ટ",qs,mode:"test",total:qs.length*45,back:"mcq"})});
+onBtn("mTests",b=>{const t=mShown[+b.dataset.i];if(t)start({id:t.id,title:mSub+" · "+t.name,qs:shuffle(t.qs),mode:"test",total:t.qs.length*45,back:"mcq"})});
 $("revBtn").addEventListener("click",()=>start({id:"rev",title:"રિવિઝન",qs:Object.values(S.wrong),mode:"practice",back:"mcq"}));
 onBtn("pChips",b=>{pExam=b.dataset.e;renderPapers()});
 onBtn("pList",b=>{const p=allPapers()[+b.dataset.i],n=p.questions.length;start({id:p.id,title:p.title||p.exam,qs:p.questions,mode:b.dataset.m,total:n*45,back:"papers"})});

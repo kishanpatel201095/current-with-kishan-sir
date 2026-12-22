@@ -92,7 +92,7 @@ def afternoon(today):
 
 def evening(today):
     return {"topic": "test", "link": "#mcq", "title": "આજનો ટેસ્ટ આપ્યો?",
-            "body": "વિષય પસંદ કરો અને MCQ ટેસ્ટ આપીને આજની તૈયારી ચકાસો. ખોટા જવાબ પર 0.25 નેગેટિવ."}
+            "body": "વિષય પસંદ કરો અને 25 પ્રશ્નનો MCQ ટેસ્ટ આપીને આજની તૈયારી ચકાસો."}
 
 
 def send(msg, account):
