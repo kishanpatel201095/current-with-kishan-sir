@@ -135,6 +135,47 @@ const ART_KEYS=[["person",/નિમણૂક|નેતા|રાજીનામ
 const artOf=cat=>ART[(ART_KEYS.find(([,re])=>re.test(cat||""))||["news"])[0]];
 /* The picture at the top of every news card: a drawing for the topic. No photos and no logos are used. */
 const artPanel=cat=>{const a=artOf(cat);return`<div class="nart" style="--g1:${a[0]};--g2:${a[1]}"><b>${esc(cat||"સમાચાર")}</b><svg viewBox="0 0 48 48" aria-hidden="true">${a[2]}</svg></div>`};
+/* Icon for each recruitment, chosen from the organisation and post name in the advertisement. [gradient from, gradient to, drawing] */
+const JART={
+  fire:["#b91c1c","#f97316",'<path d="M25 3c1 8 12 12 12 25a13 13 0 0 1-26 0c0-6 3-9 5.500-12 .500 3 2 5 4 5.500C19 15 21 8 25 3z" fill="#fff"/><path d="M24 27c1.500 3 5 4.500 5 8.500a5 5 0 0 1-10 0c0-3.500 3-5 5-8.500z" fill="#f59e0b"/>'],
+  police:["#1e3a8a","#3b82f6",'<path d="M24 4l5 3.500h9V21c0 10-6 17-14 22C16 38 10 31 10 21V7.500h9z" fill="#fff"/><path d="M24 13l2.600 5.300 5.800.800-4.200 4.100 1 5.800L24 26.300 18.800 29l1-5.800-4.200-4.100 5.800-.800z" fill="#f59e0b"/>'],
+  defence:["#365314","#65a30d",'<path d="M10 24l14-9 14 9M10 33l14-9 14 9M10 42l14-9 14 9" stroke="#fff" stroke-width="4.200" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 1l1.900 3.900 4.300.600-3.100 3 .700 4.300L24 10.800l-3.800 2 .700-4.300-3.100-3 4.300-.600z" fill="#fde047"/>'],
+  court:["#581c87","#9333ea",'<path d="M24 9v30M15 41h18M9 13h30" stroke="#fff" stroke-width="3.400" stroke-linecap="round"/><path d="M12 13L6.500 26M12 13l5.500 13M36 13l-5.500 13M36 13l5.500 13" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M4.500 26h15a7.500 7.500 0 0 1-15 0zM28.500 26h15a7.500 7.500 0 0 1-15 0z" fill="#fde047"/><circle cx="24" cy="8" r="3.400" fill="#fde047"/>'],
+  bank:["#166534","#22c55e",'<path d="M24 4l20 12H4z" fill="#fff"/><rect x="5" y="37" width="38" height="6.500" rx="1.800" fill="#fff"/><path d="M11 21v12M19.700 21v12M28.300 21v12M37 21v12" stroke="#fff" stroke-width="4.400" stroke-linecap="round"/><circle cx="24" cy="11.500" r="2.800" fill="#f59e0b"/>'],
+  rail:["#0e7490","#22d3ee",'<rect x="11" y="4" width="26" height="31" rx="7" fill="#fff"/><rect x="15" y="9" width="18" height="11" rx="2.500" fill="#0ea5e9"/><circle cx="17.500" cy="27.500" r="2.700" fill="#f59e0b"/><circle cx="30.500" cy="27.500" r="2.700" fill="#f59e0b"/><path d="M16 36l-5 8M32 36l5 8M13 41h22" stroke="#fff" stroke-width="3" stroke-linecap="round"/>'],
+  post:["#b91c1c","#f87171",'<rect x="4" y="10" width="40" height="29" rx="5" fill="#fff"/><path d="M8 15l16 12.500L40 15" stroke="#ef4444" stroke-width="3.200" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="37" cy="33" r="3" fill="#f59e0b"/>'],
+  health:["#0f766e","#2dd4bf",'<rect x="6" y="6" width="36" height="36" rx="10" fill="#fff"/><path d="M24 14v20M14 24h20" stroke="#ef4444" stroke-width="7.500" stroke-linecap="round"/>'],
+  air:["#4f46e5","#38bdf8",'<path d="M24 3c2 0 3.500 2 3.500 5v9L44 27v4.500l-16.500-5v9L33 40v3.500l-9-2.500-9 2.500V40l5.500-4.500v-9L4 31.500V27l16.500-10V8c0-3 1.500-5 3.500-5z" fill="#fff"/><circle cx="24" cy="9" r="1.800" fill="#f59e0b"/>'],
+  port:["#1e3a8a","#0ea5e9",'<circle cx="24" cy="8.500" r="4.200" fill="none" stroke="#fff" stroke-width="3.200"/><path d="M24 13v29M16 20h16" stroke="#fff" stroke-width="3.600" stroke-linecap="round"/><path d="M8 28c0 8 7 14 16 14s16-6 16-14" stroke="#fff" stroke-width="3.600" fill="none" stroke-linecap="round"/><path d="M4.500 32L8 26l4.500 4.500M43.500 32L40 26l-4.500 4.500" stroke="#fde047" stroke-width="2.800" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'],
+  power:["#3730a3","#818cf8",'<path d="M28 3L9 27h12l-3 18 21-26H26z" fill="#fde047" stroke="#fff" stroke-width="2.400" stroke-linejoin="round"/>'],
+  bus:["#c2410c","#fb923c",'<rect x="12" y="37" width="7" height="7" rx="2.200" fill="#fde047"/><rect x="29" y="37" width="7" height="7" rx="2.200" fill="#fde047"/><rect x="8" y="5" width="32" height="34" rx="6" fill="#fff"/><rect x="12" y="10" width="24" height="13" rx="2.500" fill="#0ea5e9"/><circle cx="15.500" cy="31" r="2.500" fill="#f59e0b"/><circle cx="32.500" cy="31" r="2.500" fill="#f59e0b"/>'],
+  teach:["#9d174d","#ec4899",'<path d="M24 12C19 8 12 7 5 8v29c7-1 14 0 19 4 5-4 12-5 19-4V8c-7-1-14 0-19 4z" fill="#fff"/><path d="M24 12v29" stroke="#ec4899" stroke-width="2.400"/><path d="M10 15.500c4-.300 7 .300 10 1.800M10 22.500c4-.300 7 .300 10 1.800M10 29.500c4-.300 7 .300 10 1.800M28 17.300c3-1.500 6-2.100 10-1.800M28 24.300c3-1.500 6-2.100 10-1.800M28 31.300c3-1.500 6-2.100 10-1.800" stroke="#94a3b8" stroke-width="2" fill="none" stroke-linecap="round"/>'],
+  univ:["#6d28d9","#a855f7",'<path d="M12 25v9c0 3.300 5.500 6 12 6s12-2.700 12-6v-9l-12 6.300z" fill="#e9d5ff"/><path d="M24 7L2 19l22 12 22-12z" fill="#fff"/><path d="M41 22v11" stroke="#fde047" stroke-width="2.800" stroke-linecap="round"/><circle cx="41" cy="36" r="3" fill="#fde047"/>'],
+  env:["#166534","#4ade80",ART.env[2]],
+  eng:["#334155","#64748b",'<g fill="#fff">'+[0,45,90,135,180,225,270,315].map(a=>`<rect x="20" y="3" width="8" height="10" rx="2.200" transform="rotate(${a} 24 24)"/>`).join("")+'<circle cx="24" cy="24" r="14"/></g><circle cx="24" cy="24" r="6" fill="#f59e0b"/>'],
+  civic:["#0369a1","#38bdf8",'<rect x="5" y="18" width="16" height="26" rx="2.500" fill="#fff"/><rect x="24" y="5" width="19" height="39" rx="2.500" fill="#fff"/><path d="M10 24.500h6M10 31h6M10 37.500h6M29.500 12h8M29.500 19h8M29.500 26h8M29.500 33h8" stroke="#0ea5e9" stroke-width="3.200" stroke-linecap="round"/>'],
+  office:["#3730a3","#6366f1",'<path d="M17 14v-4.500a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3V14" fill="none" stroke="#fff" stroke-width="3.400"/><rect x="5" y="13" width="38" height="28" rx="5.500" fill="#fff"/><path d="M5 25h38" stroke="#a5b4fc" stroke-width="2.800"/><rect x="19.500" y="21" width="9" height="8" rx="2.200" fill="#f59e0b"/>']};
+/* First match wins, so the more specific kinds come first. Anything else gets the briefcase. */
+const JART_KEYS=[
+  ["fire",/ફાયર|અગ્નિશમન|Fire/i],
+  ["police",/પોલીસ|Police|કોન્સ્ટેબલ|લોકરક્ષક|\b(PSI|LRD|SRPF)\b|હોમગાર્ડ|જેલ/i],
+  ["defence",/આર્મી|સેના|નેવી|નૌકાદળ|એરફોર્સ|અગ્નિવીર|કોસ્ટ ગાર્ડ|સંરક્ષણ|\b(BSF|CRPF|CISF|ITBP|SSB|DRDO|NDA|CDS|Army|Navy)\b/],
+  ["court",/કોર્ટ|ન્યાય|Court|લીગલ|કાયદા/i],
+  ["bank",/બેંક|બેન્ક|Bank|વીમા|\b(RBI|SBI|IBPS|NABARD|LIC|SEBI)\b|નાબાર્ડ/i],
+  ["rail",/રેલવે|રેલ્વે|Railway|મેટ્રો|\bRR[BC]\b/i],
+  ["post",/ઇન્ડિયા પોસ્ટ|India Post|પોસ્ટ ઓફિસ|ટપાલ|ડાક|\bGDS\b/i],
+  ["health",/મેડિકલ|હોસ્પિટલ|આરોગ્ય|હેલ્થ|નર્સ|તબીબ|ડોક્ટર|ફાર્માસિસ્ટ|ફાર્મસી|લેબ ટેક|આયુષ|એઇમ્સ|\b(ICMR|AIIMS|NHM)\b/],
+  ["air",/એરપોર્ટ|એવિએશન|એર ઇન્ડિયા|વિમાન|\bAAI\b/],
+  ["port",/પોર્ટ ઓથોરિટી|પોર્ટ ટ્રસ્ટ|બંદર|શિપ|મેરીટાઇમ|ડોકયાર્ડ/],
+  ["power",/વીજ|પાવર|ઊર્જા|ગ્રીડ|ઓઇલ|પેટ્રોલિયમ|GRID|\b(GETCO|GSECL|UGVCL|PGVCL|MGVCL|DGVCL|NTPC|ONGC|IOCL|BPCL|HPCL|GAIL)\b/],
+  ["bus",/GSRTC|કંડક્ટર|ડ્રાઇવર|પરિવહન નિગમ/],
+  ["teach",/શિક્ષક|વિદ્યાસહાયક|શિક્ષણ સહાયક|પ્રોફેસર|અધ્યાપક|લેક્ચરર|આચાર્ય|ટીચર|\b(TET|TAT|HTAT|KVS|NVS)\b/],
+  ["univ",/યુનિવર્સિટી|વિદ્યાપીઠ|કોલેજ|રિસર્ચ|સંશોધન|ફેલો|ઇન્સ્ટિટ્યૂટ|\b(UGC|JRF|SRF|NIT|IISER)\b|\bII[TM]/],
+  ["env",/વનરક્ષક|વન રક્ષક|વન વિભાગ|ફોરેસ્ટ|કૃષિ|ખેતી|પશુ|ડેરી|બાગાયત/],
+  ["eng",/એન્જિનિયર|ઇજનેર|ટેકનિકલ|ટેકનિશિયન|એપ્રેન્ટિસ|મિકેનિક|ઇસરો|\b(ISRO|ITI)\b/],
+  ["civic",/નગરપાલિકા|પંચાયત|કોર્પોરેશન|તલાટી|\b(AMC|SMC|VMC|RMC)\b/]];
+const jobKind=j=>(JART_KEYS.find(([,re])=>re.test((j.org||"")+" "+(j.title||"")))||["office"])[0];
+const jobIcon=j=>{const a=JART[jobKind(j)];return`<span class="jic" style="--g1:${a[0]};--g2:${a[1]}"><svg viewBox="0 0 48 48" aria-hidden="true">${a[2]}</svg></span>`};
 const BM='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg>';
 function renderCA(){
   const dates=caDates();if(!dates.includes(caDate))caDate=dates[0]||"";
@@ -170,8 +211,8 @@ function renderBharti(){
     const isNew=j.posted&&daysTo(j.posted)>=-3,dl=j.last?daysTo(j.last):null;
     const last=j.lastTxt||(j.last?gDate(j.last):""),walk=j.mode.includes("વોક-ઇન");
     return`<article class="job">
-      <div class="nh"><span class="pill s-${j.scope==="gujarat"?"gujarat":"world"}">${esc(j.org)}</span>${isNew?'<span class="pill new">નવી</span>':""}${j.vac?`<span class="vac"><b>${esc(j.vac)}</b> જગ્યા</span>`:""}</div>
-      <h3>${esc(j.title)}</h3>
+      <div class="jtop">${jobIcon(j)}<div><div class="nh"><span class="pill s-${j.scope==="gujarat"?"gujarat":"world"}">${esc(j.org)}</span>${isNew?'<span class="pill new">નવી</span>':""}${j.vac?`<span class="vac"><b>${esc(j.vac)}</b> જગ્યા</span>`:""}</div>
+      <h3>${esc(j.title)}</h3></div></div>
       <dl>${row("જગ્યાઓ",j.posts)}${row("લાયકાત",j.qual)}${row("વય મર્યાદા",j.age)}${row("અરજી",j.mode)}${row("શરૂઆત",j.start?gDate(j.start):"")}${row("ફી",j.fee)}</dl>
       ${last?`<div class="last ${dl!==null&&dl<=3?"hot":""}"><span>${walk?"ઇન્ટરવ્યૂ":"છેલ્લી તારીખ"}</span><b>${esc(last)}</b>${dl!==null?`<em>${dl===0?"આજે":dl+" દિવસ બાકી"}</em>`:""}</div>`:""}
       ${!j.posts&&!j.qual&&!last?'<p class="small">પૂરી વિગત માટે જાહેરાત જુઓ.</p>':""}
