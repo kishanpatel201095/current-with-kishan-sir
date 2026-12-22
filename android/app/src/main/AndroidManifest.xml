@@ -5,6 +5,14 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
+    <!-- Lets the Meta SDK match installs that came from Meta ads -->
+    <queries>
+        <provider android:authorities="com.facebook.katana.provider.PlatformProvider" />
+        <package android:name="com.facebook.katana" />
+        <package android:name="com.facebook.lite" />
+        <package android:name="com.instagram.android" />
+    </queries>
+
     <application
         android:allowBackup="true"
         android:hardwareAccelerated="true"
@@ -38,6 +46,10 @@
         <meta-data
             android:name="${adsMetaName}"
             android:value="${adsMetaValue}" />
+
+        <!-- Meta (Facebook) SDK IDs when the build includes it; otherwise inert markers. Install and open events are logged by the SDK itself. -->
+        <meta-data android:name="${metaIdName}" android:value="@string/meta_app_id" />
+        <meta-data android:name="${metaTokenName}" android:value="@string/meta_client_token" />
 
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_channel_id"

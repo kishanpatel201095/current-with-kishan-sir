@@ -15,6 +15,10 @@ def hasAdmob = admobAppId && admobBannerId
 // Otherwise the app is built with no advertising code, so it does not use the advertising ID.
 def testAds = project.hasProperty('testAds') && !hasAdmob
 def withAds = hasAdmob || testAds
+// Meta (Facebook) SDK: measures installs and opens for Meta ads. Included only when the Meta app ID and client token are given.
+def metaAppId = System.getenv('META_APP_ID') ?: (project.findProperty('META_APP_ID') ?: '')
+def metaToken = System.getenv('META_CLIENT_TOKEN') ?: (project.findProperty('META_CLIENT_TOKEN') ?: '')
+def withMeta = metaAppId && metaToken
 
 android {
     namespace 'com.teachingkishan.current'
@@ -27,13 +31,19 @@ android {
         applicationId 'com.teachingkishan.current'
         minSdk 26          // Android 8+: older phones have a browser engine too old for this site
         targetSdk 36
-        versionCode 1          // raise by 1 for every upload to Play Store; keep MainActivity.APP_VERSION the same number
-        versionName '1.0'
+        versionCode 2          // raise by 1 for every upload to Play Store; keep MainActivity.APP_VERSION the same number
+        versionName '1.1'
         manifestPlaceholders = [
+                metaIdName   : withMeta ? 'com.facebook.sdk.ApplicationId' : 'com.teachingkishan.current.META_ID',
+                metaTokenName: withMeta ? 'com.facebook.sdk.ClientToken' : 'com.teachingkishan.current.META_TOKEN',
                 adsMetaName : withAds ? 'com.google.android.gms.ads.APPLICATION_ID' : 'com.teachingkishan.current.ADS',
                 adsMetaValue: hasAdmob ? admobAppId : (testAds ? 'ca-app-pub-3940256099942544~3347511713' : 'off')   // test value = Google's sample app ID
         ]
         resValue 'string', 'banner_unit', hasAdmob ? admobBannerId : (testAds ? 'ca-app-pub-3940256099942544/9214589741' : '')   // test value = Google's test banner
+    }
+    defaultConfig {
+        resValue 'string', 'meta_app_id', withMeta ? metaAppId : ''
+        resValue 'string', 'meta_client_token', withMeta ? metaToken : ''
     }
     sourceSets {
         main.java.srcDirs += withAds ? 'src/ads/java' : 'src/noads/java'
@@ -51,6 +61,13 @@ android {
         }
     }
     buildTypes {
+        // Test builds never show real ads: tapping your own real ads can get the AdMob account closed.
+        debug {
+            if (withAds) {
+                manifestPlaceholders = [adsMetaValue: 'ca-app-pub-3940256099942544~3347511713']
+                resValue 'string', 'banner_unit', 'ca-app-pub-3940256099942544/9214589741'
+            }
+        }
         release {
             minifyEnabled false
             if (keystoreFile) signingConfig signingConfigs.release
@@ -68,5 +85,6 @@ android {
 dependencies {
     implementation platform('com.google.firebase:firebase-bom:34.0.0')
     implementation 'com.google.firebase:firebase-messaging'
+    if (withMeta) implementation 'com.facebook.android:facebook-core:19.0.1'
     if (withAds) implementation 'com.google.android.gms:play-services-ads:24.0.0'
 }

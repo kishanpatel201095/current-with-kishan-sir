@@ -24,16 +24,15 @@ jobs:
           GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
         run: |
           if [ -n "$GOOGLE_SERVICES_JSON" ]; then printf '%s' "$GOOGLE_SERVICES_JSON" > android/app/google-services.json; echo "with notifications"; else echo "without notifications"; fi
-      - name: Check that the version with ads still compiles
-        run: gradle -p android compileDebugJavaWithJavac -PtestAds --no-daemon --stacktrace
-      - name: Build test APK (no ads, same as the first Play Store version)
-        run: gradle -p android clean assembleDebug --no-daemon --stacktrace
-      - name: Check that the app has no advertising permission
+      - name: Check that the release version compiles with ads and the Meta SDK (dummy Meta IDs)
+        run: gradle -p android processReleaseManifest compileReleaseJavaWithJavac -PMETA_APP_ID=1234567890 -PMETA_CLIENT_TOKEN=dummy --no-daemon --stacktrace
+      - name: Show the release manifest entries
         run: |
-          M=$(find android/app/build/intermediates -name AndroidManifest.xml -path "*merged*" | head -1)
-          echo "merged manifest: $M"
-          grep -o 'uses-permission[^>]*' "$M" | sort -u
-          if grep -q "AD_ID" "$M"; then echo "AD_ID permission found"; exit 1; fi
+          M=$(find android/app/build/intermediates -name AndroidManifest.xml -path "*merged*elease*" | head -1)
+          grep -oE 'android:name="(com.facebook.sdk[^"]*|com.google.android.gms.ads.APPLICATION_ID|[a-zA-Z.]*permission[^"]*)"' "$M" | sort -u
+          grep -o 'ca-app-pub[^"]*' "$M"
+      - name: Build test APK (Google test ads, no Meta SDK)
+        run: gradle -p android clean assembleDebug --no-daemon --stacktrace
       - uses: actions/upload-artifact@v4
         with:
           name: current-with-kishan-sir-test-apk

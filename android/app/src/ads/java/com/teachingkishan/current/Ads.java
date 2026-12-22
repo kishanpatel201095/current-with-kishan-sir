@@ -13,6 +13,7 @@ import com.google.android.gms.ads.AdSize;
 import com.google.android.gms.ads.AdView;
 import com.google.android.gms.ads.LoadAdError;
 import com.google.android.gms.ads.MobileAds;
+import com.google.android.gms.ads.RequestConfiguration;
 
 /**
  * Bottom banner ad. This version is compiled only when the build has AdMob IDs (or -PtestAds);
@@ -35,6 +36,9 @@ final class Ads {
         String unit = activity.getString(R.string.banner_unit);
         if (unit.isEmpty()) return;
         try {
+            // Only ads suitable for a general audience.
+            MobileAds.setRequestConfiguration(MobileAds.getRequestConfiguration().toBuilder()
+                    .setMaxAdContentRating(RequestConfiguration.MAX_AD_CONTENT_RATING_PG).build());
             MobileAds.initialize(activity, status -> { });
             AdView ad = new AdView(activity);
             ad.setAdUnitId(unit);

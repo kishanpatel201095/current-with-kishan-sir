@@ -40,7 +40,7 @@ import com.google.firebase.messaging.FirebaseMessaging;
  */
 public class MainActivity extends Activity {
     /** Same number as versionCode. It is added to the user agent as CWKS/n so the website can show "update the app". */
-    static final int APP_VERSION = 1;
+    static final int APP_VERSION = 2;
     static final String HOST = "current.teachingkishan.com";
     static final String HOME = "https://" + HOST + "/";
     static final String CHANNEL = "updates";
