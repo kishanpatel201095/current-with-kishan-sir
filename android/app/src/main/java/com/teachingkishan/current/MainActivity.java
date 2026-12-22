@@ -9,6 +9,8 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.graphics.Insets;
+import android.net.ConnectivityManager;
+import android.net.Network;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -42,7 +44,9 @@ public class MainActivity extends Activity {
     private static final int BRAND = 0xFF101C80;
 
     private WebView web;
-    private boolean failed;
+    private boolean failed;      // the "no internet" page is showing
+    private boolean loadError;   // the page load in progress hit an error
+    private ConnectivityManager.NetworkCallback networkCallback;
 
     @Override
     protected void onCreate(Bundle saved) {
@@ -88,13 +92,22 @@ public class MainActivity extends Activity {
             }
 
             @Override
+            public void onPageStarted(WebView view, String url, android.graphics.Bitmap favicon) {
+                if (url != null && url.startsWith(HOME)) loadError = false;
+            }
+
+            @Override
             public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
-                if (request.isForMainFrame()) showOffline();
+                if (!request.isForMainFrame()) return;
+                loadError = true;
+                showOffline();
             }
 
             @Override
             public void onPageFinished(WebView view, String url) {
-                if (url != null && url.startsWith(HOME)) failed = false;
+                if (url == null || !url.startsWith(HOME) || loadError) return;
+                if (failed) view.clearHistory(); // drop the "no internet" page so Back does not return to it
+                failed = false;
             }
         });
         web.setDownloadListener((url, userAgent, contentDisposition, mimeType, contentLength) -> download(Uri.parse(url)));
@@ -103,6 +116,22 @@ public class MainActivity extends Activity {
             getOnBackInvokedDispatcher().registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::goBack);
         }
 
+        // When the connection comes back while the "no internet" page is showing, load the app again by itself.
+        networkCallback = new ConnectivityManager.NetworkCallback() {
+            @Override
+            public void onAvailable(Network network) {
+                runOnUiThread(() -> {
+                    if (failed && !isFinishing()) web.loadUrl(startUrl(getIntent()));
+                });
+            }
+        };
+        try {
+            getSystemService(ConnectivityManager.class).registerDefaultNetworkCallback(networkCallback);
+        } catch (RuntimeException ignored) {
+            networkCallback = null;
+        }
+
+        web.requestFocus();
         if (saved == null || web.restoreState(saved) == null) web.loadUrl(startUrl(getIntent()));
         web.postDelayed(this::setupNotifications, 4000);
     }
@@ -118,6 +147,18 @@ public class MainActivity extends Activity {
     protected void onSaveInstanceState(Bundle out) {
         super.onSaveInstanceState(out);
         web.saveState(out);
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (networkCallback != null) {
+            try {
+                getSystemService(ConnectivityManager.class).unregisterNetworkCallback(networkCallback);
+            } catch (RuntimeException ignored) {
+                // already gone
+            }
+        }
+        super.onDestroy();
     }
 
     @Override
