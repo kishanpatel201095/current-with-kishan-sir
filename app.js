@@ -198,8 +198,6 @@ function renderMcq(){
   $("mAll").innerHTML=TK.subjects.map(s=>{const a=TK.bank.filter(q=>q.sub===s),o=a.filter(q=>S.okq[qid(q)]).length;return`<div class="sb"><span>${esc(s)}</span><div class="bar"><i style="width:${a.length?o/a.length*100:0}%"></i></div><b>${o}/${a.length}</b></div>`}).join("");
   const hs=S.history.filter(x=>x.mode==="test"&&/^(subtest-|mock$)/.test(x.set||"")).slice(-6).reverse();
   $("mHist").innerHTML=hs.length?hs.map(x=>`<div class="sb th"><span>${esc(x.set==="mock"?"મિશ્ર વિષય":x.set.slice(8).replace("|"," · "))}<small>${esc(new Date(x.at).toLocaleDateString("gu-IN",{day:"numeric",month:"short"}))}</small></span><div class="bar"><i style="width:${Math.max(0,x.score/x.total*100)}%"></i></div><b>${fmt(x.score)}/${x.total}</b></div>`).join(""):'<p class="small">હજુ કોઈ ટેસ્ટ આપ્યો નથી. ઉપર વિષય પસંદ કરીને પહેલો ટેસ્ટ આપો.</p>';
-  const w=Object.keys(S.wrong).length;
-  $("wrongTxt").textContent=w?w+" પ્રશ્નો ફરી કરવાના બાકી છે.":"હજુ કોઈ ભૂલ નથી.";$("revBtn").hidden=!w;
 }
 
 /* ---------- papers ---------- */
@@ -208,7 +206,7 @@ function renderPapers(){
   const all=allPapers(),exams=[...new Set(all.map(p=>p.exam).filter(Boolean))];
   if(pExam&&!exams.includes(pExam))pExam="";
   $("pChips").innerHTML=[""].concat(exams).map(e=>`<button class="chip" data-e="${esc(e)}" aria-pressed="${e===pExam}">${esc(e||"બધા")}</button>`).join("");
-  $("pList").innerHTML=all.map((p,i)=>pExam&&p.exam!==pExam?"":`<div class="rowc"><div><b>${esc(p.title||(p.exam+" "+p.year))}</b><div class="small">${esc([p.exam,p.year,p.questions.length+" પ્રશ્ન"].filter(Boolean).join(" · "))}</div></div><div class="pb"><button data-i="${i}" data-m="practice" class="sm">પ્રેક્ટિસ</button><button data-i="${i}" data-m="test" class="sm ghost">ટેસ્ટ</button></div></div>`).join("");
+  $("pList").innerHTML=all.map((p,i)=>pExam&&p.exam!==pExam?"":`<div class="rowc"><div><b>${esc(p.title||(p.exam+" "+p.year))}</b><div class="small">${esc([p.exam,p.year,p.questions.length+" પ્રશ્ન"].filter(Boolean).join(" · "))}</div></div><div class="pb"><button data-i="${i}" data-m="test" class="sm">ટેસ્ટ આપો</button></div></div>`).join("");
 }
 
 /* ---------- mock test: empty for now (subject tests live in the MCQ tab) ---------- */
@@ -218,7 +216,7 @@ function renderTest(){}
 const daysLeft=()=>Math.max(0,daysTo(S.plan.date));
 function tasks(){
   const w=new Date().getDay(),h=+S.plan.hours/2,sub=TK.subjects;
-  return["આજના કરંટ અફેર્સ વાંચો",sub[w%6]+" — "+h+" કલાક",sub[(w+3)%6]+" — "+h+" કલાક","વિષયવાર MCQ ની પ્રેક્ટિસ",w===0?"વિષયવાર MCQ ટેસ્ટ આપો":"ભૂલેલા પ્રશ્નો ફરી કરો"];
+  return["આજના કરંટ અફેર્સ વાંચો",sub[w%6]+" — "+h+" કલાક",sub[(w+3)%6]+" — "+h+" કલાક","એક વિષયનો MCQ ટેસ્ટ આપો",w===0?"જૂનું પેપર ટેસ્ટ તરીકે આપો":"આજની કરંટ અફેર્સ PDF થી રિવિઝન કરો"];
 }
 function renderPlanner(){
   $("plDate").value=S.plan.date;$("plHours").value=S.plan.hours;
@@ -401,7 +399,7 @@ function finish(){
   save();
   $("rScore").textContent=fmt(score)+"/"+n;
   const p=score/n;
-  $("rMsg").textContent=p>=.9?"શાનદાર પરિણામ!":p>=.7?"ખૂબ સરસ! આમ જ ચાલુ રાખો.":p>=.4?"સારું છે — ભૂલેલા પ્રશ્નો રિવાઇઝ કરો.":"મહેનત ચાલુ રાખો, રોજ પ્રેક્ટિસ કરો.";
+  $("rMsg").textContent=p>=.9?"શાનદાર પરિણામ!":p>=.7?"ખૂબ સરસ! આમ જ ચાલુ રાખો.":p>=.4?"સારું છે. ખોટા પડેલા પ્રશ્નોની સમજૂતી નીચે વાંચો.":"મહેનત ચાલુ રાખો, રોજ એક ટેસ્ટ આપો.";
   $("bOk").style.width=ok/n*100+"%";$("bBad").style.width=bad/n*100+"%";$("bSkip").style.width=skip/n*100+"%";
   $("kOk").textContent="સાચા "+ok+" (+"+ok+")";$("kBad").textContent="ખોટા "+bad+" (−"+fmt(bad*NEG)+")";$("kSkip").textContent="પ્રયત્ન નથી કર્યા "+skip;
   $("rNeg").textContent="ગુણ: "+ok+" − ("+bad+" × "+NEG+") = "+fmt(score);
@@ -426,7 +424,6 @@ onBtn("jScope",b=>{jScope=b.dataset.s;renderBharti()});
 onBtn("fTabs",b=>{fTab=b.dataset.t;renderPdf()});
 onBtn("mTabs",b=>{mSub=b.dataset.s;renderMcq()});
 onBtn("mTests",b=>{const t=mShown[+b.dataset.i];if(t)start({id:t.id,title:mSub+" · "+t.name,qs:shuffle(t.qs),mode:"test",total:t.qs.length*45,back:"mcq"})});
-$("revBtn").addEventListener("click",()=>start({id:"rev",title:"રિવિઝન",qs:Object.values(S.wrong),mode:"practice",back:"mcq"}));
 onBtn("pChips",b=>{pExam=b.dataset.e;renderPapers()});
 onBtn("pList",b=>{const p=allPapers()[+b.dataset.i],n=p.questions.length;start({id:p.id,title:p.title||p.exam,qs:p.questions,mode:b.dataset.m,total:n*45,back:"papers"})});
 for(const id of["plDate","plHours"])$(id).addEventListener("change",()=>{S.plan.date=$("plDate").value;S.plan.hours=+$("plHours").value;save();renderPlanner()});
@@ -462,7 +459,7 @@ $("quitBtn").addEventListener("click",()=>go(Q?Q.back:"home"));
 $("homeBtn").addEventListener("click",()=>go(Q?Q.back:"home"));
 $("againBtn").addEventListener("click",()=>{const c=Q;start({id:c.id,title:c.title,qs:c.id==="rev"?Object.values(S.wrong):c.qs,mode:c.mode,total:c.total,back:c.back});if(!Q||Q.done)go(c.back)});
 $("shareBtn").addEventListener("click",async()=>{
-  const txt="મેં Current With Kishan Sir એપમાં "+Q.title+" આપ્યો — "+fmt(Q.score)+"/"+Q.qs.length+" ગુણ. તમે પણ આ એપમાં રોજ કરંટ અફેર્સ વાંચો અને MCQ ની પ્રેક્ટિસ કરો!";
+  const txt="મેં Current With Kishan Sir એપમાં "+Q.title+" આપ્યો — "+fmt(Q.score)+"/"+Q.qs.length+" ગુણ. તમે પણ આ એપમાં રોજ કરંટ અફેર્સ વાંચો અને MCQ ટેસ્ટ આપો!";
   try{await navigator.clipboard.writeText(txt);$("shareMsg").textContent="કોપી થઈ ગયું — હવે WhatsApp માં paste કરો."}catch(e){$("shareMsg").textContent=txt}});
 
 /* PDF download: inside Claude the file is saved through the downloads capability; on normal hosting the link itself downloads. */
