@@ -20,6 +20,8 @@ API = "https://commons.wikimedia.org/w/api.php"
 AGENT = "CurrentWithKishanSir/1.0 (https://current.teachingkishan.com; teachingkishan@gmail.com)"
 # Licences that allow reuse in an app that may carry ads. Anything with NC (non-commercial) or ND is refused.
 ALLOWED = re.compile(r"^(cc0|cc[ -]by([ -]sa)?([ -]\d(\.\d)?)?( \w+)?|public domain|pd\b.*|godl.*|no restrictions|attribution)$", re.I)
+# Only real photos of the subject: never logos, emblems, seals, flags, maps, icons or diagrams.
+NOT_A_PHOTO = re.compile(r"logo|emblem|seal|coat[_ ]of[_ ]arms|insignia|flag|icon|symbol|map|diagram|chart|\.svg$", re.I)
 REFUSED = re.compile(r"\bnc\b|\bnd\b|non-?commercial|fair use|copyright", re.I)
 
 
@@ -31,6 +33,8 @@ def text(value):
 def lookup(name):
     """Returns the img object for a Commons file name, or None with a reason."""
     name = name.replace(" ", "_").removeprefix("File:")
+    if NOT_A_PHOTO.search(name):
+        return None, "looks like a logo, emblem, flag or map, not a photo"
     query = urllib.parse.urlencode({"action": "query", "format": "json", "titles": "File:" + name, "prop": "imageinfo",
                                     "iiprop": "url|extmetadata|mime", "iiurlwidth": "500"})
     req = urllib.request.Request(API + "?" + query, headers={"User-Agent": AGENT})

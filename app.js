@@ -138,6 +138,8 @@ const ART={
   news:["#3730a3","#6366f1",'<rect x="6" y="9" width="36" height="31" rx="4" fill="#fff"/><rect x="11" y="14" width="12" height="10" rx="1.800" fill="#f59e0b"/><path d="M27 15.500h10M27 21h10M11 29.500h26M11 35h17" stroke="#94a3b8" stroke-width="2.600" stroke-linecap="round"/>']};
 const ART_KEYS=[["person",/નિમણૂક|નેતા|રાજીનામ|અવસાન|શ્રદ્ધાંજલિ/],["sports",/રમત|ખેલ/],["defence",/સંરક્ષણ|સેના|નૌકા|વાયુ/],["science",/વિજ્ઞાન|ટેકનોલોજી|અવકાશ|આરોગ્ય/],["economy",/અર્થ|બેંક|નાણ|વેપાર|ઉદ્યોગ/],["award",/પુરસ્કાર|સન્માન|એવોર્ડ/],["day",/દિવસ/],["gi",/GI/i],["infra",/માળખા|પરિવહન|રેલ|માર્ગ/],["env",/પર્યાવરણ|વન|જળવાયુ|UNESCO/i],["world",/આંતરરાષ્ટ્રીય|સંસ્થા|વિશ્વ|સમિટ|કરાર/],["policy",/યોજના|નીતિ|કાયદ|બંધારણ|રાજ્ય|સરકાર/]];
 const artOf=cat=>ART[(ART_KEYS.find(([,re])=>re.test(cat||""))||["news"])[0]];
+/* The picture at the top of a news card when there is no photo: a drawing for the topic (never a logo). */
+const artPanel=cat=>{const a=artOf(cat);return`<div class="nart" style="--g1:${a[0]};--g2:${a[1]}"><b>${esc(cat||"સમાચાર")}</b><svg viewBox="0 0 48 48" aria-hidden="true">${a[2]}</svg></div>`};
 const BM='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg>';
 function renderCA(){
   const dates=caDates();if(!dates.includes(caDate))caDate=dates[0]||"";
@@ -149,10 +151,9 @@ function renderCA(){
   $("caScope").innerHTML=SCOPES.map(([k,n])=>`<button data-s="${k}" aria-pressed="${k===caScope}">${n}<b>${(caSavedOnly?Object.values(S.saved).map(x=>x.it):all).filter(i=>inScope(i,k)).length}</b></button>`).join("");
   caShown=(caSavedOnly?Object.values(S.saved):all.map(it=>({d:caDate,it}))).filter(x=>inScope(x.it,caScope));
   $("caList").innerHTML=caShown.map((x,n)=>{const it=x.it,k=x.d+"|"+it.title;return`<article class="news">
-    <div class="nart" style="--g1:${artOf(it.cat)[0]};--g2:${artOf(it.cat)[1]}"><b>${esc(it.cat||"સમાચાર")}</b><svg viewBox="0 0 48 48" aria-hidden="true">${artOf(it.cat)[2]}</svg></div>
-    <div class="nh"><span class="pill s-${it.scope}">${SNAME[it.scope]}</span>${caSavedOnly?`<span class="small">${esc(dLabel(x.d))}</span>`:""}<button class="bm" data-n="${n}" aria-pressed="${!!S.saved[k]}" aria-label="સેવ કરો">${BM}</button></div>
+    ${it.img?`<figure class="nimg" data-cat="${esc(it.cat)}"><img src="${esc(it.img.src)}" alt="${esc(it.img.alt)}" loading="lazy" decoding="async" referrerpolicy="no-referrer"><figcaption>${it.img.alt?esc(it.img.alt)+" · ":""}ફોટો: ${it.img.page?`<a href="${esc(it.img.page)}" target="_blank" rel="noopener">${esc(it.img.credit)}</a>`:esc(it.img.credit)}</figcaption></figure>`:artPanel(it.cat)}
+    <div class="nh">${it.img?`<span class="pill catp">${esc(it.cat||"સમાચાર")}</span>`:""}<span class="pill s-${it.scope}">${SNAME[it.scope]}</span>${caSavedOnly?`<span class="small">${esc(dLabel(x.d))}</span>`:""}<button class="bm" data-n="${n}" aria-pressed="${!!S.saved[k]}" aria-label="સેવ કરો">${BM}</button></div>
     <h3>${esc(it.title)}</h3><p class="lead">${esc(it.news)}</p>
-    ${it.img?`<figure class="nimg"><img src="${esc(it.img.src)}" alt="${esc(it.img.alt)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.closest('figure').remove()"><figcaption>${it.img.alt?esc(it.img.alt)+" · ":""}ફોટો: ${it.img.page?`<a href="${esc(it.img.page)}" target="_blank" rel="noopener">${esc(it.img.credit)}</a>`:esc(it.img.credit)}</figcaption></figure>`:""}
     ${it.points.length?`<h4>મહત્વની માહિતી</h4><ul class="pts">${it.points.map(p=>`<li>${esc(p)}</li>`).join("")}</ul>`:""}
     ${it.gk.length?`<div class="gkbox"><h4>સંબંધિત GK</h4><ul>${it.gk.map(p=>`<li>${esc(p)}</li>`).join("")}</ul></div>`:""}
     <div class="nf"><button class="wa sm" data-n="${n}">${SH}મિત્રોને WhatsApp પર મોકલો</button></div></article>`}).join("")
@@ -519,6 +520,8 @@ async function checkNotice(){
 onBtn("jList",b=>{const j=jShown[+b.dataset.n];if(!j||!b.classList.contains("wa"))return;
   const last=j.lastTxt||(j.last?gDate(j.last):"");
   waShare(["📢 *"+j.org+" ભરતી*",j.title,j.vac?"જગ્યા: "+j.vac:"",j.qual?"લાયકાત: "+j.qual:"",last?(j.mode.includes("વોક-ઇન")?"ઇન્ટરવ્યૂ: ":"છેલ્લી તારીખ: ")+last:"","","📲 પૂરી વિગત અને બીજી નવી ભરતી માટે Current With Kishan Sir એપ:"].filter((l,i)=>l||i===5).join("\n"))});
+// A photo that cannot load is replaced by the topic drawing.
+document.addEventListener("error",e=>{const f=e.target&&e.target.tagName==="IMG"&&e.target.closest(".nimg");if(!f)return;const p=f.parentElement&&f.parentElement.querySelector(".catp");if(p)p.remove();f.outerHTML=artPanel(f.dataset.cat)},true);
 window.addEventListener("offline",()=>toast("ઇન્ટરનેટ નથી. છેલ્લે આવેલી માહિતી દેખાશે."));
 
 /* ---------- social media ---------- */
