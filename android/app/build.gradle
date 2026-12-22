@@ -12,7 +12,7 @@ android {
 
     defaultConfig {
         applicationId 'com.teachingkishan.current'
-        minSdk 24
+        minSdk 26          // Android 8+: older phones have a browser engine too old for this site
         targetSdk 36
         versionCode 1          // raise by 1 for every upload to Play Store; keep MainActivity.APP_VERSION the same number
         versionName '1.0'
