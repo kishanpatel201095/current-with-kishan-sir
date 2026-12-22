@@ -34,7 +34,7 @@
             </intent-filter>
         </service>
 
-        <!-- Google Mobile Ads: the AdMob app ID when one is set at build time, otherwise only the website-ads connection. -->
+        <!-- Google Mobile Ads app ID when the build includes ads; otherwise a marker that says ads are off. -->
         <meta-data
             android:name="${adsMetaName}"
             android:value="${adsMetaValue}" />

@@ -24,8 +24,16 @@ jobs:
           GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
         run: |
           if [ -n "$GOOGLE_SERVICES_JSON" ]; then printf '%s' "$GOOGLE_SERVICES_JSON" > android/app/google-services.json; echo "with notifications"; else echo "without notifications"; fi
-      - name: Build test APK
-        run: gradle -p android assembleDebug --no-daemon --stacktrace
+      - name: Check that the version with ads still compiles
+        run: gradle -p android compileDebugJavaWithJavac -PtestAds --no-daemon --stacktrace
+      - name: Build test APK (no ads, same as the first Play Store version)
+        run: gradle -p android clean assembleDebug --no-daemon --stacktrace
+      - name: Check that the app has no advertising permission
+        run: |
+          M=$(find android/app/build/intermediates -name AndroidManifest.xml -path "*merged*" | head -1)
+          echo "merged manifest: $M"
+          grep -o 'uses-permission[^>]*' "$M" | sort -u
+          if grep -q "AD_ID" "$M"; then echo "AD_ID permission found"; exit 1; fi
       - uses: actions/upload-artifact@v4
         with:
           name: current-with-kishan-sir-test-apk

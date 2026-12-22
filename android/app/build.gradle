@@ -11,6 +11,10 @@ if (file('google-services.json').exists()) {
 def admobAppId = System.getenv('ADMOB_APP_ID') ?: (project.findProperty('ADMOB_APP_ID') ?: '')
 def admobBannerId = System.getenv('ADMOB_BANNER_ID') ?: (project.findProperty('ADMOB_BANNER_ID') ?: '')
 def hasAdmob = admobAppId && admobBannerId
+// The ad library is part of the app only when real AdMob IDs are given, or with -PtestAds (Google's public test ads).
+// Otherwise the app is built with no advertising code, so it does not use the advertising ID.
+def testAds = project.hasProperty('testAds') && !hasAdmob
+def withAds = hasAdmob || testAds
 
 android {
     namespace 'com.teachingkishan.current'
@@ -26,10 +30,13 @@ android {
         versionCode 1          // raise by 1 for every upload to Play Store; keep MainActivity.APP_VERSION the same number
         versionName '1.0'
         manifestPlaceholders = [
-                adsMetaName : hasAdmob ? 'com.google.android.gms.ads.APPLICATION_ID' : 'com.google.android.gms.ads.INTEGRATION_MANAGER',
-                adsMetaValue: hasAdmob ? admobAppId : 'webview'
+                adsMetaName : withAds ? 'com.google.android.gms.ads.APPLICATION_ID' : 'com.teachingkishan.current.ADS',
+                adsMetaValue: hasAdmob ? admobAppId : (testAds ? 'ca-app-pub-3940256099942544~3347511713' : 'off')   // test value = Google's sample app ID
         ]
-        resValue 'string', 'banner_unit', hasAdmob ? admobBannerId : ''
+        resValue 'string', 'banner_unit', hasAdmob ? admobBannerId : (testAds ? 'ca-app-pub-3940256099942544/9214589741' : '')   // test value = Google's test banner
+    }
+    sourceSets {
+        main.java.srcDirs += withAds ? 'src/ads/java' : 'src/noads/java'
     }
     // The upload key comes from the build environment (GitHub secrets); it is never stored in this repository.
     def keystoreFile = System.getenv('UPLOAD_KEYSTORE_FILE')
@@ -44,13 +51,6 @@ android {
         }
     }
     buildTypes {
-        debug {
-            manifestPlaceholders = [
-                    adsMetaName : 'com.google.android.gms.ads.APPLICATION_ID',
-                    adsMetaValue: 'ca-app-pub-3940256099942544~3347511713'   // Google's sample app ID for testing
-            ]
-            resValue 'string', 'banner_unit', 'ca-app-pub-3940256099942544/9214589741'   // Google's test banner
-        }
         release {
             minifyEnabled false
             if (keystoreFile) signingConfig signingConfigs.release
@@ -68,5 +68,5 @@ android {
 dependencies {
     implementation platform('com.google.firebase:firebase-bom:34.0.0')
     implementation 'com.google.firebase:firebase-messaging'
-    implementation 'com.google.android.gms:play-services-ads:24.0.0'
+    if (withAds) implementation 'com.google.android.gms:play-services-ads:24.0.0'
 }

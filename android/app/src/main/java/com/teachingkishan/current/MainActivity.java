@@ -16,7 +16,6 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
-import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowInsets;
@@ -32,12 +31,6 @@ import android.widget.LinearLayout;
 import android.widget.Toast;
 import android.window.OnBackInvokedDispatcher;
 
-import com.google.android.gms.ads.AdListener;
-import com.google.android.gms.ads.AdRequest;
-import com.google.android.gms.ads.AdSize;
-import com.google.android.gms.ads.AdView;
-import com.google.android.gms.ads.LoadAdError;
-import com.google.android.gms.ads.MobileAds;
 import com.google.firebase.FirebaseApp;
 import com.google.firebase.messaging.FirebaseMessaging;
 
@@ -59,7 +52,7 @@ public class MainActivity extends Activity {
     private boolean loadError;   // the page load in progress hit an error
     private ConnectivityManager.NetworkCallback networkCallback;
     private String testHost;     // test builds only
-    private AdView banner;
+    private Ads ads;             // bottom banner; does nothing in a build without ads
 
     @Override
     protected void onCreate(Bundle saved) {
@@ -100,7 +93,7 @@ public class MainActivity extends Activity {
         // Lets Google ads placed on the website (in future) work inside this app. No ads are shown unless the site carries ad code.
         try {
             CookieManager.getInstance().setAcceptThirdPartyCookies(web, true);
-            MobileAds.registerWebView(web);
+            Ads.registerWebView(web);
         } catch (Throwable ignored) {
             // the app works without it
         }
@@ -159,7 +152,7 @@ public class MainActivity extends Activity {
         }
 
         web.requestFocus();
-        setupBanner(adBox);
+        ads = new Ads(this, adBox);
         if (saved == null || web.restoreState(saved) == null) web.loadUrl(startUrl(getIntent()));
         web.postDelayed(this::setupNotifications, 4000);
     }
@@ -181,50 +174,21 @@ public class MainActivity extends Activity {
         return Math.round(value * getResources().getDisplayMetrics().density);
     }
 
-    /** One small banner at the bottom. The strip stays hidden until an ad has actually loaded. */
-    private void setupBanner(FrameLayout box) {
-        String unit = getString(R.string.banner_unit);
-        if (unit.isEmpty()) return;
-        try {
-            MobileAds.initialize(this, status -> { });
-            AdView ad = new AdView(this);
-            ad.setAdUnitId(unit);
-            int widthDp = (int) (getResources().getDisplayMetrics().widthPixels / getResources().getDisplayMetrics().density);
-            ad.setAdSize(AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(this, widthDp));
-            ad.setAdListener(new AdListener() {
-                @Override
-                public void onAdLoaded() {
-                    box.setVisibility(View.VISIBLE);
-                }
-
-                @Override
-                public void onAdFailedToLoad(LoadAdError error) {
-                    box.setVisibility(View.GONE);
-                }
-            });
-            box.addView(ad, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL));
-            ad.loadAd(new AdRequest.Builder().build());
-            banner = ad;
-        } catch (Throwable ignored) {
-            // the app works without ads
-        }
-    }
-
     @Override
     protected void onPause() {
-        if (banner != null) banner.pause();
+        if (ads != null) ads.pause();
         super.onPause();
     }
 
     @Override
     protected void onResume() {
         super.onResume();
-        if (banner != null) banner.resume();
+        if (ads != null) ads.resume();
     }
 
     @Override
     protected void onDestroy() {
-        if (banner != null) banner.destroy();
+        if (ads != null) ads.destroy();
         if (networkCallback != null) {
             try {
                 getSystemService(ConnectivityManager.class).unregisterNetworkCallback(networkCallback);
