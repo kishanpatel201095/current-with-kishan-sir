@@ -250,19 +250,40 @@ function renderPdf(){
 
 /* ---------- subject MCQ ---------- */
 let mSub=TK.subjects[0];
-const subQs=()=>TK.bank.filter(q=>q.sub===mSub);
+// Online tests: mcq/index.json lists the subjects, each with a file of 25-question tests. TK.bank is what shows without a connection.
+const PACK={};let packBusy=false,packAt=0;
+const subAll=s=>PACK[s]||TK.bank.filter(q=>q.sub===s);
+const subQs=()=>subAll(mSub);
+function normPack(d,name){
+  const out=[];
+  for(const t of d&&Array.isArray(d.tests)?d.tests:[])for(const x of Array.isArray(t.q)?t.q:[]){
+    if(!Array.isArray(x)||!str(x[0])||!Array.isArray(x[1])||x[1].length!==4||!(x[2]>=0&&x[2]<4))continue;
+    out.push({sub:name,set:str(t.name)||"ટેસ્ટ 1",q:str(x[0]),options:x[1].map(str),answer:+x[2],exp:str(x[3])})}
+  return out;
+}
+async function loadPacks(){
+  if(packBusy||Date.now()-packAt<36e5)return;
+  packBusy=true;
+  const ix=await getJSON("mcq/index.json");let miss=!ix;
+  await Promise.all((ix&&Array.isArray(ix.subjects)?ix.subjects:[]).map(async s=>{
+    const name=str(s.name);if(!name||!/^mcq\/[\w-]+\.json$/.test(s.file||""))return;
+    const q=normPack(await getJSON(s.file),name);
+    if(q.length){PACK[name]=q;if(!TK.subjects.includes(name))TK.subjects.push(name)}else miss=true}));
+  packBusy=false;packAt=Date.now()-(miss?357e4:0); // try again after 30 seconds if something did not arrive
+  if(!Q&&view()==="mcq")renderMcq();
+}
 const setOf=q=>str(q.set)||"ટેસ્ટ 1";
 const subTests=()=>{const m=new Map();for(const q of subQs()){const k=setOf(q);if(!m.has(k))m.set(k,[]);m.get(k).push(q)}return[...m].map(([name,qs])=>({name,qs,id:"subtest-"+mSub+"|"+name}))};
 let mShown=[];
 function renderMcq(){
   $("mTabs").innerHTML=TK.subjects.map(s=>`<button class="chip" role="tab" data-s="${esc(s)}" aria-pressed="${s===mSub}">${esc(s)}</button>`).join("");
   const qs=subQs(),ok=qs.filter(q=>S.okq[qid(q)]).length;
-  mShown=subTests();
+  mShown=subTests();loadPacks();
   $("mName").textContent=mSub;$("mCount").textContent=mShown.length+" ટેસ્ટ · "+qs.length+" પ્રશ્ન";
   $("mTests").innerHTML=mShown.map((t,i)=>{const done=S.history.filter(x=>x.mode==="test"&&x.set===t.id),best=done.length?Math.max(...done.map(x=>x.score)):null;
     return`<div class="tst"><i>${i+1}</i><div><b>${esc(t.name)}</b><span class="small">${t.qs.length} પ્રશ્ન · ${Math.ceil(t.qs.length*45/60)} મિનિટ${best!==null?` · <span class="best">શ્રેષ્ઠ ${fmt(best)}/${t.qs.length}</span>`:""}</span></div><button class="go" data-i="${i}">${done.length?"ફરી આપો":"ટેસ્ટ આપો"}</button></div>`}).join("")||'<p class="box" style="margin-top:12px">આ વિષયમાં હજુ ટેસ્ટ નથી.</p>';
   $("mOk").textContent=ok+"/"+qs.length+" પ્રશ્ન સાચા કર્યા";$("mBar").style.width=(qs.length?ok/qs.length*100:0)+"%";
-  $("mAll").innerHTML=TK.subjects.map(s=>{const a=TK.bank.filter(q=>q.sub===s),o=a.filter(q=>S.okq[qid(q)]).length;return`<div class="sb"><span>${esc(s)}</span><div class="bar"><i style="width:${a.length?o/a.length*100:0}%"></i></div><b>${o}/${a.length}</b></div>`}).join("");
+  $("mAll").innerHTML=TK.subjects.map(s=>{const a=subAll(s),o=a.filter(q=>S.okq[qid(q)]).length;return`<div class="sb"><span>${esc(s)}</span><div class="bar"><i style="width:${a.length?o/a.length*100:0}%"></i></div><b>${o}/${a.length}</b></div>`}).join("");
   const hs=S.history.filter(x=>x.mode==="test"&&/^(subtest-|mock$)/.test(x.set||"")).slice(-6).reverse();
   $("mHist").innerHTML=hs.length?hs.map(x=>`<div class="sb th"><span>${esc(x.set==="mock"?"મિશ્ર વિષય":x.set.slice(8).replace("|"," · "))}<small>${esc(new Date(x.at).toLocaleDateString("gu-IN",{day:"numeric",month:"short"}))}</small></span><div class="bar"><i style="width:${Math.max(0,x.score/x.total*100)}%"></i></div><b>${fmt(x.score)}/${x.total}</b></div>`).join(""):'<p class="small">હજુ કોઈ ટેસ્ટ આપ્યો નથી. ઉપર વિષય પસંદ કરીને પહેલો ટેસ્ટ આપો.</p>';
 }
