@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Current With Kishan Sir</title>
+<meta name="claude:search" content="Current With Kishan Sir is a Gujarati exam-preparation app for competitive exam students. It opens on a daily current affairs reader with World, India and Gujarat sections, where each news item has the main news, key points and related GK. It also lists new government recruitment in Gujarat and Central tabs, offers daily and monthly current affairs PDFs to download, subject-wise MCQs with an E (Not Attempted) option and 0.25 negative marking, mock tests, old papers, a study planner and revision games. Colourful mobile app with gradient cards, chunky 3D buttons and a floating bottom tab bar.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Vadodara:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f5ff,#080d26);--card:light-dark(#fff,#111a45);--soft:light-dark(#e9edfc,#18235a);--line:light-dark(#dce2f6,#2a3672);--ink:light-dark(#101a44,#eef1ff);--mute:light-dark(#5b6489,#a9b2dc);--sec:#2f47e6;--saf:#ff8a00;--tint:light-dark(#fff1dc,#3a2708);--acc:light-dark(#b85c00,#ffb454);--blue:light-dark(#2236c9,#9db0ff);--ok:light-dark(#0f8a4b,#4fd18b);--bad:light-dark(#cf2e2e,#ff7a7a);--g1:#101c80;--g2:#3b5bff;--sh:0 2px 4px rgba(16,26,68,.05),0 10px 26px rgba(16,26,68,.09)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+#mcq,.c-mcq{--g1:#5b21b6;--g2:#8b5cf6}#test,.c-test{--g1:#be123c;--g2:#f43f5e}#papers,.c-papers{--g1:#0f766e;--g2:#0d9488}#pdf,.c-pdf{--g1:#c2410c;--g2:#ea580c}
+#bharti,.c-bharti{--g1:#15803d;--g2:#16a34a}#planner,.c-planner{--g1:#a21caf;--g2:#d946ef}#games,.c-games{--g1:#0e7490;--g2:#0891b2}#manage{--g1:#334155;--g2:#64748b}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Hind Vadodara","Noto Sans Gujarati",system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button,a.btn{cursor:pointer;border:0;border-radius:16px;min-height:50px;padding:10px 18px;background:linear-gradient(135deg,#4a68ff,#2236c9);color:#fff;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 4px 0 #16248f,0 10px 18px rgba(34,54,201,.25);transition:transform .08s,box-shadow .08s}
+button:active:not(:disabled),a.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #16248f}
+button:disabled{opacity:.5;cursor:default}
+.sm{min-height:44px!important;padding:6px 14px!important;font-size:15px}
+.go{background:linear-gradient(135deg,#ffc533,#ff7a00);color:#3a1a00;font-weight:700;font-size:19px;min-height:58px;width:100%;box-shadow:0 5px 0 #c85400,0 12px 22px rgba(255,122,0,.32)}
+.go:active:not(:disabled){box-shadow:0 1px 0 #c85400}
+.ghost,.ghost:active:not(:disabled){background:var(--card);color:var(--ink);border:1.5px solid var(--line);box-shadow:0 3px 0 var(--line)}
+.alt,.alt:active:not(:disabled){background:rgba(255,255,255,.16);border:1.5px solid rgba(255,255,255,.35);color:#fff;box-shadow:none}
+.chip,.seg button,.bm,.quit,.pal button,.ud button{box-shadow:none!important}
+:focus-visible{outline:3px solid var(--saf);outline-offset:2px}
+input,select,textarea{font-size:16px;min-height:48px;border:1.5px solid var(--line);border-radius:14px;padding:8px 12px;background:var(--card);width:100%}
+main{padding-bottom:124px}
+.wrap{max-width:680px;margin:0 auto;padding:0 16px}
+.small{font-size:14px;color:var(--mute);line-height:1.45}
+h1{font-size:clamp(28px,7vw,40px);line-height:1.12;margin:2px 0 8px;font-weight:700}
+h2{font-size:21px;margin:28px 0 12px;line-height:1.25}
+.band{position:relative;overflow:hidden;margin:4px max(12px,calc((100% - 656px)/2)) 0;border-radius:26px;padding:18px 4px 22px;color:#fff;background:radial-gradient(circle at 92% -20%,rgba(255,255,255,.3),transparent 46%),linear-gradient(135deg,var(--g1),var(--g2));box-shadow:0 14px 28px color-mix(in srgb,var(--g1) 28%,transparent)}
+.band::after{content:"";position:absolute;width:190px;height:190px;border-radius:50%;background:rgba(255,255,255,.08);left:-70px;bottom:-100px;pointer-events:none}
+.band .wrap{position:relative;z-index:1}
+.band p{margin:0;opacity:.92}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.note{margin-top:10px;font-size:15px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.scroll{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}.scroll>*{flex:none}
+.chip{min-height:44px;padding:6px 16px;border-radius:99px;background:var(--card);border:1.5px solid var(--line);color:var(--ink);font-weight:500}
+.chip[aria-pressed=true]{background:linear-gradient(135deg,#4a68ff,#2236c9);border-color:transparent;color:#fff}
+.box,.rowc{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:var(--sh)}
+.rowc{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px;margin-top:10px}
+.pb{display:flex;gap:8px;flex:none}
+.sb{display:grid;grid-template-columns:5.5em minmax(0,1fr) 3.5em;gap:10px;align-items:center;padding:5px 0;font-size:15px}
+.sb b{text-align:end}
+.bar{height:12px;background:var(--soft);border-radius:9px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#ffc533,#ff7a00);border-radius:9px;transition:width .3s}
+.tag{flex:none;font-size:13px;font-weight:600;padding:4px 12px;border-radius:99px}
+.tag.yes,.yes:active:not(:disabled){box-shadow:0 4px 0 #0a5c33;background:var(--ok);color:light-dark(#fff,#06210f)}.tag.no{background:var(--soft);color:var(--mute)}
+.ok-t{color:var(--ok);font-weight:600}.bad-t{color:var(--bad);font-weight:600}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{padding:12px 0 8px}
+header .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.brand{font-weight:700;display:flex;align-items:center;gap:10px;font-size:clamp(15px,4.4vw,19px);line-height:1.15}
+.brand i{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#ffc533,#ff7a00);color:#3a1a00;display:grid;place-items:center;font-style:normal;font-size:16px;font-weight:700;box-shadow:0 3px 0 #c85400}
+.stk{display:flex;align-items:center;gap:6px;background:var(--card);border:1.5px solid var(--line);box-shadow:var(--sh);border-radius:99px;padding:5px 14px 5px 8px;font-weight:700}
+.stk svg{width:22px;height:22px}.stk span{font-weight:400;font-size:14px;color:var(--mute)}
+</style>
+<header><div class="wrap">
+  <div class="brand"><i>CK</i>Current With Kishan Sir</div>
+  <div class="stk" title="સ્ટ્રીક"><svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="fl" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ff4d00"/><stop offset="1" stop-color="#ffc533"/></linearGradient></defs><path d="M12 2c1.5 4.5 7 6.5 7 12.5a7 7 0 0 1-14 0c0-3 1.5-5 3-6.5 0 2.3 1.2 3.5 2.3 3.9C9.6 7.8 11.2 4.6 12 2z" fill="url(#fl)"/></svg><b id="streakN">0</b><span>દિવસ</span></div>
+</div></header>
+
+<!-- HOME -->
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1fr) clamp(100px,29vw,160px);gap:6px;align-items:center}
+.hero svg{width:100%;height:auto}
+.kick{font-size:15px;opacity:.85}
+.hsc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
+.hsc div{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.2);border-radius:16px;padding:8px 12px;font-size:14px}
+.hsc b{display:block;font-size:28px;line-height:1.15;color:#ffd166}
+.hbtn{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:10px;margin-top:16px}
+.hbtn .go{font-size:18px}.hbtn .alt{min-height:58px}
+.hbtn:has(.alt[hidden]){grid-template-columns:minmax(0,1fr)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:18px}
+.stats div{background:var(--card);border:1px solid var(--line);box-shadow:var(--sh);border-radius:18px;padding:12px}
+.stats b{font-size:28px;display:block;line-height:1.15;color:var(--blue)}
+.stats div:nth-child(2) b{color:var(--ok)}.stats div:nth-child(3) b{color:var(--acc)}
+.tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tools a{position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;gap:14px;padding:14px;border-radius:22px;min-height:132px;color:#fff;text-decoration:none;background:linear-gradient(135deg,var(--g1),var(--g2));box-shadow:0 5px 0 color-mix(in srgb,var(--g1) 78%,#000),0 14px 22px color-mix(in srgb,var(--g1) 26%,transparent);transition:transform .08s,box-shadow .08s}
+.tools a:active{transform:translateY(4px);box-shadow:0 1px 0 color-mix(in srgb,var(--g1) 78%,#000)}
+.tools a::after{content:"";position:absolute;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.12);right:-36px;top:-44px}
+.tools a::before{content:"";position:absolute;width:70px;height:70px;border-radius:50%;background:rgba(255,255,255,.08);right:26px;bottom:-40px}
+.tools .wide{grid-column:1/-1;min-height:0;flex-direction:row;align-items:center}
+.tools b{display:block;font-size:17px;line-height:1.25}
+.tools span{display:block;font-size:13px;opacity:.92;line-height:1.3}
+.ic{width:46px;height:46px;border-radius:14px;background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.3);color:#fff;display:grid;place-items:center;flex:none;position:relative;z-index:1}
+.ic svg,nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+</style>
+<main id="home">
+  <section class="band"><div class="wrap">
+    <div class="hero">
+      <div><div class="kick" id="today"></div><h1 id="hDate">કરંટ અફેર્સ</h1><p id="hSub"></p></div>
+      <svg viewBox="0 0 150 140" aria-hidden="true">
+        <circle cx="86" cy="62" r="50" fill="#fff" opacity=".14"/>
+        <g fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="2"><circle cx="86" cy="62" r="50"/><ellipse cx="86" cy="62" rx="22" ry="50"/><path d="M36 62h100M43 37h86M43 87h86"/></g>
+        <ellipse cx="86" cy="62" rx="64" ry="20" fill="none" stroke="#ffc533" stroke-width="3.5" transform="rotate(-18 86 62)"/>
+        <circle cx="70" cy="44" r="6" fill="#ffc533"/><circle cx="108" cy="74" r="4.5" fill="#fff"/><circle cx="128" cy="30" r="3" fill="#fff" opacity=".7"/>
+        <g transform="rotate(-7 48 104)"><rect x="12" y="76" width="74" height="56" rx="10" fill="#060c3a" opacity=".3" transform="translate(4 6)"/><rect x="12" y="76" width="74" height="56" rx="10" fill="#fff"/><rect x="21" y="86" width="34" height="7" rx="3.5" fill="#101c80"/><rect x="21" y="100" width="56" height="5" rx="2.5" fill="#c7cde0"/><rect x="21" y="110" width="56" height="5" rx="2.5" fill="#c7cde0"/><rect x="21" y="120" width="36" height="5" rx="2.5" fill="#c7cde0"/><circle cx="72" cy="89" r="8" fill="#ff7a00"/><path d="M68.5 89l2.5 2.5 4.5-5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>
+      </svg>
+    </div>
+    <div class="hsc" id="hScopes" hidden></div>
+    <button class="go" id="startBtn" style="margin-top:16px">વાંચવાનું શરૂ કરો</button>
+  </div></section>
+  <div class="wrap">
+    <div class="stats">
+      <div><b id="sQuiz">0</b><span class="small">ટેસ્ટ આપ્યા</span></div>
+      <div><b id="sAvg">0%</b><span class="small">સરેરાશ</span></div>
+      <div><b id="sRead">0</b><span class="small">દિવસ વાંચ્યું</span></div>
+    </div>
+    <h2>તૈયારીના સાધનો</h2>
+    <div class="tools">
+      <a class="c-bharti" href="#bharti"><i class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/></svg></i><div><b>નવી ભરતી</b><span id="tJobs"></span></div></a>
+      <a class="c-pdf" href="#pdf"><i class="ic"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M12 10v7M9 14l3 3 3-3"/></svg></i><div><b>કરંટ અફેર્સ PDF</b><span id="tPdf"></span></div></a>
+      <a class="c-mcq" href="#mcq"><i class="ic"><svg viewBox="0 0 24 24"><path d="M4 6l1.5 1.5L8 5M4 12l1.5 1.5L8 11M4 18l1.5 1.5L8 17M12 6h8M12 12h8M12 18h8"/></svg></i><div><b>વિષયવાર MCQ</b><span id="tMcq"></span></div></a>
+      <a class="c-test" href="#test"><i class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg></i><div><b>મોક ટેસ્ટ</b><span>+1 · −0.25 · E વિકલ્પ</span></div></a>
+      <a class="c-papers" href="#papers"><i class="ic"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 15h7M9 7h3"/></svg></i><div><b>જૂના પેપર</b><span id="tPapers"></span></div></a>
+      <a class="c-planner" href="#planner"><i class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M9 15l2 2 4-4"/></svg></i><div><b>સ્ટડી પ્લાનર</b><span id="tPlan"></span></div></a>
+      <a class="c-games wide" href="#games"><i class="ic"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="10" rx="5"/><path d="M7 10v4M5 12h4M15.5 11h.01M18 13h.01"/></svg></i><div><b>ગેમ ઝોન</b><span>રમતાં રમતાં રિવિઝન: કાલક્રમ ગેમ અને રેપિડ ફાયર</span></div></a>
+    </div>
+    <p class="note"><a href="#manage" style="color:var(--acc);font-weight:600">કન્ટેન્ટ ઉમેરો (એડમિન)</a></p>
+  </div>
+</main>
+
+<!-- CURRENT AFFAIRS -->
+<style>
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:5px;background:var(--card);border:1.5px solid var(--line);box-shadow:var(--sh);border-radius:18px;padding:5px;margin-top:10px}
+.seg button{background:transparent;color:var(--mute);min-height:48px;padding:6px;border-radius:13px;gap:6px}
+.seg b{font-size:13px;background:var(--soft);border-radius:99px;padding:0 8px;color:var(--ink);line-height:1.6}
+.seg [data-s=world][aria-pressed=true]{background:linear-gradient(135deg,#4a68ff,#2236c9);color:#fff}
+.seg [data-s=india][aria-pressed=true]{background:linear-gradient(135deg,#ffc533,#ff7a00);color:#3a1a00}
+.seg [data-s=gujarat][aria-pressed=true]{background:linear-gradient(135deg,#22c55e,#15803d);color:#fff}
+.seg button[aria-pressed=true] b{background:rgba(255,255,255,.3);color:inherit}
+.news{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px 18px 18px;margin-top:14px;box-shadow:var(--sh)}
+.nh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pill{font-size:13px;font-weight:600;padding:3px 12px;border-radius:99px;background:var(--soft);color:var(--mute)}
+.pill.s-world{background:light-dark(#e3e9ff,#1d2a78);color:light-dark(#2236c9,#b3c0ff)}
+.pill.s-india{background:var(--tint);color:var(--acc)}
+.pill.s-gujarat{background:light-dark(#dcfce7,#0f3d22);color:light-dark(#15803d,#7ee2a8)}
+.bm{margin-inline-start:auto;width:44px;min-height:44px;padding:0;background:var(--soft);border-radius:50%;color:var(--mute)}
+.bm svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+.bm[aria-pressed=true]{background:linear-gradient(135deg,#ffc533,#ff7a00);color:#fff}.bm[aria-pressed=true] svg{fill:currentColor}
+.news h3{font-size:22px;line-height:1.3;margin:8px 0}
+.news .lead{margin:0}
+.news h4{font-size:15px;font-weight:700;color:var(--blue);margin:16px 0 4px}
+.pts{margin:0;padding:0;list-style:none}
+.pts li{position:relative;padding-inline-start:28px;margin-top:8px}
+.pts li::before{content:"";position:absolute;inset-inline-start:0;top:.3em;width:19px;height:19px;border-radius:50%;background:var(--ok) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5.5 10.5l3 3 6-7' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% no-repeat}
+.gkbox{margin-top:16px;background:linear-gradient(135deg,light-dark(#fff8e6,#2e2208),light-dark(#ffe8bd,#3d2b08));border:1.5px dashed light-dark(#f0bd5e,#7a5a1a);border-radius:16px;padding:12px 14px}
+.gkbox h4{margin:0 0 2px;color:var(--acc)}
+.gkbox ul{margin:0;padding-inline-start:20px}.gkbox li{margin-top:4px;font-size:16px}
+.qz{--g1:#5b21b6;--g2:#3b5bff;margin-top:20px;background:linear-gradient(135deg,var(--g1),var(--g2));color:#fff;border-radius:22px;padding:18px;box-shadow:0 14px 26px rgba(91,33,182,.25)}
+.qz b{font-size:20px;display:block}.qz .go{margin-top:12px}
+</style>
+<main id="ca" hidden>
+  <section class="band"><div class="wrap"><h1>કરંટ અફેર્સ</h1><p id="caTitle"></p></div></section>
+  <div class="wrap">
+    <div class="box" id="caEmpty" style="margin-top:16px" hidden><b>આજના કરંટ અફેર્સ</b><div class="note" id="caEmptyTxt"></div></div>
+    <div id="caBody">
+      <div class="scroll" id="caDates" style="margin-top:14px"></div>
+      <div class="seg" id="caScope" role="group" aria-label="વિભાગ"></div>
+      <p class="small" style="margin:8px 2px 0">વિશ્વ: બધા સમાચાર · ભારત: આખા દેશના (ગુજરાત સહિત) · ગુજરાત: માત્ર ગુજરાતના</p>
+      <div id="caList"></div>
+      <div class="qz" id="caPdf" hidden><b>આ દિવસની PDF</b><span>બધા સમાચાર એક PDF માં, ઓફલાઇન વાંચવા માટે.</span><a class="btn go" id="caPdfA" href="#pdf" target="_blank" rel="noopener" download>PDF ડાઉનલોડ કરો</a></div>
+      <p class="small" style="margin-top:14px">અહીં માત્ર પરીક્ષામાં પૂછાઈ શકે તેવા સમાચાર મુકાય છે: નિમણૂક, યોજના, પુરસ્કાર, રમતગમત, વિજ્ઞાન, સંરક્ષણ, મહત્વના દિવસો.</p>
+    </div>
+  </div>
+</main>
+
+<!-- MCQ -->
+<style>
+.subj{box-shadow:0 5px 0 #4c1d95,0 14px 24px rgba(91,33,182,.25);background:linear-gradient(135deg,var(--g1),var(--g2));color:#fff;border-radius:22px;padding:18px;margin-top:14px}
+.subj h3{margin:0;font-size:24px;line-height:1.2}
+.subj .n{font-size:15px;opacity:.85}
+.subj .bar{background:rgba(255,255,255,.16);margin:12px 0 6px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.subj .alt{background:rgba(255,255,255,.14)}
+.rev{display:flex;justify-content:space-between;align-items:center;gap:12px}.rev button{flex:none}
+</style>
+<main id="mcq" hidden>
+  <section class="band"><div class="wrap"><h1>વિષયવાર MCQ</h1><p>સાચો જવાબ +1, ખોટો જવાબ −0.25, E (Not Attempted) 0 ગુણ.</p></div></section>
+  <div class="wrap">
+    <div class="scroll" id="mTabs" role="tablist" style="margin-top:14px"></div>
+    <div class="subj">
+      <h3 id="mName"></h3><div class="n"><span id="mCount"></span> પ્રશ્ન</div>
+      <div class="bar"><i id="mBar"></i></div><div class="n" id="mOk"></div>
+      <div class="two"><button class="go" id="mPractice" style="font-size:17px">પ્રેક્ટિસ</button><button class="alt" id="mTest" style="min-height:56px">ટેસ્ટ આપો</button></div>
+    </div>
+    <p class="small" style="margin-top:8px">દરેક પ્રશ્નમાં A થી D સાથે E (Not Attempted) વિકલ્પ છે. પ્રેક્ટિસમાં દરેક જવાબ પછી સમજૂતી મળે; ટેસ્ટમાં ટાઇમર ચાલે. બંનેમાં ખોટા જવાબ પર 0.25 ગુણ કપાય.</p>
+    <h2>ભૂલેલા પ્રશ્નો</h2>
+    <div class="box rev"><span id="wrongTxt"></span><button id="revBtn" class="sm" hidden>રિવિઝન કરો</button></div>
+    <h2>બધા વિષયની પ્રગતિ</h2>
+    <div id="mAll"></div>
+    <p class="small">આ પ્રશ્ન બેંક નમૂનાની છે (દરેક વિષયના 6 પ્રશ્ન). તમારી MCQ ફાઇલો ઉમેરતાં તે અહીં આવશે.</p>
+  </div>
+</main>
+
+<!-- PAPERS -->
+<main id="papers" hidden>
+  <section class="band"><div class="wrap"><h1>જૂના પેપર</h1><p>પ્રેક્ટિસમાં દરેક જવાબની સમજૂતી મળે; ટેસ્ટમાં ટાઇમર અને નેગેટિવ માર્કિંગ.</p></div></section>
+  <div class="wrap">
+    <div class="chips" id="pChips" style="margin-top:16px"></div>
+    <div id="pList"></div>
+    <p class="small" style="margin-top:12px">"નમૂના પેપર" એપ બતાવવા માટે છે. GPSC, GSSSB, પોલીસ, તલાટીના અસલી પેપર એડમિનમાંથી ઉમેરો.</p>
+  </div>
+</main>
+
+<!-- PDF -->
+<style>.pdfi{flex:none;width:44px;height:52px;border-radius:8px;background:linear-gradient(135deg,#ef4444,#b91c1c);color:#fff;font-size:12px;font-weight:700;display:grid;place-items:end center;padding-bottom:6px;clip-path:polygon(0 0,70% 0,100% 22%,100% 100%,0 100%)}</style>
+<main id="pdf" hidden>
+  <section class="band"><div class="wrap"><h1>કરંટ અફેર્સ PDF</h1><p>રોજની PDF રોજ સવારે અને આખા મહિનાની PDF મહિનો પૂરો થતાં આપમેળે આવે છે. બધી મફત.</p></div></section>
+  <div class="wrap">
+    <div class="seg" id="fTabs" role="group" aria-label="PDF પ્રકાર"></div>
+    <div id="fList"></div>
+    <h2 id="fOtherH" hidden>અન્ય મટીરિયલ</h2>
+    <div id="fOther" hidden></div>
+  </div>
+</main>
+
+<!-- TEST -->
+<main id="test" hidden>
+  <section class="band"><div class="wrap"><h1>મોક ટેસ્ટ</h1><p>સાચી પરીક્ષા જેવું: આખા પેપરનો ટાઇમર, પ્રશ્ન નંબરની પેનલ, E વિકલ્પ અને 0.25 નેગેટિવ માર્કિંગ.</p></div></section>
+  <div class="wrap">
+    <h2>વિષય પસંદ કરો</h2>
+    <div class="chips" id="tSubs"></div>
+    <div class="row" style="align-items:center"><label for="tCount">પ્રશ્નો</label><select id="tCount" style="width:auto"><option value="10">10</option><option value="20" selected>20</option><option value="36">બધા</option></select></div>
+    <p class="note" id="tInfo"></p>
+    <button id="tStart" class="go">ટેસ્ટ શરૂ કરો</button>
+    <h2>છેલ્લા ટેસ્ટ</h2>
+    <div id="tHist"></div>
+    <div class="row"><a class="btn ghost" href="#papers">જૂના પેપર</a><a class="btn ghost" href="#mcq">વિષયવાર MCQ</a></div>
+  </div>
+</main>
+
+<!-- BHARTI -->
+<style>
+.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}.form label{font-size:15px;font-weight:600;display:grid;gap:4px}
+.seg [data-s=central][aria-pressed=true]{background:linear-gradient(135deg,#4a68ff,#2236c9);color:#fff}
+.job{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px 18px;margin-top:14px;box-shadow:var(--sh)}
+.job h3{font-size:21px;line-height:1.3;margin:8px 0 6px}
+.pill.new{background:linear-gradient(135deg,#ffc533,#ff7a00);color:#3a1a00}
+.vac{margin-inline-start:auto;font-size:14px;color:var(--mute)}.vac b{font-size:22px;color:var(--ok);line-height:1}
+.job dl{margin:0;display:grid;gap:6px}
+.job dl div{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:10px}
+.job dt{font-size:14px;color:var(--mute);padding-top:2px}.job dd{margin:0}
+.last{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:12px;background:var(--soft);border-radius:14px;padding:10px 14px}
+.last span{font-size:14px;color:var(--mute)}.last em{font-style:normal;font-size:13px;font-weight:600;margin-inline-start:auto;background:var(--card);border-radius:99px;padding:2px 12px}
+.last.hot{background:light-dark(#ffe4e4,#451313)}.last.hot em{background:var(--bad);color:#fff}
+.jf{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px}
+</style>
+<main id="bharti" hidden>
+  <section class="band"><div class="wrap"><h1>નવી ભરતી</h1><p>નવી સરકારી ભરતીની માહિતી રોજ આપમેળે અપડેટ થાય છે.</p></div></section>
+  <div class="wrap">
+    <div class="seg" id="jScope" role="group" aria-label="ભરતીનો પ્રકાર"></div>
+    <div id="jList"></div>
+    <p class="small" style="margin-top:14px"><span id="jUpd"></span>"વિગત અને અરજી" બટન સંસ્થાની સત્તાવાર વેબસાઇટ ખોલે છે. ફોર્મ ભરતાં પહેલાં સત્તાવાર જાહેરાત જરૂર વાંચો. છેલ્લી તારીખ વીતી ગયેલી ભરતી આપમેળે નીકળી જાય છે.</p>
+  </div>
+</main>
+
+<!-- PLANNER -->
+<style>
+.big{font-size:clamp(60px,17vw,92px);line-height:1;font-weight:700;display:block}
+#plTasks label{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);min-height:48px}
+#plTasks input{width:26px;min-height:26px;height:26px;flex:none;accent-color:var(--saf)}
+#plTasks input:checked+span{text-decoration:line-through;color:var(--mute)}
+</style>
+<main id="planner" hidden>
+  <section class="band"><div class="wrap"><b class="big" id="plDays">—</b><p id="plSub"></p></div></section>
+  <div class="wrap">
+    <div class="form">
+      <label>પરીક્ષાની તારીખ<input type="date" id="plDate"></label>
+      <label>રોજ વાંચનના કલાક<select id="plHours"><option>2</option><option>4</option><option>6</option><option>8</option></select></label>
+    </div>
+    <h2>આજનું કામ</h2>
+    <div id="plTasks"></div>
+    <h2>છેલ્લા 7 દિવસ</h2>
+    <div id="plWeek"></div>
+  </div>
+</main>
+
+<!-- GAMES -->
+<style>
+.card{background:linear-gradient(135deg,var(--g1),var(--g2));color:#fff;border-radius:24px;padding:22px;margin-top:18px;min-height:230px;display:flex;flex-direction:column;gap:10px}
+.card .f{font-size:clamp(21px,5vw,26px);font-weight:600;line-height:1.35}
+.card .bk{border-top:1px solid rgba(255,255,255,.25);padding-top:12px}
+.card .bk b{font-size:22px;color:#ffd166;display:block;line-height:1.3}
+.gcard,.gcard:active:not(:disabled){display:block;width:100%;text-align:start;border-radius:22px;padding:18px;margin-top:14px;min-height:110px;font-weight:400;background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:var(--sh)}
+.gcard b{display:block;font-size:22px;line-height:1.2}
+.gcard span{display:block;font-size:15px;color:var(--mute)}
+.gcard em{display:inline-block;font-style:normal;font-size:14px;font-weight:600;background:var(--tint);color:var(--acc);border-radius:99px;padding:2px 12px;margin-top:8px}
+#tlList{list-style:none;padding:0;margin:0;counter-reset:n}
+#tlList li{counter-increment:n;display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--soft);border:2px solid transparent;border-radius:16px;padding:10px 10px 10px 14px;margin-top:10px;font-weight:600}
+#tlList li>span:first-child::before{content:counter(n) ". ";color:var(--mute)}
+#tlList li.ok{border-color:var(--ok)}#tlList li.bad{border-color:var(--bad)}
+#tlList li b{color:var(--acc);margin-inline-start:6px}
+.ud{display:flex;gap:6px;flex:none}.ud button{width:44px;min-height:44px;padding:0;background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.rftop{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}
+.rftop div{background:var(--soft);border-radius:16px;padding:10px 14px}
+.rftop b{font-size:34px;line-height:1;display:block;color:var(--acc)}
+#rfTrue{background:var(--ok);color:light-dark(#fff,#06210f);font-size:20px;min-height:64px}
+#rfFalse{background:var(--bad);color:light-dark(#fff,#2a0606);font-size:20px;min-height:64px}
+</style>
+<main id="games" hidden>
+  <section class="band"><div class="wrap"><h1>ગેમ ઝોન</h1><p>વાંચીને થાક લાગે ત્યારે રમો — રિવિઝન ચાલુ રહેશે.</p></div></section>
+  <div class="wrap">
+    <div id="gMenu">
+      <button class="gcard" id="gTl"><b>કાલક્રમ ગેમ</b><span>5 ઐતિહાસિક ઘટનાઓને જૂનીથી નવીના ક્રમમાં ગોઠવો.</span><em id="gTlBest"></em></button>
+      <button class="gcard" id="gRf"><b>રેપિડ ફાયર: સાચું કે ખોટું</b><span>60 સેકન્ડમાં જેટલા બને એટલા જવાબ આપો.</span><em id="gRfBest"></em></button>
+    </div>
+    <div id="gTlBox" hidden>
+      <h2>જૂનીથી નવી: ઉપર સૌથી જૂની ઘટના</h2>
+      <ol id="tlList"></ol>
+      <p class="note" id="tlMsg" role="status"></p>
+      <div class="row"><button id="tlCheck" class="go" style="width:auto;flex:1">ક્રમ ચકાસો</button><button id="tlNext" class="go" style="width:auto;flex:1" hidden>નવો રાઉન્ડ</button><button class="ghost" id="gBack1">ગેમ ઝોન</button></div>
+    </div>
+    <div id="gRfBox" hidden>
+      <div class="rftop"><div><b id="rfTime">60</b><span class="small">સેકન્ડ બાકી</span></div><div><b id="rfScore">0</b><span class="small">સાચા જવાબ</span></div></div>
+      <div class="card" style="min-height:190px"><div class="f" id="rfQ"></div><div class="bk"><b id="rfA"></b></div></div>
+      <div class="two"><button id="rfFalse">ખોટું</button><button id="rfTrue">સાચું</button></div>
+      <p class="note" id="rfMsg" role="status"></p>
+      <div class="row"><button id="rfAgain" hidden>ફરી રમો</button><button class="ghost" id="gBack2">ગેમ ઝોન</button></div>
+    </div>
+  </div>
+</main>
+
+<!-- MANAGE -->
+<style>pre{background:var(--soft);border-radius:12px;padding:12px;font-size:13px;overflow-x:auto}#jsonIn{min-height:140px;font:14px/1.4 ui-monospace,monospace;margin-top:10px}.stackf{display:grid;gap:10px}</style>
+<main id="manage" hidden>
+  <section class="band"><div class="wrap"><h1>કન્ટેન્ટ ઉમેરો</h1><p>કરંટ અફેર્સ, તેની PDF અને ભરતી રોજ આપમેળે આવે છે. અહીંથી વધારાની PDF અને પેપર ઉમેરો.</p></div></section>
+  <div class="wrap">
+    <div class="box" style="margin-top:16px"><b>રોજ આપમેળે અપડેટ થતી ફાઇલો</b><div class="note">ca/તારીખ.json (કરંટ અફેર્સ), pdf/ (દૈનિક અને માસિક PDF) અને jobs.json (ભરતી). એપ આ ફાઇલો online થી વાંચે છે, એટલે નવી માહિતી માટે એપ અપડેટ કરવી પડતી નથી. APK માં data.js ના CONTENT_URL માં hosting નું URL મૂકવાનું રહેશે.</div></div>
+    <h2>વધારાની PDF ઉમેરો</h2>
+    <div class="stackf">
+      <input id="pdfT" placeholder="PDF નું નામ" aria-label="PDF નું નામ">
+      <input id="pdfC" placeholder="વિભાગ, દા.ત. બંધારણ" aria-label="વિભાગ">
+      <input id="pdfU" type="url" placeholder="લિંક (Google Drive કે Telegram), https://…" aria-label="લિંક">
+      <button id="pdfAdd">PDF ઉમેરો</button>
+    </div>
+    <p class="note" id="pdfMsg" role="status"></p>
+    <h2>જૂનું પેપર ઉમેરો (JSON)</h2>
+    <pre>{"exam":"GPSC","year":2024,"title":"GPSC વર્ગ 1-2 પ્રિલિમ",
+ "questions":[{"q":"પ્રશ્ન...","options":["A","B","C","D"],
+  "answer":0,"exp":"સમજૂતી","sub":"વિષય"}]}</pre>
+    <textarea id="jsonIn" placeholder="અહીં JSON paste કરો" aria-label="JSON"></textarea>
+    <div class="row"><button id="addBtn">પેપર ઉમેરો</button></div>
+    <p class="note" id="addMsg" role="status"></p>
+    <p class="small">અહીંથી ઉમેરેલું ફક્ત આ ફોનમાં સચવાય છે. બધા વિદ્યાર્થીઓને દેખાડવા માટે તે એપની ફાઇલમાં મૂકવું પડે.</p>
+    <h2>ડેટા</h2>
+    <button class="ghost" id="resetBtn">મારો બધો ડેટા સાફ કરો</button>
+    <p class="note" id="resetMsg" role="status"></p>
+  </div>
+</main>
+
+<!-- RUN -->
+<style>
+#run{padding-bottom:32px}
+.top{display:flex;align-items:center;gap:14px;margin:16px 0 8px}
+.ring{width:64px;height:64px;flex:none;position:relative}
+.ring svg{transform:rotate(-90deg)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:16px}
+.qn{color:var(--mute);font-size:15px}
+.qsub{display:inline-block;background:var(--tint);color:var(--acc);font-size:14px;font-weight:600;padding:1px 12px;border-radius:99px;margin-top:6px}
+.q{font-size:clamp(21px,5vw,26px);line-height:1.35;font-weight:600;margin:6px 0 18px}
+.opts{display:grid;gap:10px}
+.opts button,.opts button:active:not(:disabled){background:var(--card);color:var(--ink);text-align:start;justify-content:flex-start;font-weight:500;gap:12px;border:2px solid var(--line);box-shadow:0 3px 0 var(--line);min-height:60px}
+.opts button span{width:34px;height:34px;border-radius:11px;background:linear-gradient(135deg,#4a68ff,#2236c9);color:#fff;display:grid;place-items:center;flex:none;font-weight:700}
+.opts button.sel{border-color:var(--saf);background:var(--tint)}
+.opts button.na{border-style:dashed;color:var(--mute)}.opts button.na span{background:var(--soft);color:var(--mute)}
+.opts button.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent)}
+.opts button.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,transparent)}
+.opts button:disabled{opacity:1}
+.exp{margin-top:16px;border-radius:16px;padding:14px 16px;background:var(--soft)}
+.exp h3{margin:0 0 4px;font-size:19px}
+.gk{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.navq{display:flex;gap:10px;margin-top:16px}.navq button{flex:1}
+#nextBtn,#nextBtn:active:not(:disabled){background:linear-gradient(135deg,#ffc533,#ff7a00);color:#3a1a00;font-weight:700;box-shadow:0 4px 0 #c85400}
+.pal{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.pal button{min-height:44px;width:44px;padding:0;border-radius:12px;background:var(--soft);color:var(--ink)}
+.pal .done{background:var(--sec);color:#fff}.pal .skip{background:var(--tint);color:var(--acc)}.pal .cur{outline:3px solid var(--saf)}
+#subBtn{width:100%;margin-top:14px}
+.quit,.quit:active:not(:disabled){background:transparent;color:var(--mute);min-height:44px;padding:6px 0;margin-top:6px;font-weight:400}
+</style>
+<main id="run" hidden><div class="wrap">
+  <div class="top">
+    <div class="bar" style="flex:1"><i id="prog"></i></div>
+    <div class="ring" id="ring"><svg viewBox="0 0 64 64" width="64" height="64"><circle cx="32" cy="32" r="28" fill="none" stroke="var(--soft)" stroke-width="6"/><circle id="ringC" cx="32" cy="32" r="28" fill="none" stroke="var(--saf)" stroke-width="6" stroke-linecap="round" stroke-dasharray="175.9" stroke-dashoffset="0"/></svg><b id="tLeft">30</b></div>
+  </div>
+  <div class="qn" id="qn"></div>
+  <span class="qsub" id="qSub" hidden></span>
+  <div class="q" id="qText"></div>
+  <div class="opts" id="opts"></div>
+  <div class="exp" id="exp" hidden></div>
+  <div class="navq"><button class="ghost" id="prevBtn" hidden>પાછળ</button><button id="nextBtn" hidden>આગળનો પ્રશ્ન</button></div>
+  <div class="pal" id="pal" hidden></div>
+  <button id="subBtn" hidden>ટેસ્ટ સબમિટ કરો</button>
+  <button class="quit" id="quitBtn">છોડી દો</button>
+</div></main>
+
+<!-- RESULT -->
+<style>
+.score{text-align:center}
+.split{display:flex;height:14px;border-radius:9px;overflow:hidden;margin:18px 0 6px;background:var(--soft)}
+.split i:nth-child(1){background:var(--ok)}.split i:nth-child(2){background:var(--bad)}.split i:nth-child(3){background:var(--mute)}
+.keys{display:flex;gap:16px;flex-wrap:wrap;font-size:15px}
+.review ol{padding-inline-start:22px;margin:0}
+.review li{padding:12px 0;border-bottom:1px solid var(--line)}
+.review .a{font-size:15px}
+</style>
+<main id="result" hidden>
+  <section class="band score"><div class="wrap"><b class="big" id="rScore"></b><p id="rMsg"></p></div></section>
+  <div class="wrap">
+    <div class="split"><i id="bOk"></i><i id="bBad"></i><i id="bSkip"></i></div>
+    <div class="keys"><span class="ok-t" id="kOk"></span><span class="bad-t" id="kBad"></span><span class="small" id="kSkip"></span></div>
+    <p class="small" id="rNeg"></p>
+    <div class="row"><button id="againBtn">ફરી આપો</button><button id="shareBtn" class="ghost">મિત્રોને મોકલવા કોપી કરો</button><button class="ghost" id="homeBtn">પાછા જાઓ</button></div>
+    <p class="note" id="shareMsg" role="status"></p>
+    <h2 id="rSubsH">વિષય પ્રમાણે પરિણામ</h2>
+    <div id="rSubs"></div>
+    <h2>જવાબોની સમીક્ષા</h2>
+    <div class="review"><ol id="review"></ol></div>
+  </div>
+</main>
+
+<style>
+#toast{position:fixed;inset:auto 16px calc(96px + env(safe-area-inset-bottom,0px)) 16px;z-index:6;max-width:420px;margin:0 auto;background:#101a44;color:#fff;border-radius:16px;padding:12px 16px;text-align:center;box-shadow:0 10px 26px rgba(16,26,68,.3)}
+nav{position:fixed;inset:auto 0 0 0;z-index:5;padding:0 10px calc(10px + env(safe-area-inset-bottom,0px));pointer-events:none}
+nav div{pointer-events:auto;isolation:isolate;max-width:660px;margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--card);border:1px solid var(--line);border-radius:24px;padding:6px;box-shadow:0 12px 32px rgba(16,26,68,.2)}
+nav a{position:relative;display:grid;justify-items:center;gap:1px;padding:8px 2px 6px;font-size:13px;color:var(--mute);text-decoration:none;min-height:56px;border-radius:18px}
+nav a[aria-current]{color:#fff;font-weight:700}
+nav a[aria-current]::before{content:"";position:absolute;inset:0;border-radius:18px;background:linear-gradient(135deg,#4a68ff,#2236c9);box-shadow:0 3px 0 #16248f;z-index:-1}
+</style>
+<div id="toast" role="status" hidden></div>
+<nav id="nav" aria-label="મુખ્ય મેનુ"><div>
+  <a href="#home"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>હોમ</a>
+  <a href="#ca"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>કરંટ અફેર્સ</a>
+  <a href="#bharti"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/></svg>ભરતી</a>
+  <a href="#mcq"><svg viewBox="0 0 24 24"><path d="M4 6l1.5 1.5L8 5M4 12l1.5 1.5L8 11M4 18l1.5 1.5L8 17M12 6h8M12 12h8M12 18h8"/></svg>MCQ</a>
+  <a href="#pdf"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M12 10v7M9 14l3 3 3-3"/></svg>PDF</a>
+</div></nav>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

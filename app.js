@@ -1,0 +1,419 @@
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const dkey=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const today=()=>dkey(new Date());
+const addDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return dkey(d)};
+const isISO=k=>/^\d{4}-\d{2}-\d{2}$/.test(k||"");
+const pDate=k=>{const[y,m,d]=k.split("-").map(Number);return new Date(y,m-1,d)};
+const gDate=k=>isISO(k)?pDate(k).toLocaleDateString("gu-IN",{day:"numeric",month:"long",year:"numeric"}):"";
+const dLabel=d=>d===today()?"આજ":d===addDays(-1)?"ગઈકાલ":pDate(d).toLocaleDateString("gu-IN",{day:"numeric",month:"short"});
+const daysTo=k=>Math.round((pDate(k)-pDate(today()))/864e5);
+const KEY="tk_ca_quiz_v1",L="ABCDE",NEG=0.25,NA=4;
+const VIEWS=["home","ca","bharti","mcq","pdf","test","papers","planner","games","manage"];
+const SCOPES=[["world","વિશ્વ"],["india","ભારત"],["gujarat","ગુજરાત"]];
+const SNAME={world:"વિશ્વ",india:"ભારત",gujarat:"ગુજરાત"};
+const fmt=n=>String(Math.round(n*100)/100);
+
+let S={papers:{},pdfs:[],history:[],wrong:{},okq:{},saved:{},days:[],plan:{},game:{}};
+try{const raw=localStorage.getItem(KEY);if(raw)Object.assign(S,JSON.parse(raw))}catch(e){}
+function defaults(){
+  S.plan=Object.assign({date:"",hours:4,done:{}},S.plan);
+  S.game=Object.assign({tl:0,rf:0},S.game);
+  for(const k of["papers","wrong","okq","saved"])S[k]=S[k]||{};
+  for(const k of["pdfs","history","days"])if(!Array.isArray(S[k]))S[k]=[];
+}
+defaults();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const cache=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(KEY+k));localStorage.setItem(KEY+k,JSON.stringify(v))}catch(e){return null}};
+
+let Q=null,timer=null,left=0;
+const SAMPLE_PAPERS=[0,1].map(k=>({id:"sp"+k,sample:true,exam:"નમૂનો",year:"",title:"નમૂના પેપર "+(k+1)+" (મિશ્ર વિષય)",questions:TK.bank.filter((_,i)=>i%2===k)}));
+const allPapers=()=>Object.values(S.papers).concat(SAMPLE_PAPERS);
+const qid=q=>q.q.slice(0,80);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function streak(){const set=new Set(S.days);let n=0;const d=new Date();if(!set.has(dkey(d)))d.setDate(d.getDate()-1);while(set.has(dkey(d))){n++;d.setDate(d.getDate()-1)}return n}
+
+function norm(d){
+  if(Array.isArray(d))d={questions:d};
+  if(!d||!Array.isArray(d.questions))return null;
+  const qs=d.questions.filter(q=>q&&q.q&&Array.isArray(q.options)&&q.options.length>=2&&Number.isInteger(+q.answer)&&+q.answer>=0&&+q.answer<Math.min(4,q.options.length))
+    .map(q=>({q:String(q.q),options:q.options.slice(0,4).map(String),answer:+q.answer,exp:String(q.exp||""),gk:String(q.gk||""),sub:String(q.sub||"")}));
+  if(!qs.length)return null;
+  return{title:String(d.title||""),exam:String(d.exam||""),year:String(d.year||""),questions:qs};
+}
+
+/* ---------- online content: current affairs, jobs, PDFs ---------- */
+const BASE=()=>TK.CONTENT_URL?TK.CONTENT_URL.replace(/\/$/,"")+"/":"";
+const str=x=>String(x??"").trim();
+async function getJSON(path){try{const r=await fetch(BASE()+path,{cache:"no-store"});if(!r.ok)return null;return await r.json()}catch(e){return null}}
+let CA=cache("_ca")||{},JOBS=cache("_jobs")||{updated:"",jobs:[]},PDFX=cache("_pdf")||{daily:[],monthly:[]};
+let caDate="",caScope="world",caSavedOnly=false,ready=false,caShown=[];
+function normCA(d){
+  if(!d||!Array.isArray(d.items))return null;
+  const arr=x=>Array.isArray(x)?x.map(str).filter(Boolean).slice(0,6):[];
+  const items=d.items.filter(i=>i&&i.title&&i.news).slice(0,25).map(i=>({scope:SNAME[i.scope]?i.scope:"india",cat:str(i.cat),title:str(i.title),news:str(i.news),points:arr(i.points),gk:arr(i.gk)}));
+  return items.length?{items}:null;
+}
+function normJobs(d){
+  if(!d||!Array.isArray(d.jobs))return null;
+  const jobs=d.jobs.filter(j=>j&&j.title&&j.org).map(j=>({scope:j.scope==="gujarat"?"gujarat":"central",org:str(j.org),title:str(j.title),vac:str(j.vac),posts:str(j.posts),qual:str(j.qual),age:str(j.age),mode:str(j.mode),
+    start:isISO(j.start)?j.start:"",last:isISO(j.last)?j.last:"",lastTxt:str(j.lastTxt),fee:str(j.fee),posted:isISO(j.posted)?j.posted:"",official:/^https:\/\//.test(j.official||"")?j.official:""}));
+  return{updated:isISO(d.updated)?d.updated:"",jobs};
+}
+function normPdf(d){
+  if(!d)return null;
+  const ok=f=>/^pdf\/[\w.-]+\.pdf$/.test(f||"");
+  return{daily:(Array.isArray(d.daily)?d.daily:[]).filter(x=>x&&isISO(x.date)&&ok(x.file)).map(x=>({date:x.date,file:x.file,n:+x.n||0})).sort((a,b)=>b.date.localeCompare(a.date)),
+    monthly:(Array.isArray(d.monthly)?d.monthly:[]).filter(x=>x&&/^\d{4}-\d{2}$/.test(x.month||"")&&ok(x.file)).map(x=>({month:x.month,file:x.file,n:+x.n||0})).sort((a,b)=>b.month.localeCompare(a.month))};
+}
+const caDates=()=>Object.keys(CA).filter(isISO).sort().reverse();
+const inScope=(it,s)=>s==="world"||it.scope===s||(s==="india"&&it.scope==="gujarat");
+async function loadOnline(){
+  const got={};
+  const[jobs,pdf]=await Promise.all([getJSON("jobs.json"),getJSON("pdf/index.json"),
+    ...[...Array(10)].map(async(_,i)=>{const d=addDays(-i),n=normCA(await getJSON("ca/"+d+".json"));if(n)got[d]=n})]);
+  Object.assign(CA,got);
+  const min=addDays(-9);for(const k of Object.keys(CA))if(k<min)delete CA[k];
+  cache("_ca",CA);
+  const j=normJobs(jobs);if(j){JOBS=j;cache("_jobs",j)}
+  const p=normPdf(pdf);if(p){PDFX=p;cache("_pdf",p)}
+  ready=true;
+  if(!Q&&RENDER[view()])RENDER[view()]();
+}
+
+/* ---------- navigation ---------- */
+const view=()=>{const h=location.hash.slice(1);return VIEWS.includes(h)?h:"home"};
+function show(v){
+  for(const m of document.querySelectorAll("main"))m.hidden=m.id!==v;
+  $("nav").hidden=v==="run";
+  for(const a of document.querySelectorAll("nav a"))a.toggleAttribute("aria-current",a.getAttribute("href")==="#"+v);
+  clearInterval(rfT);
+  window.scrollTo(0,0);
+  if(RENDER[v])RENDER[v]();
+}
+function go(v){clearInterval(timer);Q=null;snap();if(view()===v)show(v);else location.hash=v}
+addEventListener("hashchange",()=>{clearInterval(timer);Q=null;snap();show(view())});
+function snap(){window.claude?.hot?.snapshot?.(()=>({Q}))}
+
+/* ---------- home ---------- */
+const liveJobs=s=>JOBS.jobs.filter(j=>j.scope===s&&!(j.last&&daysTo(j.last)<0));
+function renderHome(){
+  $("today").textContent=new Date().toLocaleDateString("gu-IN",{weekday:"long",day:"numeric",month:"long"});
+  $("streakN").textContent=streak();
+  const d=caDates()[0],has=!!d;
+  $("hDate").textContent=has?(d===today()?"આજના કરંટ અફેર્સ":gDate(d)+" ના કરંટ અફેર્સ"):"કરંટ અફેર્સ";
+  $("hSub").textContent=has?CA[d].items.length+" મહત્વના સમાચાર, પરીક્ષાલક્ષી મુદ્દા અને GK સાથે":(ready?"આજની આવૃત્તિ હજુ આવી નથી. રોજ સવારે 6 વાગ્યા સુધીમાં નવા કરંટ અફેર્સ આવી જાય છે.":"લોડ થઈ રહ્યું છે…");
+  $("hScopes").hidden=!has;
+  if(has)$("hScopes").innerHTML=SCOPES.map(([k,n])=>`<div><b>${CA[d].items.filter(i=>inScope(i,k)).length}</b>${n}</div>`).join("");
+  $("startBtn").disabled=!has;
+  const h=S.history;
+  $("sQuiz").textContent=h.length;
+  $("sAvg").textContent=h.length?Math.round(h.reduce((a,x)=>a+Math.max(0,x.score)/x.total,0)/h.length*100)+"%":"0%";
+  $("sRead").textContent=S.days.length;
+  $("tMcq").textContent=TK.bank.length+" પ્રશ્ન · "+TK.subjects.length+" વિષય";
+  $("tJobs").textContent=liveJobs("gujarat").length+" ગુજરાત · "+liveJobs("central").length+" Central";
+  $("tPapers").textContent=allPapers().length+" પેપર";
+  $("tPdf").textContent=PDFX.daily.length+" દૈનિક · "+PDFX.monthly.length+" માસિક";
+  $("tPlan").textContent=S.plan.date?daysLeft()+" દિવસ બાકી":"પરીક્ષાની તારીખ નાખો";
+}
+
+/* ---------- current affairs reading ---------- */
+const BM='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg>';
+function renderCA(){
+  const dates=caDates();if(!dates.includes(caDate))caDate=dates[0]||"";
+  $("caEmpty").hidden=!!caDate;$("caBody").hidden=!caDate;
+  $("caTitle").textContent=caDate?gDate(caDate):"";
+  if(!caDate){$("caEmptyTxt").textContent=ready?"હજુ કોઈ આવૃત્તિ આવી નથી. રોજ સવારે 6 વાગ્યા સુધીમાં નવા કરંટ અફેર્સ આપમેળે આવી જાય છે.":"લોડ થઈ રહ્યું છે…";return}
+  $("caDates").innerHTML=dates.map(d=>`<button class="chip" data-d="${esc(d)}" aria-pressed="${!caSavedOnly&&d===caDate}">${esc(dLabel(d))}</button>`).join("")+`<button class="chip" data-d="saved" aria-pressed="${caSavedOnly}">સેવ કરેલા (${Object.keys(S.saved).length})</button>`;
+  const all=CA[caDate].items;
+  $("caScope").innerHTML=SCOPES.map(([k,n])=>`<button data-s="${k}" aria-pressed="${k===caScope}">${n}<b>${(caSavedOnly?Object.values(S.saved).map(x=>x.it):all).filter(i=>inScope(i,k)).length}</b></button>`).join("");
+  caShown=(caSavedOnly?Object.values(S.saved):all.map(it=>({d:caDate,it}))).filter(x=>inScope(x.it,caScope));
+  $("caList").innerHTML=caShown.map((x,n)=>{const it=x.it,k=x.d+"|"+it.title;return`<article class="news">
+    <div class="nh"><span class="pill">${esc(it.cat||"સમાચાર")}</span><span class="pill s-${it.scope}">${SNAME[it.scope]}</span>${caSavedOnly?`<span class="small">${esc(dLabel(x.d))}</span>`:""}<button class="bm" data-n="${n}" aria-pressed="${!!S.saved[k]}" aria-label="સેવ કરો">${BM}</button></div>
+    <h3>${esc(it.title)}</h3><p class="lead">${esc(it.news)}</p>
+    ${it.points.length?`<h4>મહત્વની માહિતી</h4><ul class="pts">${it.points.map(p=>`<li>${esc(p)}</li>`).join("")}</ul>`:""}
+    ${it.gk.length?`<div class="gkbox"><h4>સંબંધિત GK</h4><ul>${it.gk.map(p=>`<li>${esc(p)}</li>`).join("")}</ul></div>`:""}</article>`}).join("")
+    ||`<p class="box">${caSavedOnly?"હજુ કોઈ સમાચાર સેવ કર્યા નથી. સમાચારના ખૂણામાં આપેલા નિશાનથી સેવ કરો.":"આ વિભાગમાં આ દિવસે કોઈ સમાચાર નથી."}</p>`;
+  const pdf=PDFX.daily.find(p=>p.date===caDate);
+  $("caPdf").hidden=caSavedOnly||!pdf;if(pdf)$("caPdfA").href=BASE()+pdf.file;
+  if(!caSavedOnly&&caDate===today()&&!S.days.includes(caDate)){S.days.push(caDate);save()}
+}
+
+/* ---------- new recruitment ---------- */
+let jScope="gujarat";
+function renderBharti(){
+  $("jScope").innerHTML=[["gujarat","ગુજરાત ભરતી"],["central","Central ભરતી"]].map(([k,n])=>`<button data-s="${k}" aria-pressed="${k===jScope}">${n}<b>${liveJobs(k).length}</b></button>`).join("");
+  const list=liveJobs(jScope).sort((a,b)=>(b.posted||"").localeCompare(a.posted||""));
+  const row=(k,v)=>v?`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`:"";
+  $("jList").innerHTML=list.map(j=>{
+    const isNew=j.posted&&daysTo(j.posted)>=-3,dl=j.last?daysTo(j.last):null;
+    const last=j.lastTxt||(j.last?gDate(j.last):""),walk=j.mode.includes("વોક-ઇન");
+    return`<article class="job">
+      <div class="nh"><span class="pill s-${j.scope==="gujarat"?"gujarat":"world"}">${esc(j.org)}</span>${isNew?'<span class="pill new">નવી</span>':""}${j.vac?`<span class="vac"><b>${esc(j.vac)}</b> જગ્યા</span>`:""}</div>
+      <h3>${esc(j.title)}</h3>
+      <dl>${row("જગ્યાઓ",j.posts)}${row("લાયકાત",j.qual)}${row("વય મર્યાદા",j.age)}${row("અરજી",j.mode)}${row("શરૂઆત",j.start?gDate(j.start):"")}${row("ફી",j.fee)}</dl>
+      ${last?`<div class="last ${dl!==null&&dl<=3?"hot":""}"><span>${walk?"ઇન્ટરવ્યૂ":"છેલ્લી તારીખ"}</span><b>${esc(last)}</b>${dl!==null?`<em>${dl===0?"આજે":dl+" દિવસ બાકી"}</em>`:""}</div>`:""}
+      ${!j.posts&&!j.qual&&!last?'<p class="small">પૂરી વિગત માટે જાહેરાત જુઓ.</p>':""}
+      <div class="jf">${j.posted?`<span class="small">જાહેર થઈ: ${esc(gDate(j.posted))}</span>`:"<span></span>"}${j.official?`<a class="btn sm" href="${esc(j.official)}" target="_blank" rel="noopener">વિગત અને અરજી</a>`:'<span class="small">અરજી સત્તાવાર જાહેરાત મુજબ</span>'}</div></article>`}).join("")
+    ||`<p class="box">${ready||JOBS.jobs.length?"આ વિભાગમાં હાલ કોઈ ચાલુ ભરતી નથી.":"લોડ થઈ રહ્યું છે…"}</p>`;
+  $("jUpd").textContent=JOBS.updated?"છેલ્લે અપડેટ: "+gDate(JOBS.updated)+" · ":"";
+}
+
+/* ---------- PDFs ---------- */
+let fTab="daily";
+const okUrl=u=>/^https?:\/\//i.test(u||"");
+const allPdfs=()=>S.pdfs.concat(TK.pdfs);
+const mName=m=>{const[y,mo]=m.split("-").map(Number);return new Date(y,mo-1,1).toLocaleDateString("gu-IN",{month:"long",year:"numeric"})};
+function renderPdf(){
+  $("fTabs").innerHTML=[["daily","દૈનિક PDF",PDFX.daily.length],["monthly","માસિક PDF",PDFX.monthly.length]].map(([k,n,c])=>`<button data-s="${k==="daily"?"world":"india"}" data-t="${k}" aria-pressed="${k===fTab}">${n}<b>${c}</b></button>`).join("");
+  const list=fTab==="daily"?PDFX.daily.map(p=>[gDate(p.date)+" · કરંટ અફેર્સ",p]):PDFX.monthly.map(p=>[mName(p.month)+" · માસિક કરંટ અફેર્સ",p]);
+  $("fList").innerHTML=list.map(([t,p])=>`<div class="rowc"><span class="pdfi">PDF</span><div style="flex:1"><b>${esc(t)}</b>${p.n?`<div class="small">${p.n} સમાચાર</div>`:""}</div><a class="btn sm" href="${esc(BASE()+p.file)}" target="_blank" rel="noopener" download>ડાઉનલોડ</a></div>`).join("")
+    ||`<p class="box">${fTab==="daily"?"રોજ સવારે તે દિવસના કરંટ અફેર્સની PDF અહીં આપમેળે આવી જશે.":"મહિનો પૂરો થાય એટલે આખા મહિનાની PDF અહીં આપમેળે આવી જશે."}</p>`;
+  const o=allPdfs();
+  $("fOtherH").hidden=$("fOther").hidden=!o.length;
+  $("fOther").innerHTML=o.map(p=>`<div class="rowc"><span class="pdfi">PDF</span><div style="flex:1"><b>${esc(p.t)}</b><div class="small">${esc(p.cat||"")}</div></div>${okUrl(p.url)?`<a class="btn sm" href="${esc(p.url)}" target="_blank" rel="noopener">ખોલો</a>`:""}</div>`).join("");
+}
+
+/* ---------- subject MCQ ---------- */
+let mSub=TK.subjects[0];
+const subQs=()=>TK.bank.filter(q=>q.sub===mSub);
+function renderMcq(){
+  $("mTabs").innerHTML=TK.subjects.map(s=>`<button class="chip" role="tab" data-s="${esc(s)}" aria-pressed="${s===mSub}">${esc(s)}</button>`).join("");
+  const qs=subQs(),ok=qs.filter(q=>S.okq[qid(q)]).length;
+  $("mName").textContent=mSub;$("mCount").textContent=qs.length;
+  $("mOk").textContent=ok+"/"+qs.length+" પ્રશ્ન સાચા કર્યા";$("mBar").style.width=(qs.length?ok/qs.length*100:0)+"%";
+  $("mAll").innerHTML=TK.subjects.map(s=>{const a=TK.bank.filter(q=>q.sub===s),o=a.filter(q=>S.okq[qid(q)]).length;return`<div class="sb"><span>${esc(s)}</span><div class="bar"><i style="width:${a.length?o/a.length*100:0}%"></i></div><b>${o}/${a.length}</b></div>`}).join("");
+  const w=Object.keys(S.wrong).length;
+  $("wrongTxt").textContent=w?w+" પ્રશ્નો ફરી કરવાના બાકી છે.":"હજુ કોઈ ભૂલ નથી.";$("revBtn").hidden=!w;
+}
+
+/* ---------- papers ---------- */
+let pExam="";
+function renderPapers(){
+  const all=allPapers(),exams=[...new Set(all.map(p=>p.exam).filter(Boolean))];
+  if(pExam&&!exams.includes(pExam))pExam="";
+  $("pChips").innerHTML=[""].concat(exams).map(e=>`<button class="chip" data-e="${esc(e)}" aria-pressed="${e===pExam}">${esc(e||"બધા")}</button>`).join("");
+  $("pList").innerHTML=all.map((p,i)=>pExam&&p.exam!==pExam?"":`<div class="rowc"><div><b>${esc(p.title||(p.exam+" "+p.year))}</b><div class="small">${esc([p.exam,p.year,p.questions.length+" પ્રશ્ન"].filter(Boolean).join(" · "))}</div></div><div class="pb"><button data-i="${i}" data-m="practice" class="sm">પ્રેક્ટિસ</button><button data-i="${i}" data-m="test" class="sm ghost">ટેસ્ટ</button></div></div>`).join("");
+}
+
+/* ---------- mock test ---------- */
+let tSel=new Set(TK.subjects);
+function renderTest(){
+  $("tSubs").innerHTML=TK.subjects.map(s=>`<button class="chip" data-s="${esc(s)}" aria-pressed="${tSel.has(s)}">${esc(s)}</button>`).join("");
+  const pool=TK.bank.filter(q=>tSel.has(q.sub)).length,n=Math.min(+$("tCount").value,pool);
+  $("tInfo").textContent=pool?n+" પ્રશ્ન · "+Math.ceil(n*45/60)+" મિનિટ · સાચો +1 · ખોટો −"+NEG+" · E (Not Attempted) 0":"ઓછામાં ઓછો એક વિષય પસંદ કરો.";
+  $("tStart").disabled=!pool;
+  const h=S.history.filter(x=>x.mode==="test").slice(-5).reverse();
+  $("tHist").innerHTML=h.length?h.map(x=>`<div class="sb"><span>${esc(new Date(x.at).toLocaleDateString("gu-IN",{day:"numeric",month:"short"}))}</span><div class="bar"><i style="width:${Math.max(0,x.score/x.total*100)}%"></i></div><b>${fmt(x.score)}/${x.total}</b></div>`).join(""):'<p class="small">હજુ કોઈ ટેસ્ટ આપ્યો નથી.</p>';
+}
+
+/* ---------- planner ---------- */
+const daysLeft=()=>Math.max(0,daysTo(S.plan.date));
+function tasks(){
+  const w=new Date().getDay(),h=+S.plan.hours/2,sub=TK.subjects;
+  return["આજના કરંટ અફેર્સ વાંચો",sub[w%6]+" — "+h+" કલાક",sub[(w+3)%6]+" — "+h+" કલાક","વિષયવાર MCQ ની પ્રેક્ટિસ",w===0?"મોક ટેસ્ટ આપો":"ભૂલેલા પ્રશ્નો ફરી કરો"];
+}
+function renderPlanner(){
+  $("plDate").value=S.plan.date;$("plHours").value=S.plan.hours;
+  $("plDays").textContent=S.plan.date?daysLeft():"—";
+  $("plSub").textContent=S.plan.date?"દિવસ બાકી · પરીક્ષા "+gDate(S.plan.date):"પરીક્ષાની તારીખ પસંદ કરો";
+  const done=S.plan.done[today()]||[];
+  $("plTasks").innerHTML=tasks().map((t,i)=>`<label><input type="checkbox" data-i="${i}" ${done.includes(i)?"checked":""}><span>${esc(t)}</span></label>`).join("");
+  $("plWeek").innerHTML=[6,5,4,3,2,1,0].map(n=>{const k=addDays(-n),c=(S.plan.done[k]||[]).length;return`<div class="sb"><span>${esc(pDate(k).toLocaleDateString("gu-IN",{weekday:"short"}))}</span><div class="bar"><i style="width:${c/5*100}%"></i></div><b>${c}/5</b></div>`}).join("");
+}
+
+/* ---------- games ---------- */
+let tl=[],tlDone=false,rf=null,rfT=null;
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+function gPanel(p){for(const id of["gMenu","gTlBox","gRfBox"])$(id).hidden=id!==p;window.scrollTo(0,0)}
+function renderGames(){
+  clearInterval(rfT);
+  $("gTlBest").textContent=S.game.tl+" રાઉન્ડ પૂરા સાચા";$("gRfBest").textContent="શ્રેષ્ઠ સ્કોર "+S.game.rf;
+  gPanel("gMenu");
+}
+function tlNew(){tl=shuffle(TK.events).slice(0,5);tlDone=false;$("tlMsg").textContent="";tlDraw()}
+function tlDraw(){
+  const right=tl.slice().sort((a,b)=>a[0]-b[0]);
+  $("tlList").innerHTML=tl.map((e,i)=>`<li class="${tlDone?(right[i]===e?"ok":"bad"):""}"><span>${esc(e[1])}${tlDone?` <b>${e[0]}</b>`:""}</span><span class="ud"><button data-i="${i}" data-d="-1" aria-label="ઉપર ખસેડો" ${tlDone||i===0?"disabled":""}>▲</button><button data-i="${i}" data-d="1" aria-label="નીચે ખસેડો" ${tlDone||i===tl.length-1?"disabled":""}>▼</button></span></li>`).join("");
+  $("tlCheck").hidden=tlDone;$("tlNext").hidden=!tlDone;
+}
+function tlCheck(){
+  const right=tl.slice().sort((a,b)=>a[0]-b[0]),n=tl.filter((e,i)=>right[i]===e).length;
+  tlDone=true;tlDraw();
+  if(n===tl.length){S.game.tl++;save();$("tlMsg").textContent="શાબાશ! આખો ક્રમ સાચો."}
+  else $("tlMsg").textContent=n+"/"+tl.length+" ઘટના સાચી જગ્યાએ. સાચો ક્રમ: "+right.map(e=>e[0]).join(" → ");
+}
+function rfMake(){const q=rnd(TK.bank),t=Math.random()<.5,w=q.options.filter((_,i)=>i!==q.answer);return{q:q.q,a:t?q.options[q.answer]:rnd(w),t,fix:q.options[q.answer]}}
+function rfDraw(){$("rfTime").textContent=rf.left;$("rfScore").textContent=rf.score;$("rfQ").textContent=rf.cur.q;$("rfA").textContent=rf.cur.a}
+function rfStart(){
+  clearInterval(rfT);rf={left:60,score:0,n:0,cur:rfMake()};
+  $("rfMsg").textContent="";$("rfMsg").className="note";$("rfTrue").disabled=$("rfFalse").disabled=false;$("rfAgain").hidden=true;rfDraw();
+  rfT=setInterval(()=>{rf.left--;$("rfTime").textContent=rf.left;if(rf.left<=0)rfEnd()},1000);
+}
+function rfAns(v){
+  if(!rf||rf.left<=0)return;
+  const ok=v===rf.cur.t;rf.n++;if(ok)rf.score++;
+  $("rfMsg").textContent=ok?"સાચું!":"ખોટું — સાચો જવાબ: "+rf.cur.fix;$("rfMsg").className="note "+(ok?"ok-t":"bad-t");
+  rf.cur=rfMake();rfDraw();
+}
+function rfEnd(){
+  clearInterval(rfT);$("rfTrue").disabled=$("rfFalse").disabled=true;$("rfAgain").hidden=false;
+  const best=rf.score>S.game.rf;if(best){S.game.rf=rf.score;save()}
+  $("rfMsg").className="note";$("rfMsg").textContent="સમય પૂરો! "+rf.n+" માંથી "+rf.score+" સાચા."+(best?" નવો શ્રેષ્ઠ સ્કોર!":"");
+}
+
+/* ---------- MCQ engine: A–D plus E (Not Attempted); +1, −0.25, 0 ---------- */
+function start(c){
+  clearInterval(timer);
+  if(!c.qs||!c.qs.length)return;
+  Q=Object.assign({i:0,ans:[],mode:"practice",back:"home"},c);
+  if(Q.mode==="test")Q.end=Date.now()+Q.total*1000;
+  show("run");runTimer();renderQ();snap();
+}
+function runTimer(){
+  clearInterval(timer);
+  if(!Q||Q.mode!=="test")return;
+  const t=()=>{left=Math.max(0,Math.ceil((Q.end-Date.now())/1000));$("tLeft").textContent=Math.floor(left/60)+":"+String(left%60).padStart(2,"0");$("ringC").style.strokeDashoffset=175.9*(1-left/Q.total);if(left<=0)finish()};
+  t();if(Q&&!Q.done)timer=setInterval(t,1000);
+}
+const answered=i=>Q.ans[i]!==undefined&&Q.ans[i]!==null;
+const state=(q,a)=>a===q.answer?1:(a>=0&&a<NA?-1:0);
+function renderQ(){
+  const q=Q.qs[Q.i],n=Q.qs.length,test=Q.mode==="test";
+  $("qn").textContent=Q.title+" · પ્રશ્ન "+(Q.i+1)+" / "+n;
+  $("prog").style.width=(Q.i/n*100)+"%";
+  $("qSub").textContent=q.sub||"";$("qSub").hidden=!q.sub;
+  $("qText").textContent=q.q;
+  $("opts").innerHTML=q.options.concat(["Not Attempted (પ્રયત્ન કરવો નથી)"]).map((o,k)=>`<button data-k="${k}" class="${k===NA?"na ":""}${test&&Q.ans[Q.i]===k?"sel":""}"><span>${L[k]}</span>${esc(o)}</button>`).join("");
+  $("exp").hidden=true;
+  $("ring").hidden=!test;
+  $("pal").hidden=$("prevBtn").hidden=$("subBtn").hidden=!test;
+  $("subBtn").textContent="ટેસ્ટ સબમિટ કરો";$("subBtn").dataset.c="";
+  if(test){
+    $("prevBtn").disabled=Q.i===0;
+    $("nextBtn").hidden=Q.i===n-1;$("nextBtn").textContent="આગળ";
+    $("pal").innerHTML=Q.qs.map((_,i)=>`<button data-i="${i}" class="${i===Q.i?"cur":""} ${answered(i)?(Q.ans[i]===NA?"skip":"done"):""}">${i+1}</button>`).join("");
+    return;
+  }
+  $("nextBtn").hidden=true;
+  if(answered(Q.i))reveal(Q.ans[Q.i],false);
+}
+function pick(k){
+  if(Q.mode==="test"){Q.ans[Q.i]=Q.ans[Q.i]===k?null:k;renderQ();snap();return}
+  if(answered(Q.i))return;
+  Q.ans[Q.i]=k;reveal(k,true);snap();
+}
+function mark(q,st){if(st===1){delete S.wrong[qid(q)];S.okq[qid(q)]=1}else if(st===-1)S.wrong[qid(q)]=q}
+function reveal(k,fresh){
+  const q=Q.qs[Q.i],st=state(q,k);
+  [...$("opts").children].forEach((b,j)=>{b.disabled=true;if(j===q.answer)b.classList.add("ok");else if(j===k)b.classList.add(k===NA?"sel":"bad")});
+  if(fresh){mark(q,st);save()}
+  $("exp").innerHTML=`<h3 class="${st===1?"ok-t":st===-1?"bad-t":""}">${st===1?"સાચો જવાબ! +1":st===-1?"ખોટો જવાબ −"+NEG:"પ્રયત્ન નથી કર્યો · 0 ગુણ"}</h3><div>${esc(q.exp)}</div>${q.gk?`<div class="gk"><b>Static GK:</b> ${esc(q.gk)}</div>`:""}`;
+  $("exp").hidden=false;$("nextBtn").hidden=false;
+  $("nextBtn").textContent=Q.i===Q.qs.length-1?"પરિણામ જુઓ":"આગળનો પ્રશ્ન";
+}
+function finish(){
+  clearInterval(timer);
+  const n=Q.qs.length,st=Q.qs.map((q,i)=>state(q,Q.ans[i]));
+  const ok=st.filter(x=>x===1).length,bad=st.filter(x=>x===-1).length,skip=n-ok-bad,score=Math.round((ok-NEG*bad)*100)/100;
+  if(Q.mode==="test")Q.qs.forEach((q,i)=>mark(q,st[i]));
+  if(Q.id!=="rev"){S.history.push({set:Q.id,mode:Q.mode,score,ok,total:n,at:Date.now()});if(!S.days.includes(today()))S.days.push(today())}
+  save();
+  $("rScore").textContent=fmt(score)+"/"+n;
+  const p=score/n;
+  $("rMsg").textContent=p>=.9?"શાનદાર પરિણામ!":p>=.7?"ખૂબ સરસ! આમ જ ચાલુ રાખો.":p>=.4?"સારું છે — ભૂલેલા પ્રશ્નો રિવાઇઝ કરો.":"મહેનત ચાલુ રાખો, રોજ પ્રેક્ટિસ કરો.";
+  $("bOk").style.width=ok/n*100+"%";$("bBad").style.width=bad/n*100+"%";$("bSkip").style.width=skip/n*100+"%";
+  $("kOk").textContent="સાચા "+ok+" (+"+ok+")";$("kBad").textContent="ખોટા "+bad+" (−"+fmt(bad*NEG)+")";$("kSkip").textContent="પ્રયત્ન નથી કર્યા "+skip;
+  $("rNeg").textContent="ગુણ: "+ok+" − ("+bad+" × "+NEG+") = "+fmt(score);
+  const subs={};Q.qs.forEach((q,i)=>{if(!q.sub)return;const s=subs[q.sub]=subs[q.sub]||[0,0];s[1]++;if(st[i]===1)s[0]++});
+  const keys=Object.keys(subs);
+  $("rSubsH").hidden=$("rSubs").hidden=keys.length<2;
+  $("rSubs").innerHTML=keys.map(k=>`<div class="sb"><span>${esc(k)}</span><div class="bar"><i style="width:${subs[k][0]/subs[k][1]*100}%"></i></div><b>${subs[k][0]}/${subs[k][1]}</b></div>`).join("");
+  $("review").innerHTML=Q.qs.map((q,i)=>{const a=Q.ans[i],r=st[i]===1;return`<li><div>${esc(q.q)}</div><div class="a"><span class="${r?"ok-t":st[i]===-1?"bad-t":"small"}">${r?"સાચું":st[i]===0?"પ્રયત્ન નથી કર્યો":"તમારો જવાબ: "+esc(q.options[a])}</span>${r?"":" · સાચો જવાબ: <b>"+esc(q.options[q.answer])+"</b>"}${!r&&q.exp?`<div class="small">${esc(q.exp)}</div>`:""}</div></li>`}).join("");
+  $("shareMsg").textContent="";
+  Q.done=true;Q.score=score;show("result");snap();
+}
+
+/* ---------- events ---------- */
+const onBtn=(id,fn)=>$(id).addEventListener("click",e=>{const b=e.target.closest("button");if(b&&!b.disabled)fn(b)});
+$("startBtn").addEventListener("click",()=>go("ca"));
+onBtn("caDates",b=>{if(b.dataset.d==="saved")caSavedOnly=!caSavedOnly;else{caSavedOnly=false;caDate=b.dataset.d}renderCA()});
+onBtn("caScope",b=>{caScope=b.dataset.s;renderCA()});
+onBtn("caList",b=>{const x=caShown[+b.dataset.n];if(!x)return;const k=x.d+"|"+x.it.title;if(S.saved[k])delete S.saved[k];else S.saved[k]={d:x.d,it:x.it};save();renderCA()});
+onBtn("jScope",b=>{jScope=b.dataset.s;renderBharti()});
+onBtn("fTabs",b=>{fTab=b.dataset.t;renderPdf()});
+onBtn("mTabs",b=>{mSub=b.dataset.s;renderMcq()});
+$("mPractice").addEventListener("click",()=>{const qs=subQs(),todo=qs.filter(q=>!S.okq[qid(q)]);start({id:"sub-"+mSub,title:mSub,qs:shuffle(todo.length?todo:qs),mode:"practice",back:"mcq"})});
+$("mTest").addEventListener("click",()=>{const qs=shuffle(subQs());start({id:"subtest-"+mSub,title:mSub+" ટેસ્ટ",qs,mode:"test",total:qs.length*45,back:"mcq"})});
+$("revBtn").addEventListener("click",()=>start({id:"rev",title:"રિવિઝન",qs:Object.values(S.wrong),mode:"practice",back:"mcq"}));
+onBtn("pChips",b=>{pExam=b.dataset.e;renderPapers()});
+onBtn("pList",b=>{const p=allPapers()[+b.dataset.i],n=p.questions.length;start({id:p.id,title:p.title||p.exam,qs:p.questions,mode:b.dataset.m,total:n*45,back:"papers"})});
+onBtn("tSubs",b=>{const s=b.dataset.s;tSel.has(s)?tSel.delete(s):tSel.add(s);renderTest()});
+$("tCount").addEventListener("change",renderTest);
+$("tStart").addEventListener("click",()=>{const qs=shuffle(TK.bank.filter(q=>tSel.has(q.sub))).slice(0,+$("tCount").value);start({id:"mock",title:"મોક ટેસ્ટ",qs,mode:"test",total:qs.length*45,back:"test"})});
+for(const id of["plDate","plHours"])$(id).addEventListener("change",()=>{S.plan.date=$("plDate").value;S.plan.hours=+$("plHours").value;save();renderPlanner()});
+$("plTasks").addEventListener("change",e=>{const i=+e.target.dataset.i,t=today(),d=new Set(S.plan.done[t]||[]);e.target.checked?d.add(i):d.delete(i);S.plan.done[t]=[...d];save();renderPlanner()});
+$("gTl").addEventListener("click",()=>{gPanel("gTlBox");tlNew()});
+$("gRf").addEventListener("click",()=>{gPanel("gRfBox");rfStart()});
+for(const id of["gBack1","gBack2"])$(id).addEventListener("click",renderGames);
+onBtn("tlList",b=>{const i=+b.dataset.i,j=i+ +b.dataset.d;[tl[i],tl[j]]=[tl[j],tl[i]];tlDraw()});
+$("tlCheck").addEventListener("click",tlCheck);
+$("tlNext").addEventListener("click",tlNew);
+$("rfTrue").addEventListener("click",()=>rfAns(true));
+$("rfFalse").addEventListener("click",()=>rfAns(false));
+$("rfAgain").addEventListener("click",rfStart);
+
+onBtn("opts",b=>pick(+b.dataset.k));
+onBtn("pal",b=>{Q.i=+b.dataset.i;renderQ();snap()});
+$("prevBtn").addEventListener("click",()=>{if(Q.i>0){Q.i--;renderQ();snap()}});
+$("nextBtn").addEventListener("click",()=>{if(Q.i<Q.qs.length-1){Q.i++;renderQ();snap();window.scrollTo(0,0)}else finish()});
+$("subBtn").addEventListener("click",()=>{const b=$("subBtn");if(b.dataset.c!=="1"){const r=Q.qs.filter((_,i)=>!answered(i)).length;b.dataset.c="1";b.textContent=(r?r+" પ્રશ્નમાં કોઈ વિકલ્પ પસંદ નથી. ":"")+"ખાતરી છે? ફરી દબાવો";return}finish()});
+$("quitBtn").addEventListener("click",()=>go(Q?Q.back:"home"));
+$("homeBtn").addEventListener("click",()=>go(Q?Q.back:"home"));
+$("againBtn").addEventListener("click",()=>{const c=Q;start({id:c.id,title:c.title,qs:c.id==="rev"?Object.values(S.wrong):c.qs,mode:c.mode,total:c.total,back:c.back});if(!Q||Q.done)go(c.back)});
+$("shareBtn").addEventListener("click",async()=>{
+  const txt="મેં Current With Kishan Sir એપમાં "+Q.title+" આપ્યો — "+fmt(Q.score)+"/"+Q.qs.length+" ગુણ. તમે પણ આ એપમાં રોજ કરંટ અફેર્સ વાંચો અને MCQ ની પ્રેક્ટિસ કરો!";
+  try{await navigator.clipboard.writeText(txt);$("shareMsg").textContent="કોપી થઈ ગયું — હવે WhatsApp માં paste કરો."}catch(e){$("shareMsg").textContent=txt}});
+
+$("pdfAdd").addEventListener("click",()=>{
+  const t=$("pdfT").value.trim(),u=$("pdfU").value.trim(),m=$("pdfMsg");
+  if(!t||!okUrl(u)){m.textContent="નામ અને https:// થી શરૂ થતી લિંક બંને જરૂરી છે.";return}
+  S.pdfs.unshift({t,cat:$("pdfC").value.trim()||"અન્ય",url:u});save();
+  $("pdfT").value=$("pdfU").value=$("pdfC").value="";m.textContent="PDF 'અન્ય મટીરિયલ' માં ઉમેરાઈ ગઈ.";
+});
+$("addBtn").addEventListener("click",()=>{
+  const m=$("addMsg");let d=null;
+  try{d=norm(JSON.parse($("jsonIn").value))}catch(e){}
+  if(!d){m.textContent="JSON બરાબર નથી — ઉપરનું ફોર્મેટ તપાસો.";return}
+  const id="p-"+Date.now();S.papers[id]=Object.assign(d,{id,exam:d.exam||"અન્ય"});save();
+  $("jsonIn").value="";m.textContent=d.questions.length+" પ્રશ્નોનું પેપર 'જૂના પેપર' માં ઉમેરાયું.";
+});
+$("resetBtn").addEventListener("click",()=>{
+  const m=$("resetMsg"),b=$("resetBtn");
+  if(b.dataset.c!=="1"){b.dataset.c="1";m.textContent="ખાતરી છે? સ્ટ્રીક, સ્કોર, સેવ કરેલા સમાચાર અને ઉમેરેલા પેપર-PDF બધું જશે. ફરી બટન દબાવો.";return}
+  b.dataset.c="";try{localStorage.removeItem(KEY)}catch(e){}
+  S={papers:{},pdfs:[],history:[],wrong:{},okq:{},saved:{},days:[],plan:{},game:{}};defaults();
+  m.textContent="ડેટા સાફ થઈ ગયો.";
+});
+
+/* PDF download: inside Claude the file is saved through the downloads capability; on normal hosting the link itself downloads. */
+let DL=null,toastT=null;
+try{window.claude?.use?.("downloads").then(d=>{DL=d}).catch(()=>{})}catch(e){}
+function toast(t){const el=$("toast");el.textContent=t;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{el.hidden=true},3500)}
+document.addEventListener("click",async e=>{
+  const a=e.target.closest("a[download]");if(!a||!DL)return;
+  e.preventDefault();
+  try{const r=await fetch(a.href);if(!r.ok)throw 0;await DL.save({filename:a.getAttribute("href").split("/").pop(),data:await r.blob()});toast("PDF સેવ થઈ ગઈ.")}
+  catch(err){if(!err||err.code!=="declined")toast("અહીં PDF ડાઉનલોડ થઈ શકી નથી.")}
+});
+
+const RENDER={home:renderHome,ca:renderCA,bharti:renderBharti,mcq:renderMcq,papers:renderPapers,pdf:renderPdf,test:renderTest,planner:renderPlanner,games:renderGames,
+  manage(){for(const id of["addMsg","pdfMsg","resetMsg"])$(id).textContent="";$("resetBtn").dataset.c=""}};
+
+function boot(d){
+  if(d&&d.Q&&!d.Q.done&&d.Q.qs){Q=d.Q;show("run");runTimer();if(Q&&!Q.done)renderQ()}else show(view());
+  loadOnline();
+}
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+}
