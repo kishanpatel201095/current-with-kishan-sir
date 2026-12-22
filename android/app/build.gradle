@@ -17,9 +17,22 @@ android {
         versionCode 1          // raise by 1 for every upload to Play Store; keep MainActivity.APP_VERSION the same number
         versionName '1.0'
     }
+    // The upload key comes from the build environment (GitHub secrets); it is never stored in this repository.
+    def keystoreFile = System.getenv('UPLOAD_KEYSTORE_FILE')
+    signingConfigs {
+        release {
+            if (keystoreFile) {
+                storeFile file(keystoreFile)
+                storePassword System.getenv('UPLOAD_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('UPLOAD_KEY_ALIAS') ?: 'upload'
+                keyPassword System.getenv('UPLOAD_KEYSTORE_PASSWORD')
+            }
+        }
+    }
     buildTypes {
         release {
             minifyEnabled false
+            if (keystoreFile) signingConfig signingConfigs.release
         }
     }
     compileOptions {
@@ -34,4 +47,5 @@ android {
 dependencies {
     implementation platform('com.google.firebase:firebase-bom:34.0.0')
     implementation 'com.google.firebase:firebase-messaging'
+    implementation 'com.google.android.gms:play-services-ads:24.0.0'
 }

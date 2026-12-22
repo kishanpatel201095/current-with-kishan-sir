@@ -7,6 +7,7 @@ import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
 import android.graphics.Insets;
 import android.net.ConnectivityManager;
@@ -17,6 +18,7 @@ import android.os.Bundle;
 import android.os.Environment;
 import android.view.ViewGroup;
 import android.view.WindowInsets;
+import android.webkit.CookieManager;
 import android.webkit.URLUtil;
 import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
@@ -27,6 +29,7 @@ import android.widget.FrameLayout;
 import android.widget.Toast;
 import android.window.OnBackInvokedDispatcher;
 
+import com.google.android.gms.ads.MobileAds;
 import com.google.firebase.FirebaseApp;
 import com.google.firebase.messaging.FirebaseMessaging;
 
@@ -47,6 +50,7 @@ public class MainActivity extends Activity {
     private boolean failed;      // the "no internet" page is showing
     private boolean loadError;   // the page load in progress hit an error
     private ConnectivityManager.NetworkCallback networkCallback;
+    private String testHost;     // test builds only
 
     @Override
     protected void onCreate(Bundle saved) {
@@ -77,6 +81,14 @@ public class MainActivity extends Activity {
         s.setDatabaseEnabled(true);
         s.setSupportMultipleWindows(false);
         s.setUserAgentString(s.getUserAgentString() + " CWKS/" + APP_VERSION);
+
+        // Lets Google ads placed on the website (in future) work inside this app. No ads are shown unless the site carries ad code.
+        try {
+            CookieManager.getInstance().setAcceptThirdPartyCookies(web, true);
+            MobileAds.registerWebView(web);
+        } catch (Throwable ignored) {
+            // the app works without it
+        }
 
         web.setWebViewClient(new WebViewClient() {
             @Override
@@ -140,7 +152,7 @@ public class MainActivity extends Activity {
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
         setIntent(intent);
-        if (linkOf(intent) != null) web.loadUrl(startUrl(intent));
+        if (linkOf(intent) != null || intent.hasExtra("testUrl")) web.loadUrl(startUrl(intent));
     }
 
     @Override
@@ -177,13 +189,20 @@ public class MainActivity extends Activity {
         return link != null && link.matches("#[a-z]{2,12}") ? link : null;
     }
 
-    private static String startUrl(Intent intent) {
+    private String startUrl(Intent intent) {
+        // Test builds only: open another page (used to check the ads connection on Google's test page).
+        String test = intent == null ? null : intent.getStringExtra("testUrl");
+        if (test != null && test.startsWith("https://") && (getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0) {
+            testHost = Uri.parse(test).getHost();
+            return test;
+        }
         String link = linkOf(intent);
         return link == null ? HOME : HOME + link;
     }
 
-    private static boolean isOurs(Uri u) {
-        return "https".equals(u.getScheme()) && HOST.equals(u.getHost());
+    private boolean isOurs(Uri u) {
+        String host = u.getHost();
+        return "https".equals(u.getScheme()) && (HOST.equals(host) || (testHost != null && testHost.equals(host)));
     }
 
     private static boolean isPdf(Uri u) {

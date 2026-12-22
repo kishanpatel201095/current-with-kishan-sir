@@ -27,6 +27,10 @@ adb shell am force-stop $APP; adb shell cmd connectivity airplane-mode enable; s
 adb shell am start -W -n $APP/.MainActivity; sleep 14; shot 7-opens-without-internet-from-saved-copy
 adb shell cmd connectivity airplane-mode disable; online
 
+# 3b. ads connection: Google's own test page inside the app's WebView (test builds only)
+adb shell am force-stop $APP
+adb shell "am start -W -n $APP/.MainActivity --es testUrl 'https://google.github.io/webview-ads/test/'"; sleep 20; shot 7b-ads-connection-test-page
+
 # 4. dark mode
 adb shell am force-stop $APP; adb shell cmd uimode night yes; sleep 2
 adb shell am start -W -n $APP/.MainActivity; sleep 16; shot 8-dark-mode
