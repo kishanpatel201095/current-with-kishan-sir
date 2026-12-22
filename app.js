@@ -48,15 +48,10 @@ async function getJSON(path){try{const r=await fetch(BASE()+path,{cache:"no-stor
 let CA=cache("_ca")||{},JOBS=cache("_jobs")||{updated:"",jobs:[]},PDFX=cache("_pdf")||{daily:[],monthly:[]};
 let caDate="",caScope="world",caSavedOnly=false,ready=false,caShown=[];
 const CA_DAYS=5; // days of current affairs kept in the app; older ones are in the PDFs
-/* A photo is shown only from Wikimedia Commons, with its credit: {src, credit, page, alt}. tools/photos.py checks the licence and writes it. */
-function okImg(m){
-  if(!m||!/^https:\/\/(upload|thumb)\.wikimedia\.org\//.test(m.src||"")||!str(m.credit))return null;
-  return{src:m.src,credit:str(m.credit).slice(0,140),page:/^https:\/\/commons\.wikimedia\.org\//.test(m.page||"")?m.page:"",alt:str(m.alt).slice(0,120)};
-}
 function normCA(d){
   if(!d||!Array.isArray(d.items))return null;
   const arr=x=>Array.isArray(x)?x.map(str).filter(Boolean).slice(0,6):[];
-  const items=d.items.filter(i=>i&&i.title&&i.news).slice(0,25).map(i=>({scope:SNAME[i.scope]?i.scope:"india",cat:str(i.cat),title:str(i.title),news:str(i.news),points:arr(i.points),gk:arr(i.gk),img:okImg(i.img)}));
+  const items=d.items.filter(i=>i&&i.title&&i.news).slice(0,25).map(i=>({scope:SNAME[i.scope]?i.scope:"india",cat:str(i.cat),title:str(i.title),news:str(i.news),points:arr(i.points),gk:arr(i.gk)}));
   return items.length?{items}:null;
 }
 function normJobs(d){
@@ -138,7 +133,7 @@ const ART={
   news:["#3730a3","#6366f1",'<rect x="6" y="9" width="36" height="31" rx="4" fill="#fff"/><rect x="11" y="14" width="12" height="10" rx="1.800" fill="#f59e0b"/><path d="M27 15.500h10M27 21h10M11 29.500h26M11 35h17" stroke="#94a3b8" stroke-width="2.600" stroke-linecap="round"/>']};
 const ART_KEYS=[["person",/નિમણૂક|નેતા|રાજીનામ|અવસાન|શ્રદ્ધાંજલિ/],["sports",/રમત|ખેલ/],["defence",/સંરક્ષણ|સેના|નૌકા|વાયુ/],["science",/વિજ્ઞાન|ટેકનોલોજી|અવકાશ|આરોગ્ય/],["economy",/અર્થ|બેંક|નાણ|વેપાર|ઉદ્યોગ/],["award",/પુરસ્કાર|સન્માન|એવોર્ડ/],["day",/દિવસ/],["gi",/GI/i],["infra",/માળખા|પરિવહન|રેલ|માર્ગ/],["env",/પર્યાવરણ|વન|જળવાયુ|UNESCO/i],["world",/આંતરરાષ્ટ્રીય|સંસ્થા|વિશ્વ|સમિટ|કરાર/],["policy",/યોજના|નીતિ|કાયદ|બંધારણ|રાજ્ય|સરકાર/]];
 const artOf=cat=>ART[(ART_KEYS.find(([,re])=>re.test(cat||""))||["news"])[0]];
-/* The picture at the top of a news card when there is no photo: a drawing for the topic (never a logo). */
+/* The picture at the top of every news card: a drawing for the topic. No photos and no logos are used. */
 const artPanel=cat=>{const a=artOf(cat);return`<div class="nart" style="--g1:${a[0]};--g2:${a[1]}"><b>${esc(cat||"સમાચાર")}</b><svg viewBox="0 0 48 48" aria-hidden="true">${a[2]}</svg></div>`};
 const BM='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg>';
 function renderCA(){
@@ -151,8 +146,8 @@ function renderCA(){
   $("caScope").innerHTML=SCOPES.map(([k,n])=>`<button data-s="${k}" aria-pressed="${k===caScope}">${n}<b>${(caSavedOnly?Object.values(S.saved).map(x=>x.it):all).filter(i=>inScope(i,k)).length}</b></button>`).join("");
   caShown=(caSavedOnly?Object.values(S.saved):all.map(it=>({d:caDate,it}))).filter(x=>inScope(x.it,caScope));
   $("caList").innerHTML=caShown.map((x,n)=>{const it=x.it,k=x.d+"|"+it.title;return`<article class="news">
-    ${it.img?`<figure class="nimg" data-cat="${esc(it.cat)}"><img src="${esc(it.img.src)}" alt="${esc(it.img.alt)}" loading="lazy" decoding="async" referrerpolicy="no-referrer"><figcaption>${it.img.alt?esc(it.img.alt)+" · ":""}ફોટો: ${it.img.page?`<a href="${esc(it.img.page)}" target="_blank" rel="noopener">${esc(it.img.credit)}</a>`:esc(it.img.credit)}</figcaption></figure>`:artPanel(it.cat)}
-    <div class="nh">${it.img?`<span class="pill catp">${esc(it.cat||"સમાચાર")}</span>`:""}<span class="pill s-${it.scope}">${SNAME[it.scope]}</span>${caSavedOnly?`<span class="small">${esc(dLabel(x.d))}</span>`:""}<button class="bm" data-n="${n}" aria-pressed="${!!S.saved[k]}" aria-label="સેવ કરો">${BM}</button></div>
+    ${artPanel(it.cat)}
+    <div class="nh"><span class="pill s-${it.scope}">${SNAME[it.scope]}</span>${caSavedOnly?`<span class="small">${esc(dLabel(x.d))}</span>`:""}<button class="bm" data-n="${n}" aria-pressed="${!!S.saved[k]}" aria-label="સેવ કરો">${BM}</button></div>
     <h3>${esc(it.title)}</h3><p class="lead">${esc(it.news)}</p>
     ${it.points.length?`<h4>મહત્વની માહિતી</h4><ul class="pts">${it.points.map(p=>`<li>${esc(p)}</li>`).join("")}</ul>`:""}
     ${it.gk.length?`<div class="gkbox"><h4>સંબંધિત GK</h4><ul>${it.gk.map(p=>`<li>${esc(p)}</li>`).join("")}</ul></div>`:""}
@@ -520,8 +515,6 @@ async function checkNotice(){
 onBtn("jList",b=>{const j=jShown[+b.dataset.n];if(!j||!b.classList.contains("wa"))return;
   const last=j.lastTxt||(j.last?gDate(j.last):"");
   waShare(["📢 *"+j.org+" ભરતી*",j.title,j.vac?"જગ્યા: "+j.vac:"",j.qual?"લાયકાત: "+j.qual:"",last?(j.mode.includes("વોક-ઇન")?"ઇન્ટરવ્યૂ: ":"છેલ્લી તારીખ: ")+last:"","","📲 પૂરી વિગત અને બીજી નવી ભરતી માટે Current With Kishan Sir એપ:"].filter((l,i)=>l||i===5).join("\n"))});
-// A photo that cannot load is replaced by the topic drawing.
-document.addEventListener("error",e=>{const f=e.target&&e.target.tagName==="IMG"&&e.target.closest(".nimg");if(!f)return;const p=f.parentElement&&f.parentElement.querySelector(".catp");if(p)p.remove();f.outerHTML=artPanel(f.dataset.cat)},true);
 window.addEventListener("offline",()=>toast("ઇન્ટરનેટ નથી. છેલ્લે આવેલી માહિતી દેખાશે."));
 
 /* ---------- social media ---------- */
