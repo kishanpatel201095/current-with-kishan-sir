@@ -235,7 +235,7 @@ const mName=m=>{const[y,mo]=m.split("-").map(Number);return new Date(y,mo-1,1).t
 function renderPdf(){
   $("fTabs").innerHTML=[["daily","દૈનિક PDF",PDFX.daily.length],["monthly","માસિક PDF",PDFX.monthly.length]].map(([k,n,c])=>`<button data-s="${k==="daily"?"world":"india"}" data-t="${k}" aria-pressed="${k===fTab}">${n}<b>${c}</b></button>`).join("");
   const list=fTab==="daily"?PDFX.daily.map(p=>[gDate(p.date)+" · કરંટ અફેર્સ",p]):PDFX.monthly.map(p=>[mName(p.month)+" · માસિક કરંટ અફેર્સ",p]);
-  $("fList").innerHTML=list.map(([t,p])=>`<div class="rowc"><span class="pdfi">PDF</span><div style="flex:1"><b>${esc(t)}</b>${p.n?`<div class="small">${p.n} સમાચાર</div>`:""}</div><a class="btn sm" href="${esc(BASE()+p.file)}" target="_blank" rel="noopener" download>ડાઉનલોડ</a></div>`).join("")
+  $("fList").innerHTML=list.map(([t,p])=>`<div class="rowc"><span class="pdfi">PDF</span><div style="flex:1"><b>${esc(t)}</b>${p.n?`<div class="small">${p.n} સમાચાર</div>`:""}</div><a class="btn sm" href="${esc(BASE()+p.file)}" target="_blank" rel="noopener" download>Download</a></div>`).join("")
     ||`<p class="box">${fTab==="daily"?"રોજ સવારે તે દિવસના કરંટ અફેર્સની PDF અહીં આપમેળે આવી જશે.":"મહિનો પૂરો થાય એટલે આખા મહિનાની PDF અહીં આપમેળે આવી જશે."}</p>`;
   const o=allPdfs();
   $("fOtherH").hidden=$("fOther").hidden=!o.length;
