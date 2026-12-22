@@ -119,6 +119,9 @@ function renderHome(){
 }
 
 /* ---------- current affairs reading ---------- */
+const SH='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.3 10.7l7.4-4.3M8.3 13.3l7.4 4.3"/></svg>';
+const shareUrl=()=>/^https:\/\//.test(TK.SHARE_URL||"")?TK.SHARE_URL:"";
+function waShare(t){const u=shareUrl();window.open("https://wa.me/?text="+encodeURIComponent(t+(u?"\n"+u:"")),"_blank","noopener")}
 const BM='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg>';
 function renderCA(){
   const dates=caDates();if(!dates.includes(caDate))caDate=dates[0]||"";
@@ -133,19 +136,22 @@ function renderCA(){
     <div class="nh"><span class="pill">${esc(it.cat||"સમાચાર")}</span><span class="pill s-${it.scope}">${SNAME[it.scope]}</span>${caSavedOnly?`<span class="small">${esc(dLabel(x.d))}</span>`:""}<button class="bm" data-n="${n}" aria-pressed="${!!S.saved[k]}" aria-label="સેવ કરો">${BM}</button></div>
     <h3>${esc(it.title)}</h3><p class="lead">${esc(it.news)}</p>
     ${it.points.length?`<h4>મહત્વની માહિતી</h4><ul class="pts">${it.points.map(p=>`<li>${esc(p)}</li>`).join("")}</ul>`:""}
-    ${it.gk.length?`<div class="gkbox"><h4>સંબંધિત GK</h4><ul>${it.gk.map(p=>`<li>${esc(p)}</li>`).join("")}</ul></div>`:""}</article>`}).join("")
+    ${it.gk.length?`<div class="gkbox"><h4>સંબંધિત GK</h4><ul>${it.gk.map(p=>`<li>${esc(p)}</li>`).join("")}</ul></div>`:""}
+    <div class="nf"><button class="wa sm" data-n="${n}">${SH}મિત્રોને WhatsApp પર મોકલો</button></div></article>`}).join("")
     ||`<p class="box">${caSavedOnly?"હજુ કોઈ સમાચાર સેવ કર્યા નથી. સમાચારના ખૂણામાં આપેલા નિશાનથી સેવ કરો.":"આ વિભાગમાં આ દિવસે કોઈ સમાચાર નથી."}</p>`;
   const pdf=PDFX.daily.find(p=>p.date===caDate);
+  const yt=/^https:\/\/(www\.)?youtube\.com\//.test(TK.YT_URL||"");$("caYt").hidden=caSavedOnly||!yt||caDate!==dates[0];if(yt)$("caYt").href=TK.YT_URL;
   $("caPdf").hidden=caSavedOnly||!pdf;if(pdf)$("caPdfA").href=BASE()+pdf.file;
   if(!caSavedOnly&&caDate===today()&&!S.days.includes(caDate)){S.days.push(caDate);save()}
 }
 
 /* ---------- new recruitment ---------- */
-let jScope="gujarat";
+let jScope="gujarat",jShown=[];
 function renderBharti(){
   $("jScope").innerHTML=[["gujarat","ગુજરાત ભરતી"],["central","Central ભરતી"]].map(([k,n])=>`<button data-s="${k}" aria-pressed="${k===jScope}">${n}<b>${liveJobs(k).length}</b></button>`).join("");
   const list=liveJobs(jScope).sort((a,b)=>(b.posted||"").localeCompare(a.posted||""));
   const row=(k,v)=>v?`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`:"";
+  jShown=[];
   $("jList").innerHTML=list.map(j=>{
     const isNew=j.posted&&daysTo(j.posted)>=-3,dl=j.last?daysTo(j.last):null;
     const last=j.lastTxt||(j.last?gDate(j.last):""),walk=j.mode.includes("વોક-ઇન");
@@ -155,7 +161,7 @@ function renderBharti(){
       <dl>${row("જગ્યાઓ",j.posts)}${row("લાયકાત",j.qual)}${row("વય મર્યાદા",j.age)}${row("અરજી",j.mode)}${row("શરૂઆત",j.start?gDate(j.start):"")}${row("ફી",j.fee)}</dl>
       ${last?`<div class="last ${dl!==null&&dl<=3?"hot":""}"><span>${walk?"ઇન્ટરવ્યૂ":"છેલ્લી તારીખ"}</span><b>${esc(last)}</b>${dl!==null?`<em>${dl===0?"આજે":dl+" દિવસ બાકી"}</em>`:""}</div>`:""}
       ${!j.posts&&!j.qual&&!last?'<p class="small">પૂરી વિગત માટે જાહેરાત જુઓ.</p>':""}
-      <div class="jf">${j.posted?`<span class="small">જાહેર થઈ: ${esc(gDate(j.posted))}</span>`:"<span></span>"}${j.official?`<a class="btn sm" href="${esc(j.official)}" target="_blank" rel="noopener">વિગત અને અરજી</a>`:'<span class="small">અરજી સત્તાવાર જાહેરાત મુજબ</span>'}</div></article>`}).join("")
+      <div class="jf">${j.posted?`<span class="small">જાહેર થઈ: ${esc(gDate(j.posted))}</span>`:"<span></span>"}<span class="jb"><button class="wa ic" data-n="${jShown.push(j)-1}" aria-label="આ ભરતી WhatsApp પર મોકલો">${SH}</button>${j.official?`<a class="btn sm" href="${esc(j.official)}" target="_blank" rel="noopener">વિગત અને અરજી</a>`:""}</span></div></article>`}).join("")
     ||`<p class="box">${ready||JOBS.jobs.length?"આ વિભાગમાં હાલ કોઈ ચાલુ ભરતી નથી.":"લોડ થઈ રહ્યું છે…"}</p>`;
   $("jUpd").textContent=JOBS.updated?"છેલ્લે અપડેટ: "+gDate(JOBS.updated)+" · ":"";
 }
@@ -413,7 +419,9 @@ const onBtn=(id,fn)=>$(id).addEventListener("click",e=>{const b=e.target.closest
 $("startBtn").addEventListener("click",()=>go("ca"));
 onBtn("caDates",b=>{if(b.dataset.d==="saved")caSavedOnly=!caSavedOnly;else{caSavedOnly=false;caDate=b.dataset.d}renderCA()});
 onBtn("caScope",b=>{caScope=b.dataset.s;renderCA()});
-onBtn("caList",b=>{const x=caShown[+b.dataset.n];if(!x)return;const k=x.d+"|"+x.it.title;if(S.saved[k])delete S.saved[k];else S.saved[k]={d:x.d,it:x.it};save();renderCA()});
+onBtn("caList",b=>{const x=caShown[+b.dataset.n];if(!x)return;
+  if(b.classList.contains("wa"))return waShare("📰 *"+x.it.title+"*\n\n"+x.it.news+"\n\n📲 રોજના કરંટ અફેર્સ, PDF અને નવી ભરતી માટે Current With Kishan Sir એપ:");
+  const k=x.d+"|"+x.it.title;if(S.saved[k])delete S.saved[k];else S.saved[k]={d:x.d,it:x.it};save();renderCA()});
 onBtn("jScope",b=>{jScope=b.dataset.s;renderBharti()});
 onBtn("fTabs",b=>{fTab=b.dataset.t;renderPdf()});
 onBtn("mTabs",b=>{mSub=b.dataset.s;renderMcq()});
@@ -508,11 +516,17 @@ async function checkNotice(){
   }
 }
 
+onBtn("jList",b=>{const j=jShown[+b.dataset.n];if(!j||!b.classList.contains("wa"))return;
+  const last=j.lastTxt||(j.last?gDate(j.last):"");
+  waShare(["📢 *"+j.org+" ભરતી*",j.title,j.vac?"જગ્યા: "+j.vac:"",j.qual?"લાયકાત: "+j.qual:"",last?(j.mode.includes("વોક-ઇન")?"ઇન્ટરવ્યૂ: ":"છેલ્લી તારીખ: ")+last:"","","📲 પૂરી વિગત અને બીજી નવી ભરતી માટે Current With Kishan Sir એપ:"].filter((l,i)=>l||i===5).join("\n"))});
+window.addEventListener("offline",()=>toast("ઇન્ટરનેટ નથી. છેલ્લે આવેલી માહિતી દેખાશે."));
+
 const RENDER={home:renderHome,ca:renderCA,bharti:renderBharti,mcq:renderMcq,papers:renderPapers,pdf:renderPdf,test:renderTest,planner:renderPlanner,games:renderGames};
 
 function boot(d){
   if(d&&d.Q&&!d.Q.done&&d.Q.qs){Q=d.Q;show("run");runTimer();if(Q&&!Q.done)renderQ()}else show(view());
   loadOnline();checkNotice();
+  if(navigator.onLine===false)setTimeout(()=>toast("ઇન્ટરનેટ નથી. છેલ્લે આવેલી માહિતી દેખાશે."),2600);
 }
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
 }

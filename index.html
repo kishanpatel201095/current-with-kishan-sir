@@ -200,6 +200,17 @@ header .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
 .seg button[aria-pressed=true] b{background:rgba(255,255,255,.3);color:inherit}
 .news{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px 18px 18px;margin-top:14px;box-shadow:var(--sh)}
 .nh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.wa,.wa:active:not(:disabled){background:linear-gradient(135deg,#34d399,#0f9d58);color:#fff;box-shadow:0 4px 0 #0a6b3c,0 10px 18px rgba(15,157,88,.25);gap:8px}
+.wa:active:not(:disabled){box-shadow:0 1px 0 #0a6b3c}
+.wa svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.nf{margin-top:14px}.nf .wa{width:100%}
+.wa.ic{width:46px;min-height:46px;padding:0;border-radius:50%;flex:none}
+.jb{display:flex;align-items:center;gap:10px;flex:none}
+.yt{--g1:#b91c1c;--g2:#f43f5e;display:grid;grid-template-columns:54px minmax(0,1fr);gap:4px 14px;align-items:center;margin-top:16px;padding:16px;border-radius:22px;color:#fff;text-decoration:none;background:radial-gradient(circle at 96% -30%,rgba(255,255,255,.3),transparent 46%),linear-gradient(135deg,var(--g1),var(--g2));box-shadow:0 5px 0 #7f1d1d,0 14px 26px rgba(185,28,28,.28);transition:transform .08s,box-shadow .08s}
+.yt:active{transform:translateY(3px);box-shadow:0 2px 0 #7f1d1d}
+.yt i{grid-row:span 2;width:54px;height:54px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 3px 0 rgba(0,0,0,.18)}
+.yt i svg{width:24px;height:24px;fill:#dc2626;margin-left:3px}
+.yt b{font-size:19px;line-height:1.25}.yt span{font-size:14px;opacity:.92;line-height:1.35}
 .pill{font-size:13px;font-weight:600;padding:3px 12px;border-radius:99px;background:var(--soft);color:var(--mute)}
 .pill.s-world{background:light-dark(#e3e9ff,#1d2a78);color:light-dark(#2236c9,#b3c0ff)}
 .pill.s-india{background:var(--tint);color:var(--acc)}
@@ -228,6 +239,7 @@ header .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
       <div class="seg" id="caScope" role="group" aria-label="વિભાગ"></div>
       <p class="small" style="margin:8px 2px 0">વિશ્વ: બધા સમાચાર · ભારત: આખા દેશના (ગુજરાત સહિત) · ગુજરાત: માત્ર ગુજરાતના</p>
       <div id="caList"></div>
+      <a class="yt" id="caYt" href="#ca" target="_blank" rel="noopener" hidden><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg></i><b>આજનો વિડિયો જુઓ</b><span>Teaching Kishan પર કરંટ અફેર્સની વિડિયો સમજૂતી (YouTube ખૂલશે)</span></a>
       <div class="qz" id="caPdf" hidden><b>આ દિવસની PDF</b><span>બધા સમાચાર એક PDF માં, ઓફલાઇન વાંચવા માટે.</span><a class="btn go" id="caPdfA" href="#pdf" target="_blank" rel="noopener" download>PDF ડાઉનલોડ કરો</a></div>
       <p class="small" style="margin-top:14px">અહીં માત્ર પરીક્ષામાં પૂછાઈ શકે તેવા સમાચાર મુકાય છે: નિમણૂક, યોજના, પુરસ્કાર, રમતગમત, વિજ્ઞાન, સંરક્ષણ, મહત્વના દિવસો.</p>
     </div>
@@ -543,6 +555,7 @@ nav a[aria-current]::before{content:"";position:absolute;inset:0;border-radius:1
   <a href="#pdf"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M12 10v7M9 14l3 3 3-3"/></svg>PDF</a>
 </div></nav>
 
+<script>try{if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){})}catch(e){}</script>
 <script src="data.js"></script>
 <script src="app.js"></script>
 </body>

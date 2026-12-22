@@ -1,5 +1,8 @@
 // Current With Kishan Sir app content. Replace or extend these lists; the app reads everything from TK.
 const TK = {
+  // Link students share with friends (later: the Play Store link), and the channel page opened by "આજનો વિડિયો જુઓ".
+  SHARE_URL: "https://current.teachingkishan.com",
+  YT_URL: "https://www.youtube.com/@teachingkishan/videos",
   // APK માં: તમારા GitHub Pages ફોલ્ડરનું URL અહીં મૂકો (દા.ત. "https://USERNAME.github.io/tk-content").
   // એપ રોજ <URL>/ca/YYYY-MM-DD.json જાતે ખોલશે. ખાલી હોય તો એપની પોતાની ca/ ફાઇલો વપરાય.
   CONTENT_URL: "",
