@@ -1,3 +1,3 @@
-2026-12-22.json | Supreme_Court_of_India_01.jpg | unexpected image address: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7b/Supreme_Court_of_India_01.jpg/500px-Supreme_Court_of_India_01.jpg?utm_source=commons.wikimedia.org&utm keys=descriptionshorturl,descriptionurl,extmetadata,mime,responsiveUrls,thumbattribs,thumbheight,thumburl,thumbwidth,url
-2026-12-22.json | HAL_HTT40_aeroIndia.jpg | unexpected image address: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/20/HAL_HTT40_aeroIndia.jpg/500px-HAL_HTT40_aeroIndia.jpg?utm_source=commons.wikimedia.org&utm_campaign=im keys=descriptionshorturl,descriptionurl,extmetadata,mime,responsiveUrls,thumbattribs,thumbheight,thumburl,thumbwidth,url
-2026-12-22.json | Srinivasa_Ramanujan_-_OPC_-_1.jpg | unexpected image address: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c1/Srinivasa_Ramanujan_-_OPC_-_1.jpg/500px-Srinivasa_Ramanujan_-_OPC_-_1.jpg?utm_source=commons.wikimedia keys=descriptionshorturl,descriptionurl,extmetadata,mime,responsiveUrls,thumbattribs,thumbheight,thumburl,thumbwidth,url
+2026-12-22.json | Supreme_Court_of_India_01.jpg | ok
+2026-12-22.json | HAL_HTT40_aeroIndia.jpg | ok
+2026-12-22.json | Srinivasa_Ramanujan_-_OPC_-_1.jpg | ok
