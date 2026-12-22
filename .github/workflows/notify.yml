@@ -1,0 +1,48 @@
+name: Notifications
+# Morning: current affairs · Afternoon: recruitment · Evening: test reminder (times in IST; cron is in UTC).
+on:
+  schedule:
+    - cron: "35 2 * * *"   # 08:05 IST  morning
+    - cron: "30 7 * * *"   # 13:00 IST  afternoon
+    - cron: "30 13 * * *"  # 19:00 IST  evening
+  workflow_dispatch:
+    inputs:
+      slot:
+        description: "Which notification"
+        type: choice
+        options: [morning, afternoon, evening]
+        default: morning
+      dry:
+        description: "Only show the message, do not send"
+        type: boolean
+        default: true
+permissions:
+  contents: read
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 15
+      - name: Pick the slot
+        id: slot
+        env:
+          SCHEDULE: ${{ github.event.schedule }}
+          MANUAL: ${{ inputs.slot }}
+        run: |
+          case "$SCHEDULE" in
+            "35 2 * * *") s=morning ;;
+            "30 7 * * *") s=afternoon ;;
+            "30 13 * * *") s=evening ;;
+            *) s="${MANUAL:-morning}" ;;
+          esac
+          echo "slot=$s" >> "$GITHUB_OUTPUT"
+      - run: pip install --quiet google-auth requests
+      - name: Send
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          SLOT: ${{ steps.slot.outputs.slot }}
+          DRY: ${{ inputs.dry && '--dry' || '' }}
+        run: python3 tools/notify.py "$SLOT" $DRY
