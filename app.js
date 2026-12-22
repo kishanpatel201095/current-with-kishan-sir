@@ -10,7 +10,7 @@ const gDate=k=>isISO(k)?pDate(k).toLocaleDateString("gu-IN",{day:"numeric",month
 const dLabel=d=>d===today()?"આજ":d===addDays(-1)?"ગઈકાલ":pDate(d).toLocaleDateString("gu-IN",{day:"numeric",month:"short"});
 const daysTo=k=>Math.round((pDate(k)-pDate(today()))/864e5);
 const KEY="tk_ca_quiz_v1",L="ABCDE",NEG=0.25,NA=4;
-const VIEWS=["home","ca","bharti","mcq","pdf","test","papers","planner","games","manage"];
+const VIEWS=["home","ca","bharti","mcq","pdf","test","papers","planner","games"];
 const SCOPES=[["world","વિશ્વ"],["india","ભારત"],["gujarat","ગુજરાત"]];
 const SNAME={world:"વિશ્વ",india:"ભારત",gujarat:"ગુજરાત"};
 const fmt=n=>String(Math.round(n*100)/100);
@@ -376,27 +376,6 @@ $("shareBtn").addEventListener("click",async()=>{
   const txt="મેં Current With Kishan Sir એપમાં "+Q.title+" આપ્યો — "+fmt(Q.score)+"/"+Q.qs.length+" ગુણ. તમે પણ આ એપમાં રોજ કરંટ અફેર્સ વાંચો અને MCQ ની પ્રેક્ટિસ કરો!";
   try{await navigator.clipboard.writeText(txt);$("shareMsg").textContent="કોપી થઈ ગયું — હવે WhatsApp માં paste કરો."}catch(e){$("shareMsg").textContent=txt}});
 
-$("pdfAdd").addEventListener("click",()=>{
-  const t=$("pdfT").value.trim(),u=$("pdfU").value.trim(),m=$("pdfMsg");
-  if(!t||!okUrl(u)){m.textContent="નામ અને https:// થી શરૂ થતી લિંક બંને જરૂરી છે.";return}
-  S.pdfs.unshift({t,cat:$("pdfC").value.trim()||"અન્ય",url:u});save();
-  $("pdfT").value=$("pdfU").value=$("pdfC").value="";m.textContent="PDF 'અન્ય મટીરિયલ' માં ઉમેરાઈ ગઈ.";
-});
-$("addBtn").addEventListener("click",()=>{
-  const m=$("addMsg");let d=null;
-  try{d=norm(JSON.parse($("jsonIn").value))}catch(e){}
-  if(!d){m.textContent="JSON બરાબર નથી — ઉપરનું ફોર્મેટ તપાસો.";return}
-  const id="p-"+Date.now();S.papers[id]=Object.assign(d,{id,exam:d.exam||"અન્ય"});save();
-  $("jsonIn").value="";m.textContent=d.questions.length+" પ્રશ્નોનું પેપર 'જૂના પેપર' માં ઉમેરાયું.";
-});
-$("resetBtn").addEventListener("click",()=>{
-  const m=$("resetMsg"),b=$("resetBtn");
-  if(b.dataset.c!=="1"){b.dataset.c="1";m.textContent="ખાતરી છે? સ્ટ્રીક, સ્કોર, સેવ કરેલા સમાચાર અને ઉમેરેલા પેપર-PDF બધું જશે. ફરી બટન દબાવો.";return}
-  b.dataset.c="";try{localStorage.removeItem(KEY)}catch(e){}
-  S={papers:{},pdfs:[],history:[],wrong:{},okq:{},saved:{},days:[],plan:{},game:{}};defaults();
-  m.textContent="ડેટા સાફ થઈ ગયો.";
-});
-
 /* PDF download: inside Claude the file is saved through the downloads capability; on normal hosting the link itself downloads. */
 let DL=null,toastT=null;
 try{window.claude?.use?.("downloads").then(d=>{DL=d}).catch(()=>{})}catch(e){}
@@ -408,8 +387,7 @@ document.addEventListener("click",async e=>{
   catch(err){if(!err||err.code!=="declined")toast("અહીં PDF ડાઉનલોડ થઈ શકી નથી.")}
 });
 
-const RENDER={home:renderHome,ca:renderCA,bharti:renderBharti,mcq:renderMcq,papers:renderPapers,pdf:renderPdf,test:renderTest,planner:renderPlanner,games:renderGames,
-  manage(){for(const id of["addMsg","pdfMsg","resetMsg"])$(id).textContent="";$("resetBtn").dataset.c=""}};
+const RENDER={home:renderHome,ca:renderCA,bharti:renderBharti,mcq:renderMcq,papers:renderPapers,pdf:renderPdf,test:renderTest,planner:renderPlanner,games:renderGames};
 
 function boot(d){
   if(d&&d.Q&&!d.Q.done&&d.Q.qs){Q=d.Q;show("run");runTimer();if(Q&&!Q.done)renderQ()}else show(view());

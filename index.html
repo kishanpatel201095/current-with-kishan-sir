@@ -15,7 +15,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#f3f5ff,#080d26);--card:light-dark(#fff,#111a45);--soft:light-dark(#e9edfc,#18235a);--line:light-dark(#dce2f6,#2a3672);--ink:light-dark(#101a44,#eef1ff);--mute:light-dark(#5b6489,#a9b2dc);--sec:#2f47e6;--saf:#ff8a00;--tint:light-dark(#fff1dc,#3a2708);--acc:light-dark(#b85c00,#ffb454);--blue:light-dark(#2236c9,#9db0ff);--ok:light-dark(#0f8a4b,#4fd18b);--bad:light-dark(#cf2e2e,#ff7a7a);--g1:#101c80;--g2:#3b5bff;--sh:0 2px 4px rgba(16,26,68,.05),0 10px 26px rgba(16,26,68,.09)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 #mcq,.c-mcq{--g1:#5b21b6;--g2:#8b5cf6}#test,.c-test{--g1:#be123c;--g2:#f43f5e}#papers,.c-papers{--g1:#0f766e;--g2:#0d9488}#pdf,.c-pdf{--g1:#c2410c;--g2:#ea580c}
-#bharti,.c-bharti{--g1:#15803d;--g2:#16a34a}#planner,.c-planner{--g1:#a21caf;--g2:#d946ef}#games,.c-games{--g1:#0e7490;--g2:#0891b2}#manage{--g1:#334155;--g2:#64748b}
+#bharti,.c-bharti{--g1:#15803d;--g2:#16a34a}#planner,.c-planner{--g1:#a21caf;--g2:#d946ef}#games,.c-games{--g1:#0e7490;--g2:#0891b2}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Hind Vadodara","Noto Sans Gujarati",system-ui,sans-serif;overflow-x:clip}
@@ -133,7 +133,6 @@ header .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
       <a class="c-planner" href="#planner"><i class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M9 15l2 2 4-4"/></svg></i><div><b>સ્ટડી પ્લાનર</b><span id="tPlan"></span></div></a>
       <a class="c-games wide" href="#games"><i class="ic"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="10" rx="5"/><path d="M7 10v4M5 12h4M15.5 11h.01M18 13h.01"/></svg></i><div><b>ગેમ ઝોન</b><span>રમતાં રમતાં રિવિઝન: કાલક્રમ ગેમ અને રેપિડ ફાયર</span></div></a>
     </div>
-    <p class="note"><a href="#manage" style="color:var(--acc);font-weight:600">કન્ટેન્ટ ઉમેરો (એડમિન)</a></p>
   </div>
 </main>
 
@@ -216,7 +215,7 @@ header .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
   <div class="wrap">
     <div class="chips" id="pChips" style="margin-top:16px"></div>
     <div id="pList"></div>
-    <p class="small" style="margin-top:12px">"નમૂના પેપર" એપ બતાવવા માટે છે. GPSC, GSSSB, પોલીસ, તલાટીના અસલી પેપર એડમિનમાંથી ઉમેરો.</p>
+    <p class="small" style="margin-top:12px">"નમૂના પેપર" એપ બતાવવા માટે છે. GPSC, GSSSB, પોલીસ, તલાટીના અસલી પેપર ટૂંક સમયમાં ઉમેરાશે.</p>
   </div>
 </main>
 
@@ -335,34 +334,6 @@ header .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
       <p class="note" id="rfMsg" role="status"></p>
       <div class="row"><button id="rfAgain" hidden>ફરી રમો</button><button class="ghost" id="gBack2">ગેમ ઝોન</button></div>
     </div>
-  </div>
-</main>
-
-<!-- MANAGE -->
-<style>pre{background:var(--soft);border-radius:12px;padding:12px;font-size:13px;overflow-x:auto}#jsonIn{min-height:140px;font:14px/1.4 ui-monospace,monospace;margin-top:10px}.stackf{display:grid;gap:10px}</style>
-<main id="manage" hidden>
-  <section class="band"><div class="wrap"><h1>કન્ટેન્ટ ઉમેરો</h1><p>કરંટ અફેર્સ, તેની PDF અને ભરતી રોજ આપમેળે આવે છે. અહીંથી વધારાની PDF અને પેપર ઉમેરો.</p></div></section>
-  <div class="wrap">
-    <div class="box" style="margin-top:16px"><b>રોજ આપમેળે અપડેટ થતી ફાઇલો</b><div class="note">ca/તારીખ.json (કરંટ અફેર્સ), pdf/ (દૈનિક અને માસિક PDF) અને jobs.json (ભરતી). એપ આ ફાઇલો online થી વાંચે છે, એટલે નવી માહિતી માટે એપ અપડેટ કરવી પડતી નથી. APK માં data.js ના CONTENT_URL માં hosting નું URL મૂકવાનું રહેશે.</div></div>
-    <h2>વધારાની PDF ઉમેરો</h2>
-    <div class="stackf">
-      <input id="pdfT" placeholder="PDF નું નામ" aria-label="PDF નું નામ">
-      <input id="pdfC" placeholder="વિભાગ, દા.ત. બંધારણ" aria-label="વિભાગ">
-      <input id="pdfU" type="url" placeholder="લિંક (Google Drive કે Telegram), https://…" aria-label="લિંક">
-      <button id="pdfAdd">PDF ઉમેરો</button>
-    </div>
-    <p class="note" id="pdfMsg" role="status"></p>
-    <h2>જૂનું પેપર ઉમેરો (JSON)</h2>
-    <pre>{"exam":"GPSC","year":2024,"title":"GPSC વર્ગ 1-2 પ્રિલિમ",
- "questions":[{"q":"પ્રશ્ન...","options":["A","B","C","D"],
-  "answer":0,"exp":"સમજૂતી","sub":"વિષય"}]}</pre>
-    <textarea id="jsonIn" placeholder="અહીં JSON paste કરો" aria-label="JSON"></textarea>
-    <div class="row"><button id="addBtn">પેપર ઉમેરો</button></div>
-    <p class="note" id="addMsg" role="status"></p>
-    <p class="small">અહીંથી ઉમેરેલું ફક્ત આ ફોનમાં સચવાય છે. બધા વિદ્યાર્થીઓને દેખાડવા માટે તે એપની ફાઇલમાં મૂકવું પડે.</p>
-    <h2>ડેટા</h2>
-    <button class="ghost" id="resetBtn">મારો બધો ડેટા સાફ કરો</button>
-    <p class="note" id="resetMsg" role="status"></p>
   </div>
 </main>
 
