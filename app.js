@@ -47,10 +47,16 @@ const str=x=>String(x??"").trim();
 async function getJSON(path){try{const r=await fetch(BASE()+path,{cache:"no-store"});if(!r.ok)return null;return await r.json()}catch(e){return null}}
 let CA=cache("_ca")||{},JOBS=cache("_jobs")||{updated:"",jobs:[]},PDFX=cache("_pdf")||{daily:[],monthly:[]};
 let caDate="",caScope="world",caSavedOnly=false,ready=false,caShown=[];
+const CA_DAYS=5; // days of current affairs kept in the app; older ones are in the PDFs
+/* A photo is shown only from Wikimedia Commons, with its credit: {src, credit, page, alt}. tools/photos.py checks the licence and writes it. */
+function okImg(m){
+  if(!m||!/^https:\/\/upload\.wikimedia\.org\//.test(m.src||"")||!str(m.credit))return null;
+  return{src:m.src,credit:str(m.credit).slice(0,140),page:/^https:\/\/commons\.wikimedia\.org\//.test(m.page||"")?m.page:"",alt:str(m.alt).slice(0,120)};
+}
 function normCA(d){
   if(!d||!Array.isArray(d.items))return null;
   const arr=x=>Array.isArray(x)?x.map(str).filter(Boolean).slice(0,6):[];
-  const items=d.items.filter(i=>i&&i.title&&i.news).slice(0,25).map(i=>({scope:SNAME[i.scope]?i.scope:"india",cat:str(i.cat),title:str(i.title),news:str(i.news),points:arr(i.points),gk:arr(i.gk)}));
+  const items=d.items.filter(i=>i&&i.title&&i.news).slice(0,25).map(i=>({scope:SNAME[i.scope]?i.scope:"india",cat:str(i.cat),title:str(i.title),news:str(i.news),points:arr(i.points),gk:arr(i.gk),img:okImg(i.img)}));
   return items.length?{items}:null;
 }
 function normJobs(d){
@@ -70,9 +76,9 @@ const inScope=(it,s)=>s==="world"||it.scope===s||(s==="india"&&it.scope==="gujar
 async function loadOnline(){
   const got={};
   const[jobs,pdf]=await Promise.all([getJSON("jobs.json"),getJSON("pdf/index.json"),
-    ...[...Array(10)].map(async(_,i)=>{const d=addDays(-i),n=normCA(await getJSON("ca/"+d+".json"));if(n)got[d]=n})]);
+    ...[...Array(CA_DAYS)].map(async(_,i)=>{const d=addDays(-i),n=normCA(await getJSON("ca/"+d+".json"));if(n)got[d]=n})]);
   Object.assign(CA,got);
-  const min=addDays(-9);for(const k of Object.keys(CA))if(k<min)delete CA[k];
+  const min=addDays(1-CA_DAYS);for(const k of Object.keys(CA))if(k<min)delete CA[k];
   cache("_ca",CA);
   const j=normJobs(jobs);if(j){JOBS=j;cache("_jobs",j)}
   const p=normPdf(pdf);if(p){PDFX=p;cache("_pdf",p)}
@@ -115,6 +121,23 @@ function renderHome(){
 const SH='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.3 10.7l7.4-4.3M8.3 13.3l7.4 4.3"/></svg>';
 const shareUrl=()=>/^https:\/\//.test(TK.SHARE_URL||"")?TK.SHARE_URL:"";
 function waShare(t){const u=shareUrl();window.open("https://wa.me/?text="+encodeURIComponent(t+(u?"\n"+u:"")),"_blank","noopener")}
+/* Topic picture for each news item, chosen from its category. [gradient from, gradient to, drawing] */
+const ART={
+  person:["#1d4ed8","#6366f1",'<circle cx="24" cy="15" r="8" fill="#fde68a"/><path d="M7 43c0-9.500 7.500-16 17-16s17 6.500 17 16z" fill="#fff"/><path d="M24 27l-4 6 4 10 4-10z" fill="#f43f5e"/>'],
+  policy:["#0f766e","#14b8a6",'<rect x="10" y="5" width="28" height="38" rx="4" fill="#fff"/><path d="M16 14h16M16 21h16M16 28h8" stroke="#94a3b8" stroke-width="2.600" stroke-linecap="round"/><circle cx="31" cy="34" r="6.500" fill="#f59e0b"/><path d="M28 34l2.200 2.200 3.800-4.400" stroke="#fff" stroke-width="2.200" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'],
+  sports:["#c2410c","#f59e0b",'<path d="M15 6h18v11a9 9 0 0 1-18 0z" fill="#fde047"/><path d="M15 9H8a7 7 0 0 0 8 8.500M33 9h7a7 7 0 0 1-8 8.500" fill="none" stroke="#fde047" stroke-width="3"/><rect x="21" y="25" width="6" height="8" fill="#fbbf24"/><rect x="13" y="33" width="22" height="7" rx="2.500" fill="#fff"/>'],
+  defence:["#334155","#64748b",'<path d="M24 4l16 6v12c0 10-7 18-16 22C15 40 8 32 8 22V10z" fill="#fff"/><path d="M24 9l11 4.200V22c0 7-5 13.500-11 16.500z" fill="#cbd5e1"/><path d="M24 14l2.600 5.300 5.800.800-4.200 4.100 1 5.800L24 27.300 18.800 30l1-5.800-4.200-4.100 5.800-.800z" fill="#f59e0b"/>'],
+  science:["#6d28d9","#a855f7",'<g fill="none" stroke="#fff" stroke-width="2.600"><ellipse cx="24" cy="24" rx="19" ry="7.500"/><ellipse cx="24" cy="24" rx="19" ry="7.500" transform="rotate(60 24 24)"/><ellipse cx="24" cy="24" rx="19" ry="7.500" transform="rotate(120 24 24)"/></g><circle cx="24" cy="24" r="5" fill="#fde047"/>'],
+  economy:["#15803d","#22c55e",'<rect x="7" y="27" width="8" height="15" rx="2" fill="#fff"/><rect x="20" y="20" width="8" height="22" rx="2" fill="#fff"/><rect x="33" y="12" width="8" height="30" rx="2" fill="#fff"/><path d="M7 19l10-7 8 4 14-10" stroke="#fde047" stroke-width="3.200" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'],
+  award:["#a16207","#eab308",'<path d="M15 4h8l3 12h-7zM33 4h-8l-3 12h7z" fill="#f43f5e"/><circle cx="24" cy="29" r="14" fill="#fff"/><circle cx="24" cy="29" r="10" fill="#fde68a"/><path d="M24 22l2 4.200 4.600.700-3.300 3.200.800 4.600L24 32.500l-4.100 2.200.800-4.600-3.300-3.200 4.600-.700z" fill="#f59e0b"/>'],
+  day:["#be123c","#fb7185",'<rect x="6" y="9" width="36" height="34" rx="6" fill="#fff"/><path d="M6 15a6 6 0 0 1 6-6h24a6 6 0 0 1 6 6v5.500H6z" fill="#881337"/><path d="M15 4.500v8M33 4.500v8" stroke="#fde047" stroke-width="3.200" stroke-linecap="round"/><path d="M24 25l1.900 3.900 4.300.600-3.100 3 .700 4.300L24 34.800l-3.800 2 .700-4.300-3.100-3 4.300-.600z" fill="#f59e0b"/>'],
+  world:["#0369a1","#38bdf8",'<circle cx="24" cy="24" r="18" fill="#fff"/><g fill="none" stroke="#0ea5e9" stroke-width="2.400"><circle cx="24" cy="24" r="18"/><path d="M6 24h36M24 6c7.500 6 7.500 30 0 36M24 6c-7.500 6-7.500 30 0 36M9.500 14h29M9.500 34h29"/></g>'],
+  gi:["#9d174d","#ec4899",'<path d="M6 8h17l19 19-15 15L8 23z" fill="#fff"/><circle cx="15" cy="16" r="3.800" fill="#f59e0b"/><path d="M21 25l8 8M26 20l9 9" stroke="#f9a8d4" stroke-width="2.800" stroke-linecap="round"/>'],
+  infra:["#1e40af","#0ea5e9",'<path d="M12 40V9M36 40V9" stroke="#fff" stroke-width="4.200" stroke-linecap="round"/><path d="M3 22c5.500 0 9-5 9-13 0 15 24 15 24 0 0 8 3.500 13 9 13" stroke="#fde047" stroke-width="2.600" fill="none" stroke-linecap="round"/><path d="M3 30h42" stroke="#fff" stroke-width="4.600" stroke-linecap="round"/>'],
+  env:["#166534","#4ade80",'<path d="M41 6C19 6 8 16 8 30c0 3.200.800 6 2 8.200C14 23 24 16.500 35 14 25 20 17.500 28.500 14.500 40.500 16.500 41.500 19 42 22 42 37 42 41 27 41 6z" fill="#fff"/>'],
+  news:["#3730a3","#6366f1",'<rect x="6" y="9" width="36" height="31" rx="4" fill="#fff"/><rect x="11" y="14" width="12" height="10" rx="1.800" fill="#f59e0b"/><path d="M27 15.500h10M27 21h10M11 29.500h26M11 35h17" stroke="#94a3b8" stroke-width="2.600" stroke-linecap="round"/>']};
+const ART_KEYS=[["person",/નિમણૂક|નેતા|રાજીનામ|અવસાન|શ્રદ્ધાંજલિ/],["sports",/રમત|ખેલ/],["defence",/સંરક્ષણ|સેના|નૌકા|વાયુ/],["science",/વિજ્ઞાન|ટેકનોલોજી|અવકાશ|આરોગ્ય/],["economy",/અર્થ|બેંક|નાણ|વેપાર|ઉદ્યોગ/],["award",/પુરસ્કાર|સન્માન|એવોર્ડ/],["day",/દિવસ/],["gi",/GI/i],["infra",/માળખા|પરિવહન|રેલ|માર્ગ/],["env",/પર્યાવરણ|વન|જળવાયુ|UNESCO/i],["world",/આંતરરાષ્ટ્રીય|સંસ્થા|વિશ્વ|સમિટ|કરાર/],["policy",/યોજના|નીતિ|કાયદ|બંધારણ|રાજ્ય|સરકાર/]];
+const artOf=cat=>ART[(ART_KEYS.find(([,re])=>re.test(cat||""))||["news"])[0]];
 const BM='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg>';
 function renderCA(){
   const dates=caDates();if(!dates.includes(caDate))caDate=dates[0]||"";
@@ -126,8 +149,10 @@ function renderCA(){
   $("caScope").innerHTML=SCOPES.map(([k,n])=>`<button data-s="${k}" aria-pressed="${k===caScope}">${n}<b>${(caSavedOnly?Object.values(S.saved).map(x=>x.it):all).filter(i=>inScope(i,k)).length}</b></button>`).join("");
   caShown=(caSavedOnly?Object.values(S.saved):all.map(it=>({d:caDate,it}))).filter(x=>inScope(x.it,caScope));
   $("caList").innerHTML=caShown.map((x,n)=>{const it=x.it,k=x.d+"|"+it.title;return`<article class="news">
-    <div class="nh"><span class="pill">${esc(it.cat||"સમાચાર")}</span><span class="pill s-${it.scope}">${SNAME[it.scope]}</span>${caSavedOnly?`<span class="small">${esc(dLabel(x.d))}</span>`:""}<button class="bm" data-n="${n}" aria-pressed="${!!S.saved[k]}" aria-label="સેવ કરો">${BM}</button></div>
+    <div class="nart" style="--g1:${artOf(it.cat)[0]};--g2:${artOf(it.cat)[1]}"><b>${esc(it.cat||"સમાચાર")}</b><svg viewBox="0 0 48 48" aria-hidden="true">${artOf(it.cat)[2]}</svg></div>
+    <div class="nh"><span class="pill s-${it.scope}">${SNAME[it.scope]}</span>${caSavedOnly?`<span class="small">${esc(dLabel(x.d))}</span>`:""}<button class="bm" data-n="${n}" aria-pressed="${!!S.saved[k]}" aria-label="સેવ કરો">${BM}</button></div>
     <h3>${esc(it.title)}</h3><p class="lead">${esc(it.news)}</p>
+    ${it.img?`<figure class="nimg"><img src="${esc(it.img.src)}" alt="${esc(it.img.alt)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.closest('figure').remove()"><figcaption>${it.img.alt?esc(it.img.alt)+" · ":""}ફોટો: ${it.img.page?`<a href="${esc(it.img.page)}" target="_blank" rel="noopener">${esc(it.img.credit)}</a>`:esc(it.img.credit)}</figcaption></figure>`:""}
     ${it.points.length?`<h4>મહત્વની માહિતી</h4><ul class="pts">${it.points.map(p=>`<li>${esc(p)}</li>`).join("")}</ul>`:""}
     ${it.gk.length?`<div class="gkbox"><h4>સંબંધિત GK</h4><ul>${it.gk.map(p=>`<li>${esc(p)}</li>`).join("")}</ul></div>`:""}
     <div class="nf"><button class="wa sm" data-n="${n}">${SH}મિત્રોને WhatsApp પર મોકલો</button></div></article>`}).join("")

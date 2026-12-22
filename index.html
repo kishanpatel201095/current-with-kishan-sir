@@ -228,6 +228,14 @@ header .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
 .bm[aria-pressed=true]{background:linear-gradient(135deg,#ffc533,#ff7a00);color:#fff}.bm[aria-pressed=true] svg{fill:currentColor}
 .news h3{font-size:22px;line-height:1.3;margin:8px 0}
 .news .lead{margin:0}
+.nart{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:-16px -18px 14px;padding:10px 16px 10px 18px;min-height:72px;border-radius:21px 21px 0 0;color:#fff;background:radial-gradient(circle at 12% 130%,rgba(255,255,255,.22),transparent 45%),linear-gradient(120deg,var(--g1),var(--g2))}
+.nart::after{content:"";position:absolute;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.13);right:-30px;top:-46px}
+.nart b{position:relative;z-index:1;font-size:18px;line-height:1.25;text-shadow:0 1px 2px rgba(0,0,0,.18)}
+.nart svg{position:relative;z-index:1;flex:none;width:54px;height:54px;transform:rotate(6deg);filter:drop-shadow(0 4px 5px rgba(0,0,0,.25))}
+.nimg{margin:14px 0 0}
+.nimg img{display:block;width:100%;max-height:260px;object-fit:cover;border-radius:16px;background:var(--soft)}
+.nimg figcaption{margin-top:6px;font-size:12.5px;line-height:1.4;color:var(--mute)}
+.nimg figcaption a{color:inherit}
 .news h4{font-size:15px;font-weight:700;color:var(--blue);margin:16px 0 4px}
 .pts{margin:0;padding:0;list-style:none}
 .pts li{position:relative;padding-inline-start:28px;margin-top:8px}
