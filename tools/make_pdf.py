@@ -75,7 +75,8 @@ def main():
 @page{size:A4;margin:14mm 13mm}
 *{box-sizing:border-box}
 body{font-family:HV,'Noto Sans Gujarati',sans-serif;font-size:11.5pt;line-height:1.5;color:#101a44;margin:0}
-.cover{background:linear-gradient(135deg,#101c80,#3b5bff);color:#fff;border-radius:14px;padding:16px 20px;margin-bottom:12px}
+.cover{background:linear-gradient(135deg,#101c80,#3b5bff);color:#fff;border-radius:14px;padding:16px 20px;margin-bottom:12px;display:flex;align-items:center;gap:14px}
+.cover .lg{width:58px;height:58px;border-radius:50%;border:2px solid #ffc533;background:#fff}
 .cover .app{font-size:11pt;font-weight:600;opacity:.9}.cover h1{font-size:21pt;line-height:1.15;margin:2px 0}.cover .sub{font-size:10.5pt;opacity:.9}
 h2.day{font-size:15pt;margin:16px 0 6px;padding-bottom:4px;border-bottom:2px solid #101c80;break-after:avoid}
 h3.sc{color:#fff;display:inline-block;border-radius:99px;padding:1px 14px;font-size:11pt;margin:10px 0 6px;break-after:avoid}
@@ -90,8 +91,10 @@ ul{margin:2px 0 0;padding-left:18px}li{margin-top:1px}
 .gk{background:#fff6e0;border:1px dashed #f0bd5e;border-radius:8px;padding:5px 10px;margin-top:7px}.gk .lb{color:#b85c00;margin-top:0}
 .foot{margin-top:10px;font-size:9.5pt;color:#5b6489;text-align:center}
 """
+    lp = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "logo-192.png")
+    logo = f'<img class="lg" src="file://{os.path.abspath(lp)}">' if os.path.exists(lp) else ""
     doc = (f'<!DOCTYPE html><html lang="gu"><head><meta charset="utf-8"><title>{e(title)}</title><style>{css}</style></head><body>'
-           f'<div class="cover"><div class="app">{APP}</div><h1>{e(title)}</h1><div class="sub">{total} મહત્વના સમાચાર · મુખ્ય ન્યૂઝ, મહત્વની માહિતી અને સંબંધિત GK</div></div>'
+           f'<div class="cover">{logo}<div><div class="app">{APP}</div><h1>{e(title)}</h1><div class="sub">{total} મહત્વના સમાચાર · મુખ્ય ન્યૂઝ, મહત્વની માહિતી અને સંબંધિત GK</div></div></div>'
            f'{body}<div class="foot">{APP} · સ્પર્ધાત્મક પરીક્ષાની તૈયારી માટે</div></body></html>')
     tmp = tempfile.mkdtemp()
     hp = os.path.join(tmp, "doc.html")
