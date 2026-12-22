@@ -17,7 +17,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#f3f5ff,#080d26);--card:light-dark(#fff,#111a45);--soft:light-dark(#e9edfc,#18235a);--line:light-dark(#dce2f6,#2a3672);--ink:light-dark(#101a44,#eef1ff);--mute:light-dark(#5b6489,#a9b2dc);--sec:#2f47e6;--saf:#ff8a00;--tint:light-dark(#fff1dc,#3a2708);--acc:light-dark(#b85c00,#ffb454);--blue:light-dark(#2236c9,#9db0ff);--ok:light-dark(#0f8a4b,#4fd18b);--bad:light-dark(#cf2e2e,#ff7a7a);--g1:#101c80;--g2:#3b5bff;--sh:0 2px 4px rgba(16,26,68,.05),0 10px 26px rgba(16,26,68,.09)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 #mcq,.c-mcq{--g1:#5b21b6;--g2:#8b5cf6}#test,.c-test{--g1:#be123c;--g2:#f43f5e}#papers,.c-papers{--g1:#0f766e;--g2:#0d9488}#pdf,.c-pdf{--g1:#c2410c;--g2:#ea580c}
-#bharti,.c-bharti{--g1:#15803d;--g2:#16a34a}#planner,.c-planner{--g1:#a21caf;--g2:#d946ef}#games,.c-games{--g1:#0e7490;--g2:#0891b2}
+#bharti,.c-bharti{--g1:#15803d;--g2:#16a34a}#planner,.c-planner{--g1:#a21caf;--g2:#d946ef}#games,.c-games{--g1:#0e7490;--g2:#0891b2}#social,.c-social{--g1:#1d4ed8;--g2:#ec4899}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Hind Vadodara","Noto Sans Gujarati",system-ui,sans-serif;overflow-x:clip}
@@ -184,7 +184,8 @@ header .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
       <a class="c-test" href="#test"><i class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg></i><div><b>મોક ટેસ્ટ</b><span>ટૂંક સમયમાં</span></div></a>
       <a class="c-papers" href="#papers"><i class="ic"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 15h7M9 7h3"/></svg></i><div><b>જૂના પેપર</b><span id="tPapers"></span></div></a>
       <a class="c-planner" href="#planner"><i class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M9 15l2 2 4-4"/></svg></i><div><b>સ્ટડી પ્લાનર</b><span id="tPlan"></span></div></a>
-      <a class="c-games wide" href="#games"><i class="ic"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="10" rx="5"/><path d="M7 10v4M5 12h4M15.5 11h.01M18 13h.01"/></svg></i><div><b>ગેમ ઝોન</b><span>5 ગેમ: ટોપર ચેલેન્જ, જોડી મેળવો, સ્પીડ મેથ અને બીજી</span></div></a>
+      <a class="c-games" href="#games"><i class="ic"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="10" rx="5"/><path d="M7 10v4M5 12h4M15.5 11h.01M18 13h.01"/></svg></i><div><b>ગેમ ઝોન</b><span>5 ગેમ રમીને રિવિઝન</span></div></a>
+      <a class="c-social" href="#social"><i class="ic"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.3 10.7l7.4-4.3M8.3 13.3l7.4 4.3"/></svg></i><div><b>સોશિયલ મીડિયા</b><span>WhatsApp, Telegram, YouTube…</span></div></a>
     </div>
   </div>
 </main>
@@ -400,6 +401,22 @@ header .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
 #rfTrue{background:var(--ok);color:light-dark(#fff,#06210f);font-size:20px;min-height:64px}
 #rfFalse{background:var(--bad);color:light-dark(#fff,#2a0606);font-size:20px;min-height:64px}
 </style>
+<style>
+.soc{display:grid;grid-template-columns:56px minmax(0,1fr) 24px;gap:14px;align-items:center;margin-top:14px;padding:14px 16px;border-radius:22px;color:#fff;text-decoration:none;background:radial-gradient(circle at 96% -40%,rgba(255,255,255,.32),transparent 48%),linear-gradient(135deg,var(--g1),var(--g2));box-shadow:0 5px 0 var(--edge),0 14px 24px color-mix(in srgb,var(--g1) 28%,transparent);transition:transform .08s,box-shadow .08s}
+.soc:active{transform:translateY(3px);box-shadow:0 2px 0 var(--edge)}
+.soc i{width:56px;height:56px;border-radius:18px;display:grid;place-items:center;background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.35)}
+.soc i svg{width:30px;height:30px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.soc b{display:block;font-size:20px;line-height:1.2}.soc span{display:block;font-size:14px;opacity:.92;line-height:1.35}
+.soc>svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;opacity:.9}
+</style>
+<main id="social" hidden>
+  <section class="band"><div class="wrap"><h1>સોશિયલ મીડિયા</h1><p>Kishan Sir સાથે જોડાઓ: રોજના અપડેટ, વિડિયો અને PDF માટે.</p></div></section>
+  <div class="wrap">
+    <div id="socList"></div>
+    <p class="small" style="margin-top:16px">બટન દબાવતાં જે તે એપ કે વેબસાઇટ ખૂલશે.</p>
+  </div>
+</main>
+
 <main id="games" hidden>
   <section class="band"><div class="wrap"><h1>ગેમ ઝોન</h1><p>વાંચીને થાક લાગે ત્યારે રમો — રિવિઝન ચાલુ રહેશે.</p></div></section>
   <div class="wrap">

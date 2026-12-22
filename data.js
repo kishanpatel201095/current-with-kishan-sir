@@ -3,6 +3,16 @@ const TK = {
   // Link students share with friends (later: the Play Store link), and the channel page opened by "આજનો વિડિયો જુઓ".
   SHARE_URL: "https://current.teachingkishan.com",
   YT_URL: "https://www.youtube.com/@currentwithkishansir/videos",
+  // Social media screen. kind = icon and colour: whatsapp, telegram, instagram, youtube, facebook, app.
+  social: [
+    {kind:"whatsapp", name:"WhatsApp ચેનલ", sub:"રોજના અપડેટ સીધા WhatsApp પર", url:"https://whatsapp.com/channel/0029Va77eHpFCCocxZfWYm3o"},
+    {kind:"telegram", name:"Telegram", sub:"PDF અને મટીરિયલ માટે ચેનલ", url:"https://telegram.dog/teaching_kishan"},
+    {kind:"instagram", name:"Instagram", sub:"@teachingkishan", url:"https://www.instagram.com/teachingkishan"},
+    {kind:"youtube", name:"YouTube: Teaching Kishan", sub:"વિષયવાર વિડિયો અને શોર્ટ્સ", url:"https://www.youtube.com/@teachingkishan"},
+    {kind:"youtube", name:"YouTube: Current With Kishan Sir", sub:"રોજના કરંટ અફેર્સના વિડિયો", url:"https://www.youtube.com/@currentwithkishansir"},
+    {kind:"facebook", name:"Facebook", sub:"Teaching Kishan પેજ", url:"https://www.facebook.com/TeachingKishan/"},
+    {kind:"app", name:"Teaching Kishan App", sub:"કોર્સ અને મટીરિયલ માટે એપ (Play Store)", url:"https://play.google.com/store/apps/details?id=co.jones.wepsz"}
+  ],
   // APK માં: તમારા GitHub Pages ફોલ્ડરનું URL અહીં મૂકો (દા.ત. "https://USERNAME.github.io/tk-content").
   // એપ રોજ <URL>/ca/YYYY-MM-DD.json જાતે ખોલશે. ખાલી હોય તો એપની પોતાની ca/ ફાઇલો વપરાય.
   CONTENT_URL: "",

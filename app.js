@@ -10,7 +10,7 @@ const gDate=k=>isISO(k)?pDate(k).toLocaleDateString("gu-IN",{day:"numeric",month
 const dLabel=d=>d===today()?"આજ":d===addDays(-1)?"ગઈકાલ":pDate(d).toLocaleDateString("gu-IN",{day:"numeric",month:"short"});
 const daysTo=k=>Math.round((pDate(k)-pDate(today()))/864e5);
 const KEY="tk_ca_quiz_v1",L="ABCDE",NEG=0.25,NA=4;
-const VIEWS=["home","ca","bharti","mcq","pdf","test","papers","planner","games"];
+const VIEWS=["home","ca","bharti","mcq","pdf","test","papers","planner","games","social"];
 const SCOPES=[["world","વિશ્વ"],["india","ભારત"],["gujarat","ગુજરાત"]];
 const SNAME={world:"વિશ્વ",india:"ભારત",gujarat:"ગુજરાત"};
 const fmt=n=>String(Math.round(n*100)/100);
@@ -516,7 +516,20 @@ onBtn("jList",b=>{const j=jShown[+b.dataset.n];if(!j||!b.classList.contains("wa"
   waShare(["📢 *"+j.org+" ભરતી*",j.title,j.vac?"જગ્યા: "+j.vac:"",j.qual?"લાયકાત: "+j.qual:"",last?(j.mode.includes("વોક-ઇન")?"ઇન્ટરવ્યૂ: ":"છેલ્લી તારીખ: ")+last:"","","📲 પૂરી વિગત અને બીજી નવી ભરતી માટે Current With Kishan Sir એપ:"].filter((l,i)=>l||i===5).join("\n"))});
 window.addEventListener("offline",()=>toast("ઇન્ટરનેટ નથી. છેલ્લે આવેલી માહિતી દેખાશે."));
 
-const RENDER={home:renderHome,ca:renderCA,bharti:renderBharti,mcq:renderMcq,papers:renderPapers,pdf:renderPdf,test:renderTest,planner:renderPlanner,games:renderGames};
+/* ---------- social media ---------- */
+const SOC={
+  whatsapp:["#16a34a","#22c55e","#0a6b3c",'<path d="M4 20l1.4-4.2A8 8 0 1 1 8.3 18.7z"/><path d="M9 10.5c.5 1.6 1.9 3 3.5 3.5"/>'],
+  telegram:["#0369a1","#38bdf8","#075985",'<path d="M21 4L3 11l6 2.2L11 20l3.2-4.4L19 19z"/><path d="M9 13.2L21 4"/>'],
+  instagram:["#7c3aed","#f43f5e","#5b21b6",'<rect x="4" y="4" width="16" height="16" rx="5"/><circle cx="12" cy="12" r="3.6"/><path d="M16.8 7.2h.01"/>'],
+  youtube:["#b91c1c","#f43f5e","#7f1d1d",'<rect x="3" y="6" width="18" height="12" rx="4"/><path d="M10.5 9.5v5l4-2.5z"/>'],
+  facebook:["#1e3a8a","#3b82f6","#172554",'<circle cx="9" cy="9" r="3"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><circle cx="17" cy="10" r="2.3"/><path d="M16 14.6a4.5 4.5 0 0 1 4.8 4.4"/>'],
+  app:["#c2410c","#f59e0b","#7c2d12",'<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M12 8v6M9.5 11.5L12 14l2.5-2.5M10.5 18h3"/>']};
+function renderSocial(){
+  $("socList").innerHTML=(Array.isArray(TK.social)?TK.social:[]).filter(s=>s&&s.name&&/^https:\/\//.test(s.url||"")).map(s=>{const k=SOC[s.kind]||SOC.app;
+    return`<a class="soc" style="--g1:${k[0]};--g2:${k[1]};--edge:${k[2]}" href="${esc(s.url)}" target="_blank" rel="noopener"><i><svg viewBox="0 0 24 24" aria-hidden="true">${k[3]}</svg></i><div><b>${esc(s.name)}</b><span>${esc(s.sub||"")}</span></div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>`}).join("");
+}
+
+const RENDER={home:renderHome,ca:renderCA,bharti:renderBharti,mcq:renderMcq,papers:renderPapers,pdf:renderPdf,test:renderTest,planner:renderPlanner,games:renderGames,social:renderSocial};
 
 function boot(d){
   if(d&&d.Q&&!d.Q.done&&d.Q.qs){Q=d.Q;show("run");runTimer();if(Q&&!Q.done)renderQ()}else show(view());
