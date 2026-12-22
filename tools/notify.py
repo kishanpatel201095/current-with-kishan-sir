@@ -95,7 +95,7 @@ def evening(today):
             "body": "વિષય પસંદ કરો અને 25 પ્રશ્નનો MCQ ટેસ્ટ આપીને આજની તૈયારી ચકાસો."}
 
 
-def send(msg, account):
+def send(msg, account, check_only=False):
     import requests
     from google.auth.transport.requests import Request
     from google.oauth2 import service_account
@@ -103,11 +103,13 @@ def send(msg, account):
     creds.refresh(Request())
     body = {"message": {"topic": msg["topic"], "notification": {"title": msg["title"], "body": msg["body"]},
                         "data": {"link": msg["link"]}, "android": {"priority": "HIGH", "ttl": "21600s"}}}
+    if check_only:
+        body["validate_only"] = True   # Google checks the key and the message but delivers nothing
     r = requests.post(f"https://fcm.googleapis.com/v1/projects/{account['project_id']}/messages:send",
                       headers={"Authorization": "Bearer " + creds.token}, json=body, timeout=30)
     if r.status_code != 200:
         sys.exit(f"send failed: HTTP {r.status_code} {r.text[:300]}")
-    print("sent:", r.json().get("name", ""))
+    print("checked by Google, nothing delivered" if check_only else "sent:", r.json().get("name", ""))
 
 
 def main():
@@ -122,10 +124,15 @@ def main():
         return
     print(json.dumps(msg, ensure_ascii=False, indent=1))
     raw = os.environ.get("FIREBASE_SERVICE_ACCOUNT", "").strip()
-    if "--dry" in sys.argv or not raw:
-        print("not sent (dry run, or the Firebase key is not set yet)")
+    if not raw:
+        print("not sent (the Firebase key is not set)")
         return
-    send(msg, json.loads(raw))
+    try:
+        account = json.loads(raw)
+        account["project_id"], account["private_key"], account["client_email"]
+    except (ValueError, KeyError, TypeError):
+        sys.exit("the FIREBASE_SERVICE_ACCOUNT secret is not a complete Firebase key file")
+    send(msg, account, check_only="--dry" in sys.argv)
 
 
 if __name__ == "__main__":
