@@ -46,7 +46,7 @@ h2{font-size:21px;margin:28px 0 12px;line-height:1.25}
 .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
 .note{margin-top:10px;font-size:15px}
 .chips{display:flex;gap:8px;flex-wrap:wrap}
-.scroll{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}.scroll>*{flex:none}
+.scroll{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}.scroll>*{flex:none}#mTabs{flex-wrap:wrap;overflow:visible}
 .chip{min-height:44px;padding:6px 16px;border-radius:99px;background:var(--card);border:1.5px solid var(--line);color:var(--ink);font-weight:500}
 .chip[aria-pressed=true]{background:linear-gradient(135deg,#4a68ff,#2236c9);border-color:transparent;color:#fff}
 .box,.rowc{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:var(--sh)}
@@ -318,7 +318,7 @@ header .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
     <h2 style="margin-top:18px">વિષય પસંદ કરો</h2>
     <div class="scroll" id="mTabs" role="tablist"></div>
     <div class="subj">
-      <h3 id="mName"></h3><div class="n" id="mCount"></div>
+      <h3 id="mName" style="scroll-margin-top:90px"></h3><div class="n" id="mCount"></div>
       <div class="bar"><i id="mBar"></i></div><div class="n" id="mOk"></div>
     </div>
     <div id="mTests"></div>

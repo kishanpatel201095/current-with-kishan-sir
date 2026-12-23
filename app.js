@@ -17,6 +17,8 @@ const fmt=n=>String(Math.round(n*100)/100);
 
 let S={papers:{},pdfs:[],history:[],wrong:{},okq:{},saved:{},days:[],plan:{},game:{},seen:"",updAsk:""};
 try{const raw=localStorage.getItem(KEY);if(raw)Object.assign(S,JSON.parse(raw))}catch(e){}
+// the subject "સાંસ્કૃતિક વારસો" is now called "ભારતનો વારસો": keep the old scores
+for(const h of Array.isArray(S.history)?S.history:[])if(h&&typeof h.set==="string")h.set=h.set.replace("subtest-સાંસ્કૃતિક વારસો|","subtest-ભારતનો વારસો|");
 function defaults(){
   S.plan=Object.assign({date:"",hours:4,exam:"",subs:[],week:{},done:{},log:{}},S.plan);
   const P=S.plan;if(P.v!==2){P.done={};P.log={};P.v=2}
@@ -360,7 +362,7 @@ async function loadPacks(){
   await Promise.all((ix&&Array.isArray(ix.subjects)?ix.subjects:[]).map(async s=>{
     const name=str(s.name);if(!name||!/^mcq\/[\w-]+\.json$/.test(s.file||""))return;
     const q=normPack(await getJSON(s.file),name);
-    if(q.length){PACK[name]=q;if(!TK.subjects.includes(name))TK.subjects.push(name)}else miss=true}));
+    if(q.length){PACK[name]=q;if(!TK.subjects.includes(name))TK.subjects.push(name);if(name===mSub&&!Q&&view()==="mcq")renderMcq()}else miss=true}));
   packBusy=false;packAt=Date.now()-(miss?357e4:0); // try again after 30 seconds if something did not arrive
   if(!Q&&view()==="mcq")renderMcq();
 }
@@ -374,9 +376,9 @@ function renderMcq(){
   const dd=caDates().filter(d=>dayTest(d).length).slice(0,CA_DAYS);$("mDayBox").hidden=!dd.length;
   $("mDay").innerHTML=dd.map(d=>{const h=dayDone(d),best=h.length?Math.max(...h.map(x=>x.score)):null,p=pDate(d);
     return`<div class="tst day"><i>${p.getDate()}<small>${esc(p.toLocaleDateString("gu-IN",{month:"short"}))}</small></i><div><b>${esc(dayName(d))}</b><span class="small">${dayInfo(d)}${best!==null?` · <span class="best">શ્રેષ્ઠ ${fmt(best)}/${dayTest(d).length}</span>`:""}</span></div><button class="go" data-d="${d}">${h.length?"ફરી આપો":"ટેસ્ટ આપો"}</button></div>`}).join("");
-  $("mName").textContent=mSub;$("mCount").textContent=mShown.length+" ટેસ્ટ · "+qs.length+" પ્રશ્ન";
+  $("mName").textContent=mSub;$("mCount").textContent=mShown.length?mShown.length+" ટેસ્ટ · "+qs.length+" પ્રશ્ન":"";
   $("mTests").innerHTML=mShown.map((t,i)=>{const done=S.history.filter(x=>x.mode==="test"&&x.set===t.id),best=done.length?Math.max(...done.map(x=>x.score)):null;
-    return`<div class="tst"><i>${i+1}</i><div><b>${esc(t.name)}</b><span class="small">${t.qs.length} પ્રશ્ન · ${Math.ceil(t.qs.length*45/60)} મિનિટ${best!==null?` · <span class="best">શ્રેષ્ઠ ${fmt(best)}/${t.qs.length}</span>`:""}</span></div><button class="go" data-i="${i}">${done.length?"ફરી આપો":"ટેસ્ટ આપો"}</button></div>`}).join("")||'<p class="box" style="margin-top:12px">આ વિષયમાં હજુ ટેસ્ટ નથી.</p>';
+    return`<div class="tst"><i>${i+1}</i><div><b>${esc(t.name)}</b><span class="small">${t.qs.length} પ્રશ્ન · ${Math.ceil(t.qs.length*45/60)} મિનિટ${best!==null?` · <span class="best">શ્રેષ્ઠ ${fmt(best)}/${t.qs.length}</span>`:""}</span></div><button class="go" data-i="${i}">${done.length?"ફરી આપો":"ટેસ્ટ આપો"}</button></div>`}).join("")||`<p class="box" style="margin-top:12px">${packBusy?"ટેસ્ટ લોડ થાય છે…":"આ વિષયની ટેસ્ટ લાવવા ઇન્ટરનેટ ચાલુ કરીને ફરી ખોલો."}</p>`;
   $("mOk").textContent=ok+"/"+qs.length+" પ્રશ્ન સાચા કર્યા";$("mBar").style.width=(qs.length?ok/qs.length*100:0)+"%";
   $("mAll").innerHTML=TK.subjects.map(s=>{const a=subAll(s),o=a.filter(q=>S.okq[qid(q)]).length;return`<div class="sb"><span>${esc(s)}</span><div class="bar"><i style="width:${a.length?o/a.length*100:0}%"></i></div><b>${o}/${a.length}</b></div>`}).join("");
   const hs=S.history.filter(x=>x.mode==="test"&&/^(subtest-|daily-|mock$)/.test(x.set||"")).slice(-6).reverse();
@@ -524,7 +526,8 @@ function mmPick(i){
    All five draw into #g6. Each has draw() (returns HTML) and tap(action, element). */
 const GM=()=>TK.games||{},GLINK="https://current.teachingkishan.com/";
 let g6=null;
-const gpool=()=>{const p=Object.values(PACK).flat();const day=Object.keys(CA).flatMap(d=>dayTest(d).map(q=>({sub:"કરંટ અફેર્સ",q:q.q,options:q.o,answer:q.a,exp:q.e})));return(p.length?p.concat(TK.bank.filter(q=>!PACK[q.sub])):TK.bank).concat(day)};
+const gpool=()=>{const p=Object.values(PACK).flat().filter(q=>q.sub!=="ગણિત"&&q.sub!=="રીઝનિંગ"); // sums need paper, not a quick game
+  const day=Object.keys(CA).flatMap(d=>dayTest(d).map(q=>({sub:"કરંટ અફેર્સ",q:q.q,options:q.o,answer:q.a,exp:q.e})));return(p.length?p.concat(TK.bank.filter(q=>!PACK[q.sub])):TK.bank).concat(day)};
 /* Items not played yet come first; when nearly all are used, the round starts over. */
 const gPick=(k,arr,n)=>{const R=S.game.r=S.game.r||{},all=arr.map((_,i)=>i);let u=R[k]||[],a=all.filter(i=>!u.includes(i));if(a.length<n){u=[];a=all}const p=shuffle(a).slice(0,n);R[k]=[...u,...p];save();return p.map(i=>arr[i])};
 const rngOf=n=>()=>{n=(n+0x6D2B79F5)|0;let t=Math.imul(n^n>>>15,1|n);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
@@ -541,7 +544,7 @@ function gOpen(k){g6={k};const g=GAMES[k];if(!Object.keys(GM()).length)return to
 function gDraw(top){$("g6").innerHTML=GAMES[g6.k].draw();if(top)return window.scrollTo(0,0);const n=$("g6").querySelector(".go[data-a=next]");if(n)n.scrollIntoView({block:"nearest"})}
 
 /* મિત્રને ચેલેન્જ: a 5-letter code. The first 4 letters pick the same 10 questions on every phone, the 5th carries the sender's score. */
-const CH_A="23456789ABCDEFGHJKMNPQRSTUVWXYZ",CH_S=["બંધારણ","ભારતનો ઇતિહાસ","સાંસ્કૃતિક વારસો","વિજ્ઞાન અને ટેકનોલોજી"],CH_N=250;
+const CH_A="23456789ABCDEFGHJKMNPQRSTUVWXYZ",CH_S=["બંધારણ","ભારતનો ઇતિહાસ","ભારતનો વારસો","વિજ્ઞાન અને ટેકનોલોજી"],CH_N=250;
 const chSum=c=>[...c.slice(0,4)].reduce((a,x,i)=>a+CH_A.indexOf(x)*(i+3),0);
 const chCode=(seed,score)=>seed+CH_A[(chSum(seed)+score)%31];
 function chRead(c){c=String(c||"").toUpperCase().replace(/[^A-Z0-9]/g,"");if(c.length!==5||[...c].some(x=>!CH_A.includes(x)))return null;const s=((CH_A.indexOf(c[4])-chSum(c))%31+31)%31;return s>10?null:{seed:c.slice(0,4),score:s}}
@@ -791,7 +794,7 @@ onBtn("uList",b=>{if(b.dataset.more){uMore+=JOB_PAGE;renderUpd();return}
   const u=uShown[+b.dataset.n];if(!u)return;
   waShare(["📢 *"+u.title+"*",(u.tag||UPD_KIND[u.kind][0])+" જાહેર",u.org,u.exam?"પરીક્ષા: "+u.exam:"",u.date&&!(u.exam&&/પરીક્ષા/.test(u.dateLbl))?(u.dateLbl||"તારીખ")+": "+gDate(u.date):"",u.official?"સત્તાવાર વેબસાઇટ: "+u.official:"","","📲 પરીક્ષાની આવી માહિતી રોજ મેળવવા Current With Kishan Sir એપ:"].filter((l,i)=>l||i===6).join("\n"))});
 onBtn("fTabs",b=>{fTab=b.dataset.t;renderPdf()});
-onBtn("mTabs",b=>{mSub=b.dataset.s;renderMcq()});
+onBtn("mTabs",b=>{mSub=b.dataset.s;renderMcq();$("mName").scrollIntoView({behavior:"smooth",block:"start"})});
 onBtn("mTests",b=>{const t=mShown[+b.dataset.i];if(t)start({id:t.id,title:mSub+" · "+t.name,qs:shuffle(t.qs),mode:"test",total:t.qs.length*45,back:"mcq"})});
 for(const id of["plExam","plDate","plHours"])$(id).addEventListener("change",()=>{const P=S.plan,d=$("plDate").value;P.exam=$("plExam").value.replace(/\s+/g," ").trim().slice(0,40);P.date=isISO(d)?d:"";P.hours=+$("plHours").value||4;save();renderPlanner()});
 $("plTasks").addEventListener("change",e=>{const id=e.target.dataset.id;if(!id)return;const t=today(),d=new Set(S.plan.done[t]||[]);e.target.checked?d.add(id):d.delete(id);S.plan.done[t]=[...d];save();renderPlanner()});
