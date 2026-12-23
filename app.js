@@ -10,7 +10,7 @@ const gDate=k=>isISO(k)?pDate(k).toLocaleDateString("gu-IN",{day:"numeric",month
 const dLabel=d=>d===today()?"આજ":d===addDays(-1)?"ગઈકાલ":pDate(d).toLocaleDateString("gu-IN",{day:"numeric",month:"short"});
 const daysTo=k=>Math.round((pDate(k)-pDate(today()))/864e5);
 const KEY="tk_ca_quiz_v1",L="ABCDE",NEG=0.25,NA=4;
-const VIEWS=["home","ca","bharti","mcq","pdf","test","planner","games","social"];
+const VIEWS=["home","ca","bharti","updates","mcq","pdf","test","planner","games","social"];
 const SCOPES=[["world","વિશ્વ"],["india","ભારત"],["gujarat","ગુજરાત"]];
 const SNAME={world:"વિશ્વ",india:"ભારત",gujarat:"ગુજરાત"};
 const fmt=n=>String(Math.round(n*100)/100);
@@ -50,7 +50,22 @@ function norm(d){
 const BASE=()=>TK.CONTENT_URL?TK.CONTENT_URL.replace(/\/$/,"")+"/":"";
 const str=x=>String(x??"").trim();
 async function getJSON(path){try{const r=await fetch(BASE()+path,{cache:"no-store"});if(!r.ok)return null;return await r.json()}catch(e){return null}}
-let CA=cache("_ca")||{},JOBS=cache("_jobs")||{updated:"",jobs:[]},PDFX=cache("_pdf")||{daily:[],monthly:[]};
+const UPD_KIND={call:["કોલ લેટર","world"],result:["રિઝલ્ટ","gujarat"],key:["આન્સર કી","india"]};
+let UPD=cache("_upd")||{updated:"",items:[]};
+/* Qualification levels for "મારી લાયકાત". Each level lists the job levels a student who has it can apply for. "svc" = only for people already in government service. */
+const EDU={"10":["10 પાસ",["10"]],"12":["12 પાસ",["10","12"]],iti:["ITI",["10","iti"]],dip:["ડિપ્લોમા",["10","dip"]],grad:["સ્નાતક",["10","12","grad"]],pg:["અનુસ્નાતક",["10","12","grad","pg"]]};
+function guessEdu(j){ // for a recruitment without the "edu" list
+  const t=str(j.qual)+" ",a=[];if(!t.trim())return a;
+  if(/પ્રતિનિયુક્તિ/.test(str(j.title)+str(j.posts)))return["svc"];
+  if(/10 પાસ|ધોરણ 10|SSC પાસ|મેટ્રિક/.test(t))a.push("10");
+  if(/12 પાસ|ધોરણ 12|HSC/.test(t))a.push("12");
+  if(/ITI|આઈ\.?ટી\.?આઈ/.test(t))a.push("iti");
+  if(/ડિપ્લોમા/.test(t))a.push("dip");
+  if(/(^|[^ુ])સ્નાતક|B\.?E\b|B\.?\s?Tech|B\.?Sc|B\.?A\b|B\.?Com|BBA|BCA|MBBS|LLB|ડિગ્રી/.test(t.replace(/અનુસ્નાતક/g,"")))a.push("grad");
+  if(/અનુસ્નાતક|M\.?Sc|M\.?A\b|M\.?Com|MBA|MCA|M\.?\s?Tech|PhD|માસ્ટર/.test(t))a.push("pg");
+  return a;
+}
+let CA=cache("_ca")||{},JOBS=normJobs(cache("_jobs"))||{updated:"",jobs:[]},PDFX=cache("_pdf")||{daily:[],monthly:[]};
 let caDate="",caScope="world",caSavedOnly=false,ready=false,caShown=[];
 const CA_DAYS=5; // days of current affairs kept in the app; older ones are in the PDFs
 function normCA(d){
@@ -62,8 +77,14 @@ function normCA(d){
 function normJobs(d){
   if(!d||!Array.isArray(d.jobs))return null;
   const jobs=d.jobs.filter(j=>j&&j.title&&j.org).map(j=>({scope:j.scope==="gujarat"?"gujarat":"central",org:str(j.org),title:str(j.title),vac:str(j.vac),posts:str(j.posts),qual:str(j.qual),age:str(j.age),mode:str(j.mode),
-    start:isISO(j.start)?j.start:"",last:isISO(j.last)?j.last:"",lastTxt:str(j.lastTxt),fee:str(j.fee),posted:isISO(j.posted)?j.posted:"",official:/^https:\/\//.test(j.official||"")?j.official:""}));
+    start:isISO(j.start)?j.start:"",last:isISO(j.last)?j.last:"",lastTxt:str(j.lastTxt),fee:str(j.fee),edu:Array.isArray(j.edu)?j.edu.map(str).filter(k=>k==="svc"||EDU[k]):guessEdu(j),posted:isISO(j.posted)?j.posted:"",official:/^https:\/\//.test(j.official||"")?j.official:""}));
   return{updated:isISO(d.updated)?d.updated:"",jobs};
+}
+/* Results, call letters and answer keys (updates.json), filled by the daily update. */
+function normUpd(d){
+  if(!d||!Array.isArray(d.items))return null;
+  return{updated:isISO(d.updated)?d.updated:"",items:d.items.filter(u=>u&&u.title&&u.org&&UPD_KIND[u.kind]).map(u=>({kind:u.kind,org:str(u.org),title:str(u.title),tag:str(u.tag),adv:str(u.adv),exam:str(u.exam),info:str(u.info),
+    date:isISO(u.date)?u.date:"",dateLbl:str(u.dateLbl),posted:isISO(u.posted)?u.posted:"",official:/^https:\/\//.test(u.official||"")?u.official:""})).sort((a,b)=>b.posted.localeCompare(a.posted))};
 }
 function normPdf(d){
   if(!d)return null;
@@ -75,12 +96,13 @@ const caDates=()=>Object.keys(CA).filter(isISO).sort().reverse();
 const inScope=(it,s)=>s==="world"||it.scope===s||(s==="india"&&it.scope==="gujarat");
 async function loadOnline(){
   const got={};
-  const[jobs,pdf]=await Promise.all([getJSON("jobs.json"),getJSON("pdf/index.json"),
+  const[jobs,pdf,upd]=await Promise.all([getJSON("jobs.json"),getJSON("pdf/index.json"),getJSON("updates.json"),
     ...[...Array(CA_DAYS)].map(async(_,i)=>{const d=addDays(-i),n=normCA(await getJSON("ca/"+d+".json"));if(n)got[d]=n})]);
   Object.assign(CA,got);
   const min=addDays(1-CA_DAYS);for(const k of Object.keys(CA))if(k<min)delete CA[k];
   cache("_ca",CA);
   const j=normJobs(jobs);if(j){JOBS=j;cache("_jobs",j)}
+  const u=normUpd(upd);if(u){UPD=u;cache("_upd",u)}
   const p=normPdf(pdf);if(p){PDFX=p;cache("_pdf",p)}
   ready=true;
   if(!Q&&RENDER[view()])RENDER[view()]();
@@ -103,6 +125,7 @@ function snap(){window.claude?.hot?.snapshot?.(()=>({Q}))}
 /* ---------- home ---------- */
 /* The newest 100 Gujarat and 60 central recruitments are kept; the daily update trims the file the same way.
    A recruitment whose last date has passed stays in the list, shown in grey below the open ones. */
+const EDU_ORDER=["","10","12","iti","dip","grad","pg"];
 const JOB_CAP={gujarat:100,central:60},JOB_PAGE=20;
 const jobsOf=s=>JOBS.jobs.filter(j=>j.scope===s).sort((a,b)=>(b.posted||"").localeCompare(a.posted||"")).slice(0,JOB_CAP[s]||60);
 const jobOver=j=>!!(j.last&&daysTo(j.last)<0);
@@ -120,12 +143,16 @@ function renderHome(){
   $("sQuiz").textContent=h.length;
   $("sAvg").textContent=h.length?Math.round(h.reduce((a,x)=>a+Math.max(0,x.score)/x.total,0)/h.length*100)+"%":"0%";
   $("sRead").textContent=S.days.length;
+  const nu=UPD.items.filter(u=>u.posted&&daysTo(u.posted)>=-2).length;$("updN").hidden=!nu;$("updN").textContent=nu+" નવા";
 }
 
 /* ---------- current affairs reading ---------- */
 const SH='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.3 10.7l7.4-4.3M8.3 13.3l7.4 4.3"/></svg>';
 const shareUrl=()=>/^https:\/\//.test(TK.SHARE_URL||"")?TK.SHARE_URL:"";
 function waShare(t){const u=shareUrl();window.open("https://wa.me/?text="+encodeURIComponent(t+(u?"\n"+u:"")),"_blank","noopener")}
+/* "ભૂલ જણાવો": opens the phone's mail app with the item already named. */
+const MAIL="teachingkishan@gmail.com";
+const errLink=(what,name)=>`<a class="err" href="mailto:${MAIL}?subject=${encodeURIComponent("એપમાં ભૂલ: "+what)}&body=${encodeURIComponent(what+": "+name.slice(0,220)+"\n\nશું ભૂલ છે તે અહીં લખો:\n")}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M5 4h12l-2.500 4L17 12H5"/></svg>ભૂલ જણાવો</a>`;
 /* Topic picture for each news item, chosen from its category. [gradient from, gradient to, drawing] */
 const ART={
   person:["#1d4ed8","#6366f1",'<circle cx="24" cy="15" r="8" fill="#fde68a"/><path d="M7 43c0-9.500 7.500-16 17-16s17 6.500 17 16z" fill="#fff"/><path d="M24 27l-4 6 4 10 4-10z" fill="#f43f5e"/>'],
@@ -202,7 +229,7 @@ function renderCA(){
     <h3>${esc(it.title)}</h3><p class="lead">${esc(it.news)}</p>
     ${it.points.length?`<h4>મહત્વની માહિતી</h4><ul class="pts">${it.points.map(p=>`<li>${esc(p)}</li>`).join("")}</ul>`:""}
     ${it.gk.length?`<div class="gkbox"><h4>સંબંધિત GK</h4><ul>${it.gk.map(p=>`<li>${esc(p)}</li>`).join("")}</ul></div>`:""}
-    <div class="nf"><button class="wa sm" data-n="${n}">${SH}મિત્રોને WhatsApp પર મોકલો</button></div></article>`}).join("")
+    <div class="nf"><button class="wa sm" data-n="${n}">${SH}મિત્રોને WhatsApp પર મોકલો</button>${errLink("સમાચાર ("+gDate(x.d)+")",it.title)}</div></article>`}).join("")
     ||`<p class="box">${caSavedOnly?"હજુ કોઈ સમાચાર સેવ કર્યા નથી. સમાચારના ખૂણામાં આપેલા નિશાનથી સેવ કરો.":"આ વિભાગમાં આ દિવસે કોઈ સમાચાર નથી."}</p>`;
   const pdf=PDFX.daily.find(p=>p.date===caDate);
   const yt=/^https:\/\/(www\.)?youtube\.com\//.test(TK.YT_URL||"");$("caYt").hidden=caSavedOnly||!yt||caDate!==dates[0];if(yt)$("caYt").href=TK.YT_URL;
@@ -213,9 +240,14 @@ function renderCA(){
 
 /* ---------- new recruitment ---------- */
 let jScope="gujarat",jShown=[],jMore=JOB_PAGE;
+const fits=j=>!EDU[S.edu]||j.edu.some(k=>EDU[S.edu][1].includes(k));
 function renderBharti(){
   $("jScope").innerHTML=[["gujarat","ગુજરાત ભરતી"],["central","Central ભરતી"]].map(([k,n])=>`<button data-s="${k}" aria-pressed="${k===jScope}">${n}<b>${liveJobs(k).length}</b></button>`).join("");
-  const all=jobsOf(jScope),open=all.filter(j=>!jobOver(j)),over=all.filter(jobOver).sort((a,b)=>b.last.localeCompare(a.last));
+  $("jEdu").innerHTML=[["","બધી"],...Object.entries(EDU).map(([k,v])=>[k,v[0]])].sort((a,b)=>EDU_ORDER.indexOf(a[0])-EDU_ORDER.indexOf(b[0])).map(([k,n])=>`<button class="chip" data-e="${k}" aria-pressed="${(EDU[S.edu]?S.edu:"")===k}">${n}</button>`).join("");
+  const on=!!EDU[S.edu],every=jobsOf(jScope),all=on?every.filter(fits):every;
+  const unk=on?every.filter(j=>!j.edu.length&&!jobOver(j)).length:0,svc=on?every.filter(j=>j.edu.includes("svc")&&!jobOver(j)).length:0;
+  $("jEduNote").hidden=!on;$("jEduNote").innerHTML=on?`<b>${EDU[S.edu][0]}</b> માટે ${all.filter(j=>!jobOver(j)).length} ખુલ્લી ભરતી. વિષય, ઉંમર અને અનુભવની શરત જાહેરાતમાં ચકાસો.${unk||svc?" આ યાદીમાં નથી: "+[unk?"લાયકાત સ્પષ્ટ ન હોય તેવી "+unk:"",svc?"સરકારી કર્મચારી માટેની "+svc:""].filter(Boolean).join(" અને ")+" ભરતી.":""}`:"";
+  const open=all.filter(j=>!jobOver(j)),over=all.filter(jobOver).sort((a,b)=>b.last.localeCompare(a.last));
   const list=open.concat(over),left=list.length-jMore;
   const row=(k,v)=>v?`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`:"";
   jShown=[];
@@ -223,14 +255,34 @@ function renderBharti(){
     const done=jobOver(j),isNew=!done&&j.posted&&daysTo(j.posted)>=-3,dl=j.last?daysTo(j.last):null;
     const last=j.lastTxt||(j.last?gDate(j.last):""),walk=j.mode.includes("વોક-ઇન");
     return`${done&&i===open.length?'<h2 class="jover">છેલ્લી તારીખ પૂરી થયેલી ભરતી</h2>':""}<article class="job${done?" over":""}">
-      <div class="jtop">${jobIcon(j)}<div><div class="nh"><span class="pill s-${j.scope==="gujarat"?"gujarat":"world"}">${esc(j.org)}</span>${isNew?'<span class="pill new">નવી</span>':""}${j.vac?`<span class="vac"><b>${esc(j.vac)}</b> જગ્યા</span>`:""}</div>
+      <div class="jtop">${jobIcon(j)}<div><div class="nh"><span class="pill s-${j.scope==="gujarat"?"gujarat":"world"}">${esc(j.org)}</span>${isNew?'<span class="pill new">નવી</span>':""}${j.vac?`<span class="vac"><b>${esc(j.vac)}</b> જગ્યા</span>`:""}${j.edu.includes("svc")?'<span class="pill">સરકારી કર્મચારી માટે</span>':""}</div>
       <h3>${esc(j.title)}</h3></div></div>
       <dl>${row("જગ્યાઓ",j.posts)}${row("લાયકાત",j.qual)}${row("વય મર્યાદા",j.age)}${row("અરજી",j.mode)}${row("શરૂઆત",j.start?gDate(j.start):"")}${row("ફી",j.fee)}</dl>
       ${last?`<div class="last ${dl!==null&&dl<=3?"hot":""}"><span>${walk?"ઇન્ટરવ્યૂ":"છેલ્લી તારીખ"}</span><b>${esc(last)}</b>${dl!==null?`<em>${done?"તારીખ પૂરી":dl===0?"આજે":dl+" દિવસ બાકી"}</em>`:""}</div>`:""}
       ${!j.posts&&!j.qual&&!last?'<p class="small">પૂરી વિગત માટે જાહેરાત જુઓ.</p>':""}
-      <div class="jf">${j.posted?`<span class="small">જાહેર થઈ: ${esc(gDate(j.posted))}</span>`:"<span></span>"}<span class="jb">${done?"":`<button class="wa ic" data-n="${jShown.push(j)-1}" aria-label="આ ભરતી WhatsApp પર મોકલો">${SH}</button>`}${j.official?`<a class="btn sm" href="${esc(j.official)}" target="_blank" rel="noopener">${done?"વિગત જુઓ":"વિગત અને અરજી"}</a>`:""}</span></div></article>`}).join("")+(left>0?`<button class="btn jmore" data-more="1">વધુ ભરતી બતાવો (${left} બાકી)</button>`:"")
-    ||`<p class="box">${ready||JOBS.jobs.length?"આ વિભાગમાં હાલ કોઈ ભરતી નથી.":"લોડ થઈ રહ્યું છે…"}</p>`;
+      <div class="jf">${j.posted?`<span class="small">જાહેર થઈ: ${esc(gDate(j.posted))}</span>`:"<span></span>"}<span class="jb">${done?"":`<button class="wa ic" data-n="${jShown.push(j)-1}" aria-label="આ ભરતી WhatsApp પર મોકલો">${SH}</button>`}${j.official?`<a class="btn sm" href="${esc(j.official)}" target="_blank" rel="noopener">${done?"વિગત જુઓ":"વિગત અને અરજી"}</a>`:""}</span></div>${done?"":errLink("ભરતી",j.org+" · "+j.title)}</article>`}).join("")+(left>0?`<button class="btn jmore" data-more="1">વધુ ભરતી બતાવો (${left} બાકી)</button>`:"")
+    ||`<p class="box">${ready||JOBS.jobs.length?(on?"આ લાયકાત માટે હાલ આ વિભાગમાં કોઈ ભરતી નથી. બીજો વિભાગ અથવા \"બધી\" જુઓ.":"આ વિભાગમાં હાલ કોઈ ભરતી નથી."):"લોડ થઈ રહ્યું છે…"}</p>`;
   $("jUpd").textContent=JOBS.updated?"છેલ્લે અપડેટ: "+gDate(JOBS.updated)+" · ":"";
+}
+
+/* ---------- results, call letters, answer keys ---------- */
+let uKind="call",uShown=[],uMore=JOB_PAGE;
+const updOver=u=>u.kind==="call"&&!!u.date&&daysTo(u.date)<0;
+function renderUpd(){
+  $("uKind").innerHTML=Object.entries(UPD_KIND).map(([k,[n,c]])=>`<button data-s="${c}" data-k="${k}" aria-pressed="${k===uKind}">${n}<b>${UPD.items.filter(u=>u.kind===k).length}</b></button>`).join("");
+  const all=UPD.items.filter(u=>u.kind===uKind).slice(0,40),open=all.filter(u=>!updOver(u)),list=open.concat(all.filter(updOver)),left=list.length-uMore,c=UPD_KIND[uKind][1];
+  const row=(k,v)=>v?`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`:"";
+  uShown=[];
+  $("uList").innerHTML=list.slice(0,uMore).map((u,i)=>{
+    const done=updOver(u),dl=u.date?daysTo(u.date):null;
+    return`${done&&i===open.length?'<h2 class="jover">પરીક્ષા થઈ ગઈ છે</h2>':""}<article class="job${done?" over":""}">
+      <div class="jtop">${jobIcon(u)}<div><div class="nh"><span class="pill s-${c}">${esc(u.tag||UPD_KIND[uKind][0])}</span>${!done&&u.posted&&daysTo(u.posted)>=-3?'<span class="pill new">નવું</span>':""}</div>
+      <h3>${esc(u.title)}</h3><div class="uorg">${esc(u.org)}</div></div></div>
+      <dl>${row("પરીક્ષા",u.exam)}${row("જાહેરાત નં.",u.adv)}${row("વિગત",u.info)}</dl>
+      ${u.date?`<div class="last ${dl>=0&&dl<=3?"hot":""}"><span>${esc(u.dateLbl||"તારીખ")}</span><b>${esc(gDate(u.date))}</b><em>${dl<0?"પૂરી":dl===0?"આજે":dl===1?"આવતીકાલે":dl+" દિવસ બાકી"}</em></div>`:""}
+      <div class="jf">${u.posted?`<span class="small">જાહેર થયું: ${esc(gDate(u.posted))}</span>`:"<span></span>"}<span class="jb"><button class="wa ic" data-n="${uShown.push(u)-1}" aria-label="WhatsApp પર મોકલો">${SH}</button>${u.official?`<a class="btn sm" href="${esc(u.official)}" target="_blank" rel="noopener">સત્તાવાર વેબસાઇટ</a>`:""}</span></div>${done?"":errLink(UPD_KIND[u.kind][0],u.org+" · "+u.title)}</article>`}).join("")+(left>0?`<button class="btn jmore" data-more="1">વધુ બતાવો (${left} બાકી)</button>`:"")
+    ||`<p class="box">${ready?"હાલ અહીં કંઈ નથી. રોજ સવારે આપમેળે અપડેટ થાય છે.":"લોડ થઈ રહ્યું છે…"}</p>`;
+  $("uUpd").textContent=UPD.updated?"છેલ્લે અપડેટ: "+gDate(UPD.updated)+" · ":"";
 }
 
 /* ---------- PDFs ---------- */
@@ -536,7 +588,7 @@ function finish(){
   const keys=Object.keys(subs);
   $("rSubsH").hidden=$("rSubs").hidden=keys.length<2;
   $("rSubs").innerHTML=keys.map(k=>`<div class="sb"><span>${esc(k)}</span><div class="bar"><i style="width:${subs[k][0]/subs[k][1]*100}%"></i></div><b>${subs[k][0]}/${subs[k][1]}</b></div>`).join("");
-  $("review").innerHTML=Q.qs.map((q,i)=>{const a=Q.ans[i],r=st[i]===1;return`<li><div>${esc(q.q)}</div><div class="a"><span class="${r?"ok-t":st[i]===-1?"bad-t":"small"}">${r?"સાચું":st[i]===0?"પ્રયત્ન નથી કર્યો":"તમારો જવાબ: "+esc(q.options[a])}</span>${r?"":" · સાચો જવાબ: <b>"+esc(q.options[q.answer])+"</b>"}${!r&&q.exp?`<div class="small">${esc(q.exp)}</div>`:""}</div></li>`}).join("");
+  $("review").innerHTML=Q.qs.map((q,i)=>{const a=Q.ans[i],r=st[i]===1;return`<li><div>${esc(q.q)}</div><div class="a"><span class="${r?"ok-t":st[i]===-1?"bad-t":"small"}">${r?"સાચું":st[i]===0?"પ્રયત્ન નથી કર્યો":"તમારો જવાબ: "+esc(q.options[a])}</span>${r?"":" · સાચો જવાબ: <b>"+esc(q.options[q.answer])+"</b>"}${!r&&q.exp?`<div class="small">${esc(q.exp)}</div>`:""}</div>${errLink("MCQ ("+Q.title+", પ્રશ્ન "+(i+1)+")",q.q)}</li>`}).join("");
   $("shareMsg").textContent="";
   Q.done=true;Q.score=score;show("result");snap();if(Q.mode==="test")revDue=true;
 }
@@ -550,6 +602,11 @@ onBtn("caList",b=>{const x=caShown[+b.dataset.n];if(!x)return;
   if(b.classList.contains("wa"))return waShare("📰 *"+x.it.title+"*\n\n"+x.it.news+"\n\n📲 રોજના કરંટ અફેર્સ, PDF અને નવી ભરતી માટે Current With Kishan Sir એપ:");
   const k=x.d+"|"+x.it.title;if(S.saved[k])delete S.saved[k];else S.saved[k]={d:x.d,it:x.it};save();renderCA()});
 onBtn("jScope",b=>{jScope=b.dataset.s;jMore=JOB_PAGE;renderBharti()});
+onBtn("jEdu",b=>{S.edu=b.dataset.e;save();jMore=JOB_PAGE;const x=$("jEdu").scrollLeft;renderBharti();$("jEdu").scrollLeft=x});
+onBtn("uKind",b=>{uKind=b.dataset.k;uMore=JOB_PAGE;renderUpd()});
+onBtn("uList",b=>{if(b.dataset.more){uMore+=JOB_PAGE;renderUpd();return}
+  const u=uShown[+b.dataset.n];if(!u)return;
+  waShare(["📢 *"+u.title+"*",(u.tag||UPD_KIND[u.kind][0])+" જાહેર",u.org,u.exam?"પરીક્ષા: "+u.exam:"",u.date&&!(u.exam&&/પરીક્ષા/.test(u.dateLbl))?(u.dateLbl||"તારીખ")+": "+gDate(u.date):"",u.official?"સત્તાવાર વેબસાઇટ: "+u.official:"","","📲 પરીક્ષાની આવી માહિતી રોજ મેળવો:"].filter((l,i)=>l||i===6).join("\n"))});
 onBtn("fTabs",b=>{fTab=b.dataset.t;renderPdf()});
 onBtn("mTabs",b=>{mSub=b.dataset.s;renderMcq()});
 onBtn("mTests",b=>{const t=mShown[+b.dataset.i];if(t)start({id:t.id,title:mSub+" · "+t.name,qs:shuffle(t.qs),mode:"test",total:t.qs.length*45,back:"mcq"})});
@@ -687,7 +744,7 @@ function renderSocial(){
     return`<a class="soc" style="--g1:${k[0]};--g2:${k[1]};--edge:${k[2]}" href="${esc(s.url)}" target="_blank" rel="noopener"><i><svg viewBox="0 0 24 24" aria-hidden="true">${k[3]}</svg></i><div><b>${esc(s.name)}</b><span>${esc(s.sub||"")}</span></div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>`}).join("");
 }
 
-const RENDER={home:renderHome,ca:renderCA,bharti:renderBharti,mcq:renderMcq,pdf:renderPdf,test:renderTest,planner:renderPlanner,games:renderGames,social:renderSocial};
+const RENDER={home:renderHome,ca:renderCA,bharti:renderBharti,updates:renderUpd,mcq:renderMcq,pdf:renderPdf,test:renderTest,planner:renderPlanner,games:renderGames,social:renderSocial};
 
 function boot(d){
   if(d&&d.Q&&!d.Q.done&&d.Q.qs){Q=d.Q;show("run");runTimer();if(Q&&!Q.done)renderQ()}else show(view());

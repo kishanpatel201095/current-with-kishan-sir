@@ -16,7 +16,8 @@
    "fee": "",
    "posted": "2026-12-20",
    "id": "2026/12/chhotaudepur-nagar-palika-fire-fighter-recruitment-2026",
-   "official": "https://enagar.gujarat.gov.in"
+   "official": "https://enagar.gujarat.gov.in",
+   "edu": []
   },
   {
    "scope": "central",
@@ -33,7 +34,10 @@
    "fee": "₹750",
    "posted": "2026-12-20",
    "id": "2026/12/ippb-recruitment-2026",
-   "official": "https://ippbonline.bank.in"
+   "official": "https://ippbonline.bank.in",
+   "edu": [
+    "svc"
+   ]
   },
   {
    "scope": "gujarat",
@@ -50,7 +54,10 @@
    "fee": "",
    "posted": "2026-12-18",
    "id": "2026/12/high-court-of-gujarat-recruitment-13",
-   "official": "https://gujarathighcourt.nic.in"
+   "official": "https://gujarathighcourt.nic.in",
+   "edu": [
+    "grad"
+   ]
   },
   {
    "scope": "gujarat",
@@ -67,7 +74,10 @@
    "fee": "",
    "posted": "2026-12-18",
    "id": "2026/12/gujarat-vidyapith-jrf-recruitment-2026",
-   "official": "https://www.gujaratvidyapith.org"
+   "official": "https://www.gujaratvidyapith.org",
+   "edu": [
+    "pg"
+   ]
   },
   {
    "scope": "gujarat",
@@ -84,7 +94,11 @@
    "fee": "બિન અનામત ₹500; અન્ય ₹400 (પરીક્ષા આપનારને પરત)",
    "posted": "2026-12-16",
    "id": "2026/12/gsssb-technical-assistant-recruitment-2026",
-   "official": "https://ojas.gujarat.gov.in"
+   "official": "https://ojas.gujarat.gov.in",
+   "edu": [
+    "grad",
+    "pg"
+   ]
   },
   {
    "scope": "gujarat",
@@ -101,7 +115,11 @@
    "fee": "",
    "posted": "2026-12-15",
    "id": "2026/12/aau-walk-in-interview-2026-jr-field-assistant",
-   "official": "https://www.aau.in"
+   "official": "https://www.aau.in",
+   "edu": [
+    "grad",
+    "pg"
+   ]
   },
   {
    "scope": "gujarat",
@@ -118,7 +136,13 @@
    "fee": "",
    "posted": "2026-12-15",
    "id": "2026/12/bj-medical-college-ahmedabad-recruitment-2026",
-   "official": ""
+   "official": "",
+   "edu": [
+    "10",
+    "12",
+    "grad",
+    "pg"
+   ]
   },
   {
    "scope": "central",
@@ -135,7 +159,10 @@
    "fee": "UR/EWS/OBC ₹1,180; SC/ST/PwBD ₹118",
    "posted": "2026-12-15",
    "id": "2026/12/bank-of-maharashtra-generalist-officer-recruitment-2026-27",
-   "official": "https://www.bankofmaharashtra.bank.in"
+   "official": "https://www.bankofmaharashtra.bank.in",
+   "edu": [
+    "grad"
+   ]
   },
   {
    "scope": "central",
@@ -152,7 +179,8 @@
    "fee": "",
    "posted": "2026-12-15",
    "id": "2026/12/deendayal-port-authority-recruitment-2026-2",
-   "official": "https://www.deendayalport.gov.in"
+   "official": "https://www.deendayalport.gov.in",
+   "edu": []
   },
   {
    "scope": "gujarat",
@@ -169,7 +197,13 @@
    "fee": "",
    "posted": "2026-12-15",
    "id": "2026/12/aau-recruitment-2026-walk-in-interview",
-   "official": "https://www.aau.in"
+   "official": "https://www.aau.in",
+   "edu": [
+    "10",
+    "dip",
+    "grad",
+    "pg"
+   ]
   },
   {
    "scope": "gujarat",
@@ -186,7 +220,10 @@
    "fee": "",
    "posted": "2026-12-14",
    "id": "2026/12/iitram-recruitment-2026-non-teaching-posts-deputation",
-   "official": "https://iitram.ac.in"
+   "official": "https://iitram.ac.in",
+   "edu": [
+    "svc"
+   ]
   },
   {
    "scope": "central",
@@ -203,7 +240,8 @@
    "fee": "",
    "posted": "2026-12-14",
    "id": "2026/12/ugc-recruitment-2026-secretary-posts",
-   "official": "https://www.ugc.gov.in"
+   "official": "https://www.ugc.gov.in",
+   "edu": []
   },
   {
    "scope": "central",
@@ -220,7 +258,8 @@
    "fee": "",
    "posted": "2026-12-14",
    "id": "2026/12/mha-dcpw-recruitment-2026",
-   "official": "https://dcpw.gov.in"
+   "official": "https://dcpw.gov.in",
+   "edu": []
   },
   {
    "scope": "central",
@@ -237,7 +276,10 @@
    "fee": "નથી",
    "posted": "2026-12-14",
    "id": "2026/12/grid-india-apprenticeship-recruitment-2026-27",
-   "official": "https://grid-india.in"
+   "official": "https://grid-india.in",
+   "edu": [
+    "grad"
+   ]
   },
   {
    "scope": "central",
@@ -254,7 +296,10 @@
    "fee": "",
    "posted": "2026-12-14",
    "id": "2026/12/armed-forces-tribunal-recruitment-2026",
-   "official": ""
+   "official": "",
+   "edu": [
+    "svc"
+   ]
   },
   {
    "scope": "central",
@@ -271,7 +316,10 @@
    "fee": "",
    "posted": "2026-12-14",
    "id": "2026/12/ministry-of-science-and-technology-attache-recruitment-2026",
-   "official": "https://dst.gov.in"
+   "official": "https://dst.gov.in",
+   "edu": [
+    "svc"
+   ]
   },
   {
    "scope": "central",
@@ -288,7 +336,10 @@
    "fee": "",
    "posted": "2026-12-14",
    "id": "2026/12/dept-of-economic-affairs-technical-officer-recruitment-2025",
-   "official": "https://dea.gov.in"
+   "official": "https://dea.gov.in",
+   "edu": [
+    "svc"
+   ]
   },
   {
    "scope": "central",
@@ -305,7 +356,10 @@
    "fee": "",
    "posted": "2026-12-14",
    "id": "2026/12/assam-rifles-gdmo-medical-officer-walk-in-interview-2027",
-   "official": "https://www.assamrifles.gov.in"
+   "official": "https://www.assamrifles.gov.in",
+   "edu": [
+    "grad"
+   ]
   },
   {
    "scope": "central",
@@ -322,7 +376,10 @@
    "fee": "",
    "posted": "2026-12-13",
    "id": "2026/12/iit-gn-junior-research-fellow-recruitment-2026",
-   "official": "https://recruitment.iitgn.ac.in"
+   "official": "https://recruitment.iitgn.ac.in",
+   "edu": [
+    "pg"
+   ]
   },
   {
    "scope": "central",
@@ -339,7 +396,10 @@
    "fee": "",
    "posted": "2026-12-13",
    "id": "2026/12/ssb-deputation-recruitment-2025",
-   "official": "https://www.ssb.gov.in"
+   "official": "https://www.ssb.gov.in",
+   "edu": [
+    "svc"
+   ]
   },
   {
    "scope": "central",
@@ -356,7 +416,11 @@
    "fee": "",
    "posted": "2026-12-13",
    "id": "2026/12/balmer-lawrie-recruitment-2026",
-   "official": "https://www.balmerlawrie.com"
+   "official": "https://www.balmerlawrie.com",
+   "edu": [
+    "grad",
+    "pg"
+   ]
   },
   {
    "scope": "central",
@@ -373,7 +437,8 @@
    "fee": "",
    "posted": "2026-12-01",
    "id": "2026/12/rbi-grade-a-officers-recruitment-2026-27",
-   "official": "https://www.rbi.org.in"
+   "official": "https://www.rbi.org.in",
+   "edu": []
   }
  ]
 }

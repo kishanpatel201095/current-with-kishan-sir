@@ -17,7 +17,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#f3f5ff,#080d26);--card:light-dark(#fff,#111a45);--soft:light-dark(#e9edfc,#18235a);--line:light-dark(#dce2f6,#2a3672);--ink:light-dark(#101a44,#eef1ff);--mute:light-dark(#5b6489,#a9b2dc);--sec:#2f47e6;--saf:#ff8a00;--tint:light-dark(#fff1dc,#3a2708);--acc:light-dark(#b85c00,#ffb454);--blue:light-dark(#2236c9,#9db0ff);--ok:light-dark(#0f8a4b,#4fd18b);--bad:light-dark(#cf2e2e,#ff7a7a);--g1:#101c80;--g2:#3b5bff;--sh:0 2px 4px rgba(16,26,68,.05),0 10px 26px rgba(16,26,68,.09)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 #mcq,.c-mcq{--g1:#5b21b6;--g2:#8b5cf6}#test,.c-test{--g1:#be123c;--g2:#f43f5e}#papers,.c-papers{--g1:#0f766e;--g2:#0d9488}#pdf,.c-pdf{--g1:#c2410c;--g2:#ea580c}
-#bharti,.c-bharti{--g1:#15803d;--g2:#16a34a}#planner,.c-planner{--g1:#a21caf;--g2:#d946ef}#games,.c-games{--g1:#0e7490;--g2:#0891b2}#social,.c-social{--g1:#1d4ed8;--g2:#ec4899}
+#bharti,.c-bharti{--g1:#15803d;--g2:#16a34a}#updates,.c-upd{--g1:#0369a1;--g2:#0ea5e9}#planner,.c-planner{--g1:#a21caf;--g2:#d946ef}#games,.c-games{--g1:#0e7490;--g2:#0891b2}#social,.c-social{--g1:#1d4ed8;--g2:#ec4899}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Hind Vadodara","Noto Sans Gujarati",system-ui,sans-serif;overflow-x:clip}
@@ -186,12 +186,13 @@ header .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
     <h2>તૈયારીના સાધનો</h2>
     <div class="tools">
       <a class="c-bharti" href="#bharti"><i class="fx"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M18 14v-3a3 3 0 0 1 3-3h6a3 3 0 0 1 3 3v3" fill="none" stroke="#7c4a1e" stroke-width="3" stroke-linecap="round"/><rect x="5" y="14" width="38" height="27" rx="5.5" fill="#fbbf24"/><path d="M5 25c9 5.5 29 5.5 38 0v-5.5a5.5 5.5 0 0 0-5.5-5.5h-27A5.5 5.5 0 0 0 5 19.500z" fill="#d97706"/><rect x="20" y="22.500" width="8" height="7.500" rx="2" fill="#fef3c7" stroke="#7c4a1e" stroke-width="1.600"/></svg></i><b>નવી ભરતી</b></a>
+      <a class="c-upd" href="#updates"><em class="nb" id="updN" hidden></em><i class="fx"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="4" width="28" height="37" rx="4.500" fill="#fff"/><path d="M12 13h16M12 20h16M12 27h9" stroke="#7dd3fc" stroke-width="3" stroke-linecap="round"/><path d="M28 34l-3.500 11 6.500-3 6.500 3L34 34z" fill="#dc2626"/><circle cx="31" cy="29" r="9.500" fill="#fbbf24" stroke="#d97706" stroke-width="1.600"/><path d="M27 29.200l2.900 2.900 5.200-6" stroke="#7c2d12" stroke-width="2.800" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></i><b>રિઝલ્ટ અને કોલ લેટર</b></a>
       <a class="c-pdf" href="#pdf"><i class="fx"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M13 4h15l10 10v27a3 3 0 0 1-3 3H13a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3z" fill="#ffe4e6" stroke="#fb7185" stroke-width="1.600"/><path d="M28 4v7a3 3 0 0 0 3 3h7z" fill="#fb7185"/><rect x="5" y="19" width="27" height="12.500" rx="3.500" fill="#dc2626"/><text x="18.500" y="28.700" text-anchor="middle" font-size="9.500" font-weight="700" fill="#fff" font-family="Arial,Helvetica,sans-serif">PDF</text><path d="M26 34.500v6M22.800 38l3.200 3.200 3.200-3.200" stroke="#dc2626" stroke-width="2.600" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></i><b>કરંટ અફેર્સ PDF</b></a>
       <a class="c-mcq" href="#mcq"><i class="fx"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="9" y="8" width="30" height="36" rx="5.500" fill="#7c3aed"/><rect x="13" y="13.500" width="22" height="26.500" rx="2.500" fill="#f5f3ff"/><rect x="17.500" y="4.500" width="13" height="7.500" rx="3.200" fill="#4c1d95"/><path d="M16 20.500l2 2 3.600-4.200M16 28.500l2 2 3.600-4.200" stroke="#16a34a" stroke-width="2.500" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M25 20.500h7M25 28.500h7M25 35.500h5" stroke="#a78bfa" stroke-width="2.500" stroke-linecap="round"/><circle cx="18.500" cy="35.500" r="2.200" fill="none" stroke="#a78bfa" stroke-width="1.900"/></svg></i><b>વિષયવાર MCQ ટેસ્ટ</b></a>
       <a class="c-test" href="#test"><i class="fx"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="20.500" y="3" width="7" height="5.500" rx="1.800" fill="#9f1239"/><path d="M36.500 11l3 3" stroke="#9f1239" stroke-width="3.400" stroke-linecap="round"/><circle cx="24" cy="27" r="16.500" fill="#f43f5e"/><circle cx="24" cy="27" r="12" fill="#fff1f2"/><path d="M24 18.500V27l5.500 3.500" stroke="#9f1239" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="27" r="2" fill="#9f1239"/></svg></i><b>મોક ટેસ્ટ</b></a>
       <a class="c-games" href="#games"><i class="fx"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 14h20a10 10 0 0 1 9.800 8l2 10.500a5.500 5.500 0 0 1-9.600 4.600L32 32.500H16l-4.200 4.600A5.500 5.500 0 0 1 2.200 32.500l2-10.500A10 10 0 0 1 14 14z" fill="#0891b2"/><path d="M14 14h20a10 10 0 0 1 9.800 8l.5 2.600C36 21 12 21 3.700 24.600l.5-2.600A10 10 0 0 1 14 14z" fill="#22d3ee" opacity=".55"/><path d="M15 20v8M11 24h8" stroke="#fff" stroke-width="3.600" stroke-linecap="round"/><circle cx="31" cy="21" r="2.600" fill="#fde047"/><circle cx="36" cy="25.500" r="2.600" fill="#fb7185"/><circle cx="30.500" cy="29" r="2.600" fill="#a3e635"/></svg></i><b>ગેમ ઝોન</b></a>
       <a class="c-planner" href="#planner"><i class="fx"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="9" width="36" height="34" rx="6.500" fill="#fdf4ff" stroke="#e879f9" stroke-width="1.600"/><path d="M6 15.500A6.500 6.500 0 0 1 12.500 9h23a6.500 6.500 0 0 1 6.500 6.500V20H6z" fill="#c026d3"/><path d="M15 4.500v8M33 4.500v8" stroke="#701a75" stroke-width="3.400" stroke-linecap="round"/><path d="M16 31l5.500 5.500L33 25" stroke="#16a34a" stroke-width="3.800" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></i><b>સ્ટડી પ્લાનર</b></a>
-      <a class="c-social wide" href="#social"><i class="fx"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M9 6h18a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5h-8.500L12 31.500V26H9a5 5 0 0 1-5-5V11a5 5 0 0 1 5-5z" fill="#3b82f6"/><path d="M18 21l-4.300-4.100a2.800 2.800 0 0 1 3.900-4l.4.400.4-.400a2.800 2.800 0 0 1 3.900 4z" fill="#fff"/><path d="M26 21.500h13a5 5 0 0 1 5 5v7.500a5 5 0 0 1-5 5h-1.500V44l-6-5H26a5 5 0 0 1-5-5v-7.500a5 5 0 0 1 5-5z" fill="#ec4899" stroke="#fff" stroke-width="2"/><circle cx="27.500" cy="30.300" r="1.800" fill="#fff"/><circle cx="32.500" cy="30.300" r="1.800" fill="#fff"/><circle cx="37.500" cy="30.300" r="1.800" fill="#fff"/></svg></i><b>સોશિયલ મીડિયા</b></a>
+      <a class="c-social" href="#social"><i class="fx"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M9 6h18a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5h-8.500L12 31.500V26H9a5 5 0 0 1-5-5V11a5 5 0 0 1 5-5z" fill="#3b82f6"/><path d="M18 21l-4.300-4.100a2.800 2.800 0 0 1 3.900-4l.4.400.4-.400a2.800 2.800 0 0 1 3.900 4z" fill="#fff"/><path d="M26 21.500h13a5 5 0 0 1 5 5v7.500a5 5 0 0 1-5 5h-1.500V44l-6-5H26a5 5 0 0 1-5-5v-7.500a5 5 0 0 1 5-5z" fill="#ec4899" stroke="#fff" stroke-width="2"/><circle cx="27.500" cy="30.300" r="1.800" fill="#fff"/><circle cx="32.500" cy="30.300" r="1.800" fill="#fff"/><circle cx="37.500" cy="30.300" r="1.800" fill="#fff"/></svg></i><b>સોશિયલ મીડિયા</b></a>
     </div>
   </div>
 </main>
@@ -321,6 +322,26 @@ header .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
   </div>
 </main>
 
+<!-- RESULTS, CALL LETTERS, ANSWER KEYS -->
+<style>
+.uorg{font-size:14.5px;line-height:1.35;color:var(--mute);margin-top:-2px}
+.err{display:flex;align-items:center;justify-content:center;gap:6px;width:max-content;min-height:44px;margin:8px auto -8px;padding:4px 12px;font-size:14px;color:var(--mute);text-decoration:none}
+.err svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.review .err{margin:2px 0 -6px;padding-inline-start:0}
+.enote{margin:10px 2px 0}
+#uKind button{font-size:15.5px;white-space:nowrap;padding:6px 2px;gap:4px}#uKind b{padding:0 6px}
+.nb{position:absolute;z-index:2;top:12px;right:12px;font-style:normal;font-size:13px;font-weight:700;line-height:1.5;color:#7c2d12;background:#fde047;border-radius:99px;padding:1px 10px;box-shadow:0 2px 0 rgba(0,0,0,.2)}
+</style>
+<main id="updates" hidden>
+  <section class="band"><div class="wrap"><h1>રિઝલ્ટ અને કોલ લેટર</h1><p>કોલ લેટર, પરીક્ષાની તારીખ, રિઝલ્ટ અને આન્સર કી. રોજ સવારે આપમેળે અપડેટ થાય છે.</p></div></section>
+  <div class="wrap">
+    <div class="seg" id="uKind" role="group" aria-label="પ્રકાર"></div>
+    <p class="gov"><b>આ એપ કોઈ સરકારી સંસ્થાની નથી.</b> તારીખ અને પરિણામ સંસ્થાની સત્તાવાર વેબસાઇટ પર ચકાસી લેવાં.</p>
+    <div id="uList"></div>
+    <p class="small" style="margin-top:14px"><span id="uUpd"></span>કોલ લેટર કે રિઝલ્ટ માટે જે તે સંસ્થાની વેબસાઇટ પર તમારો નંબર નાખવો.</p>
+  </div>
+</main>
+
 <!-- BHARTI -->
 <style>
 .form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}.form label{font-size:15px;font-weight:600;display:grid;gap:4px}
@@ -349,6 +370,9 @@ header .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
   <div class="wrap">
     <div class="seg" id="jScope" role="group" aria-label="ભરતીનો પ્રકાર"></div>
     <p class="gov"><b>આ એપ કોઈ સરકારી સંસ્થાની નથી.</b> તે કોઈ સરકારી વિભાગ, બોર્ડ કે આયોગનું પ્રતિનિધિત્વ કરતી નથી. ભરતીની માહિતી જે તે સંસ્થાની જાહેર કરેલી સત્તાવાર જાહેરાત પરથી લેવાય છે; દરેક ભરતીમાં "વિગત અને અરજી" બટન તે સંસ્થાની સત્તાવાર વેબસાઇટ ખોલે છે.</p>
+    <h2 style="margin:18px 0 0;font-size:18px">મારી લાયકાત</h2>
+    <div class="scroll" id="jEdu" role="group" aria-label="મારી લાયકાત" style="margin-top:8px"></div>
+    <p class="small enote" id="jEduNote" hidden></p>
     <div id="jList"></div>
     <p class="small" style="margin-top:14px"><span id="jUpd"></span>"વિગત અને અરજી" બટન સંસ્થાની સત્તાવાર વેબસાઇટ ખોલે છે. ફોર્મ ભરતાં પહેલાં સત્તાવાર જાહેરાત જરૂર વાંચો. છેલ્લી તારીખ વીતી ગયેલી ભરતી આપમેળે નીકળી જાય છે.</p>
   </div>
