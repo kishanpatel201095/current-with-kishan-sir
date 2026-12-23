@@ -236,7 +236,7 @@ function renderGlance(){
 function renderCA(){
   const dates=caDates();if(!dates.includes(caDate))caDate=dates[0]||"";
   $("caEmpty").hidden=!!caDate;$("caBody").hidden=!caDate;
-  $("caTitle").textContent=caDate?gDate(caDate):"";
+  $("caTitle").textContent=caDate?gDate(caDate).replace(",",""):"";
   if(!caDate){$("caEmptyTxt").textContent=ready?"હજુ કોઈ આવૃત્તિ આવી નથી. રોજ સવારે 6 વાગ્યા સુધીમાં નવા કરંટ અફેર્સ આપમેળે આવી જાય છે.":"લોડ થઈ રહ્યું છે…";return}
   $("caDates").innerHTML=dates.map(d=>`<button class="chip" data-d="${esc(d)}" aria-pressed="${!caSavedOnly&&d===caDate}">${esc(dLabel(d))}</button>`).join("")+`<button class="chip" data-d="saved" aria-pressed="${caSavedOnly}">સેવ કરેલા (${Object.keys(S.saved).length})</button>`;
   const all=CA[caDate].items;
@@ -282,7 +282,7 @@ function renderBharti(){
       <dl>${row("જગ્યાઓ",j.posts)}${row("લાયકાત",j.qual)}${row("વય મર્યાદા",j.age)}${row("અરજી",j.mode)}${row("શરૂઆત",j.start?gDate(j.start):"")}${row("ફી",j.fee)}</dl>
       ${last?`<div class="last ${dl!==null&&dl<=3?"hot":""}"><span>${walk?"ઇન્ટરવ્યૂ":"છેલ્લી તારીખ"}</span><b>${esc(last)}</b>${dl!==null?`<em>${done?"તારીખ પૂરી":dl===0?"આજે":dl+" દિવસ બાકી"}</em>`:""}</div>`:""}
       ${!j.posts&&!j.qual&&!last?'<p class="small">પૂરી વિગત માટે જાહેરાત જુઓ.</p>':""}
-      <div class="jf">${j.posted?`<span class="small">જાહેર થઈ: ${esc(gDate(j.posted))}</span>`:"<span></span>"}<span class="jb">${done?"":`<button class="wa ic" data-n="${jShown.push(j)-1}" aria-label="આ ભરતી WhatsApp પર મોકલો">${SH}</button>`}${j.official?`<a class="btn sm" href="${esc(j.official)}" target="_blank" rel="noopener">${done?"વિગત જુઓ":"વિગત અને અરજી"}</a>`:""}</span></div>${done?"":errLink("ભરતી",j.org+" · "+j.title)}</article>`}).join("")+(left>0?`<button class="btn jmore" data-more="1">વધુ ભરતી બતાવો (${left} બાકી)</button>`:"")
+      <div class="jf">${j.posted?`<span class="small">જાહેર થઈ: ${esc(gDate(j.posted))}</span>`:"<span></span>"}<span class="jb">${j.official?`<a class="btn sm" href="${esc(j.official)}" target="_blank" rel="noopener">${done?"વિગત જુઓ":"વિગત અને અરજી"}</a>`:""}${done?"":`<button class="wa ic" data-n="${jShown.push(j)-1}" aria-label="આ ભરતી WhatsApp પર મોકલો">${SH}</button>`}</span></div>${done?"":errLink("ભરતી",j.org+" · "+j.title)}</article>`}).join("")+(left>0?`<button class="btn jmore" data-more="1">વધુ ભરતી બતાવો (${left} બાકી)</button>`:"")
     ||`<p class="box">${ready||JOBS.jobs.length?(on?"આ લાયકાત માટે હાલ આ વિભાગમાં કોઈ ભરતી નથી. બીજો વિભાગ અથવા \"બધી\" જુઓ.":"આ વિભાગમાં હાલ કોઈ ભરતી નથી."):"લોડ થઈ રહ્યું છે…"}</p>`;
   $("jUpd").textContent=JOBS.updated?"છેલ્લે અપડેટ: "+gDate(JOBS.updated)+" · ":"";
 }
@@ -302,7 +302,7 @@ function renderUpd(){
       <h3>${esc(u.title)}</h3><div class="uorg">${esc(u.org)}</div></div></div>
       <dl>${row("પરીક્ષા",u.exam)}${row("જાહેરાત નં.",u.adv)}${row("વિગત",u.info)}</dl>
       ${u.date?`<div class="last ${dl>=0&&dl<=3?"hot":""}"><span>${esc(u.dateLbl||"તારીખ")}</span><b>${esc(gDate(u.date))}</b><em>${dl<0?"પૂરી":dl===0?"આજે":dl===1?"આવતીકાલે":dl+" દિવસ બાકી"}</em></div>`:""}
-      <div class="jf">${u.posted?`<span class="small">જાહેર થયું: ${esc(gDate(u.posted))}</span>`:"<span></span>"}<span class="jb"><button class="wa ic" data-n="${uShown.push(u)-1}" aria-label="WhatsApp પર મોકલો">${SH}</button>${u.official?`<a class="btn sm" href="${esc(u.official)}" target="_blank" rel="noopener">સત્તાવાર વેબસાઇટ</a>`:""}</span></div>${done?"":errLink(UPD_KIND[u.kind][0],u.org+" · "+u.title)}</article>`}).join("")+(left>0?`<button class="btn jmore" data-more="1">વધુ બતાવો (${left} બાકી)</button>`:"")
+      <div class="jf">${u.posted?`<span class="small">જાહેર થયું: ${esc(gDate(u.posted))}</span>`:"<span></span>"}<span class="jb">${u.official?`<a class="btn sm" href="${esc(u.official)}" target="_blank" rel="noopener">સત્તાવાર વેબસાઇટ</a>`:""}<button class="wa ic" data-n="${uShown.push(u)-1}" aria-label="WhatsApp પર મોકલો">${SH}</button></span></div>${done?"":errLink(UPD_KIND[u.kind][0],u.org+" · "+u.title)}</article>`}).join("")+(left>0?`<button class="btn jmore" data-more="1">વધુ બતાવો (${left} બાકી)</button>`:"")
     ||`<p class="box">${ready?"હાલ અહીં કંઈ નથી. રોજ સવારે આપમેળે અપડેટ થાય છે.":"લોડ થઈ રહ્યું છે…"}</p>`;
   $("uUpd").textContent=UPD.updated?"છેલ્લે અપડેટ: "+gDate(UPD.updated)+" · ":"";
 }
