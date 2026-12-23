@@ -150,8 +150,7 @@ function renderHome(){
 /* ---------- current affairs reading ---------- */
 const SH='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.4-4.2A8 8 0 1 1 8.3 18.7z"/><path d="M9 10.5c.5 1.6 1.9 3 3.5 3.5"/></svg>';
 const shareUrl=()=>/^https:\/\//.test(TK.SHARE_URL||"")?TK.SHARE_URL:"";
-/* The app link comes before any other link, so that WhatsApp shows the app in its preview. */
-function waShare(t,after=""){const u=shareUrl();window.open("https://wa.me/?text="+encodeURIComponent(t+(u?"\n"+u:"")+(after?"\n\n"+after:"")),"_blank","noopener")}
+function waShare(t){const u=shareUrl();window.open("https://wa.me/?text="+encodeURIComponent(t+(u?"\n"+u:"")),"_blank","noopener")}
 /* "ભૂલ જણાવો": opens the phone's mail app with the item already named. */
 const MAIL="teachingkishan@gmail.com";
 const errLink=(what,name)=>`<a class="err" href="mailto:${MAIL}?subject=${encodeURIComponent("એપમાં ભૂલ: "+what)}&body=${encodeURIComponent(what+": "+name.slice(0,220)+"\n\nશું ભૂલ છે તે અહીં લખો:\n")}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M5 4h12l-2.500 4L17 12H5"/></svg>ભૂલ જણાવો</a>`;
@@ -634,7 +633,7 @@ onBtn("jEdu",b=>{S.edu=b.dataset.e;save();jMore=JOB_PAGE;const x=$("jEdu").scrol
 onBtn("uKind",b=>{uKind=b.dataset.k;uMore=JOB_PAGE;renderUpd()});
 onBtn("uList",b=>{if(b.dataset.more){uMore+=JOB_PAGE;renderUpd();return}
   const u=uShown[+b.dataset.n];if(!u)return;
-  waShare(["📢 *"+u.title+"*",(u.tag||UPD_KIND[u.kind][0])+" જાહેર",u.org,u.exam?"પરીક્ષા: "+u.exam:"",u.date&&!(u.exam&&/પરીક્ષા/.test(u.dateLbl))?(u.dateLbl||"તારીખ")+": "+gDate(u.date):"","","📲 પરીક્ષાની આવી માહિતી રોજ મેળવવા Current With Kishan Sir એપ:"].filter((l,i)=>l||i===5).join("\n"),u.official?"સત્તાવાર વેબસાઇટ: "+u.official:"")});
+  waShare(["📢 *"+u.title+"*",(u.tag||UPD_KIND[u.kind][0])+" જાહેર",u.org,u.exam?"પરીક્ષા: "+u.exam:"",u.date&&!(u.exam&&/પરીક્ષા/.test(u.dateLbl))?(u.dateLbl||"તારીખ")+": "+gDate(u.date):"",u.official?"સત્તાવાર વેબસાઇટ: "+u.official:"","","📲 પરીક્ષાની આવી માહિતી રોજ મેળવવા Current With Kishan Sir એપ:"].filter((l,i)=>l||i===6).join("\n"))});
 onBtn("fTabs",b=>{fTab=b.dataset.t;renderPdf()});
 onBtn("mTabs",b=>{mSub=b.dataset.s;renderMcq()});
 onBtn("mTests",b=>{const t=mShown[+b.dataset.i];if(t)start({id:t.id,title:mSub+" · "+t.name,qs:shuffle(t.qs),mode:"test",total:t.qs.length*45,back:"mcq"})});

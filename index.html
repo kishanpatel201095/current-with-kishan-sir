@@ -134,6 +134,7 @@ header .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
 <style>
 .hero{display:grid;grid-template-columns:minmax(0,1fr) clamp(100px,29vw,160px);gap:6px;align-items:center}
 .hero svg{width:100%;height:auto}
+#home #today{margin-bottom:6px;font-size:clamp(23px,7vw,31px);line-height:1.3;font-weight:700;color:#ffd666;opacity:1}
 .kick{font-size:15px;opacity:.85}
 .hsc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
 .hsc div{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.2);border-radius:16px;padding:8px 12px;font-size:14px}
@@ -165,8 +166,9 @@ header .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
 </style>
 <main id="home">
   <section class="band"><div class="wrap">
+    <div class="kick" id="today"></div>
     <div class="hero">
-      <div><div class="kick" id="today"></div><h1 id="hDate">કરંટ અફેર્સ</h1><p id="hSub"></p></div>
+      <div><h1 id="hDate">કરંટ અફેર્સ</h1><p id="hSub"></p></div>
       <svg viewBox="0 0 150 140" aria-hidden="true">
         <circle cx="86" cy="62" r="50" fill="#fff" opacity=".14"/>
         <g fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="2"><circle cx="86" cy="62" r="50"/><ellipse cx="86" cy="62" rx="22" ry="50"/><path d="M36 62h100M43 37h86M43 87h86"/></g>
@@ -256,10 +258,11 @@ header .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
 .gl li i.st{background:linear-gradient(135deg,#ffc533,#ff7a00);color:#3a1a00}.gl li i svg{width:15px;height:15px;fill:currentColor}
 .glm,.glm:active:not(:disabled){width:100%;margin-top:6px;background:var(--soft);color:var(--blue);box-shadow:none;transform:none}
 .more{margin-top:14px}
-.more summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:50px;padding:8px 14px 8px 16px;border-radius:16px;background:var(--soft);color:var(--blue)}
+.more summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:50px;padding:8px 14px 8px 16px;border-radius:16px;background:linear-gradient(135deg,#3046e0,#5a74ff);color:#fff;box-shadow:0 4px 0 #1d2c9c,0 10px 18px rgba(48,70,224,.28)}
+.more[open] summary{background:var(--soft);color:var(--blue);box-shadow:none}
 .more summary::-webkit-details-marker{display:none}
 .more summary b::before{content:"વધુ વાંચો"}.more[open] summary b::before{content:"ઓછું બતાવો"}
-.more summary b{white-space:nowrap}.more summary span{font-size:13px;line-height:1.35;color:var(--mute);margin-inline-start:auto;text-align:end}.more[open] summary span{display:none}.more[open] summary b{margin-inline-end:auto}
+.more summary b{white-space:nowrap}.more summary b{font-size:18px}.more summary span{font-size:13px;line-height:1.35;color:#e6eaff;margin-inline-start:auto;text-align:end}.more[open] summary span{display:none}.more[open] summary b{margin-inline-end:auto}
 .more summary::after{content:"";flex:none;width:9px;height:9px;border:solid currentColor;border-width:0 2.5px 2.5px 0;transform:translateY(-2px) rotate(45deg);transition:transform .2s}
 .more[open] summary::after{transform:translateY(2px) rotate(225deg)}
 .olbox{margin-top:16px;border:1.5px solid light-dark(#9ed8b3,#1f5c38);background:light-dark(#effaf3,#0e2a1a);border-radius:16px;padding:12px 14px}
