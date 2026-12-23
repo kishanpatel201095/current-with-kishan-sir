@@ -61,6 +61,35 @@ def day_html(data, with_date):
     return "".join(out), n
 
 
+# The web host (Cloudflare Pages) refuses any file over 25 MiB, and one such file would stop the whole site from updating.
+LIMIT = 25 * 1024 * 1024 - 200_000
+
+
+def fit(out, limit=LIMIT):
+    """Shrink a large PDF without changing how it looks; remove it if it is still over the limit."""
+    if os.path.getsize(out) > limit * 0.75:
+        small = out + ".tmp"
+        try:
+            try:
+                import pymupdf
+            except ImportError:
+                subprocess.run([sys.executable, "-m", "pip", "install", "-q", "--break-system-packages", "pymupdf"], capture_output=True, timeout=180)
+                import pymupdf
+            d = pymupdf.open(out)
+            d.save(small, garbage=4, deflate=True, use_objstms=1, compression_effort=100)
+            d.close()
+            if os.path.getsize(small) < os.path.getsize(out):
+                os.replace(small, out)
+        except Exception as ex:
+            print("Could not shrink the PDF:", ex)
+        if os.path.exists(small):
+            os.remove(small)
+    if os.path.getsize(out) > limit:
+        n = os.path.getsize(out)
+        os.remove(out)
+        sys.exit(f"PDF is {n} bytes, over the 25 MiB limit of the web host, so it was removed. Do not publish it or list it.")
+
+
 def main():
     if len(sys.argv) < 4:
         sys.exit(__doc__)
@@ -107,6 +136,7 @@ ul{margin:2px 0 0;padding-left:18px}li{margin-top:1px}
                     f"--print-to-pdf={os.path.abspath(out)}", "file://" + hp], capture_output=True, timeout=180)
     if not os.path.exists(out) or os.path.getsize(out) < 2000:
         sys.exit("PDF was not created.")
+    fit(out)
     print(f"OK {out} {os.path.getsize(out)} bytes, {total} items")
 
 

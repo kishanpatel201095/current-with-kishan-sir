@@ -8,4 +8,6 @@ Gujarati exam-preparation app: daily current affairs (World / India / Gujarat), 
 - `jobs.json` — recruitment list
 - `tools/make_pdf.py` — builds the PDFs
 
+Hosted on Cloudflare Pages, which rebuilds the site on every push to `main`. No file may be larger than 25 MiB.
+
 Content files are updated automatically every morning.
