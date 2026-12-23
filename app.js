@@ -465,7 +465,7 @@ function renderGames(){
   for(const[id,k]of[["gMpBest","mp"],["gOdBest","od"],["gSoBest","so"]])$(id).textContent="શ્રેષ્ઠ સ્કોર "+g[k]+" / 10";
   g6=null;loadPacks();gPanel("gMenu");
 }
-function tlNew(){tl=shuffle(TK.events).slice(0,5);tlDone=false;$("tlMsg").textContent="";tlDraw()}
+function tlNew(){const yr=new Set();tl=shuffle(TK.events).filter(e=>!yr.has(e[0])&&yr.add(e[0])).slice(0,5);tlDone=false;$("tlMsg").textContent="";tlDraw()}
 function tlDraw(){
   const right=tl.slice().sort((a,b)=>a[0]-b[0]);
   $("tlList").innerHTML=tl.map((e,i)=>`<li class="${tlDone?(right[i]===e?"ok":"bad"):""}"><span>${esc(e[1])}${tlDone?` <b>${e[0]}</b>`:""}</span><span class="ud"><button data-i="${i}" data-d="-1" aria-label="ઉપર ખસેડો" ${tlDone||i===0?"disabled":""}>▲</button><button data-i="${i}" data-d="1" aria-label="નીચે ખસેડો" ${tlDone||i===tl.length-1?"disabled":""}>▼</button></span></li>`).join("");
@@ -524,7 +524,9 @@ function mmPick(i){
    All five draw into #g6. Each has draw() (returns HTML) and tap(action, element). */
 const GM=()=>TK.games||{},GLINK="https://current.teachingkishan.com/";
 let g6=null;
-const gpool=()=>{const p=Object.values(PACK).flat();return p.length?p.concat(TK.bank.filter(q=>!PACK[q.sub])):TK.bank};
+const gpool=()=>{const p=Object.values(PACK).flat();const day=Object.keys(CA).flatMap(d=>dayTest(d).map(q=>({sub:"કરંટ અફેર્સ",q:q.q,options:q.o,answer:q.a,exp:q.e})));return(p.length?p.concat(TK.bank.filter(q=>!PACK[q.sub])):TK.bank).concat(day)};
+/* Items not played yet come first; when nearly all are used, the round starts over. */
+const gPick=(k,arr,n)=>{const R=S.game.r=S.game.r||{},all=arr.map((_,i)=>i);let u=R[k]||[],a=all.filter(i=>!u.includes(i));if(a.length<n){u=[];a=all}const p=shuffle(a).slice(0,n);R[k]=[...u,...p];save();return p.map(i=>arr[i])};
 const rngOf=n=>()=>{n=(n+0x6D2B79F5)|0;let t=Math.imul(n^n>>>15,1|n);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const mix=(a,r)=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const gBest=(k,v)=>{const old=S.game[k]||0,b=v>old;if(b){S.game[k]=v;save()}return b&&old>0};
@@ -568,7 +570,7 @@ ch:{
       <p class="note bad-t" role="status">${esc(g.msg||"")}</p>`+gBtns();
     if(g.st==="play"){const q=g.qs[g.i],p=g.pick;
       return`<p class="small" style="margin:14px 0 0">${g.friend==null?"તમારી નવી ચેલેન્જ":"મિત્રનો સ્કોર: <b>"+g.friend+" / 10</b>. હવે તમારો વારો!"}</p>${gDots(10,g.i,g.res)}<p class="small" style="margin:8px 0 0">પ્રશ્ન ${g.i+1} / 10 · ${esc(q.sub)}</p><div class="q">${esc(q.q)}</div>${gOpts(q.options,q.answer,p)}
-      ${p==null?"":`<p class="note ${p===q.answer?"ok-t":"bad-t"}" role="status"><b>${p===q.answer?"સાચું!":"ખોટું."}</b> ${esc(q.exp)}</p><button class="go" data-a="next">${g.i<9?"આગળનો પ્રશ્ન":"પરિણામ જુઓ"}</button>`}`}
+      ${p==null?gBtns():`<p class="note ${p===q.answer?"ok-t":"bad-t"}" role="status"><b>${p===q.answer?"સાચું!":"ખોટું."}</b> ${esc(q.exp)}</p><button class="go" data-a="next">${g.i<9?"આગળનો પ્રશ્ન":"પરિણામ જુઓ"}</button>`}`}
     const n=g.res.filter(Boolean).length,f=g.friend;
     return gHead("મિત્રને ચેલેન્જ")+(f==null?"":`<div class="gvs"><div><b>${n}</b>તમે</div><i>VS</i><div><b>${f}</b>તમારો મિત્ર</div></div>`)
       +`<div class="gend">${f==null?`<b>${n} / 10</b>`:""}<p>${f==null?"હવે આ ચેલેન્જ મિત્રને મોકલો અને જુઓ કોણ જીતે છે.":n>f?"તમે જીત્યા! 🏆":n===f?"બંને સરખા! ફરી એક ચેલેન્જ થઈ જાય.":"આ વખતે મિત્ર જીત્યો. નવી ચેલેન્જ મોકલો!"}</p></div>
@@ -582,7 +584,7 @@ ch:{
       waShare("🎯 *મારી ચેલેન્જ સ્વીકારશો?*\n10 પ્રશ્નોમાં મારો સ્કોર: *"+n+"/10*\nતમે આનાથી વધુ લાવી શકશો?\n\nએ જ 10 પ્રશ્નો અહીં રમો:\n"+GLINK+"?g="+c+"#games\n\nઅથવા app માં ગેમ ઝોન > મિત્રને ચેલેન્જ ખોલીને કોડ લખો: *"+c+"*\n\nCurrent With Kishan Sir app:")}}
 },
 wh:{
-  start(){Object.assign(g6,{list:shuffle(GM().who).slice(0,5),i:0,pts:0,res:[]});this.next()},
+  start(){Object.assign(g6,{list:gPick("wh",GM().who,5),i:0,pts:0,res:[]});this.next()},
   next(){const g=g6,w=g.list[g.i];g.n=1;g.pick=null;g.o=shuffle([w[1],...w[2]]);g.ans=g.o.indexOf(w[1])},
   draw(){const g=g6;
     if(g.i>4)return gHead("હું કોણ?")+gEnd(g.pts+" / 250",gWord(g.pts,250),g.best);
@@ -590,7 +592,7 @@ wh:{
     return`<div class="gtop"><div><b>${g.pts}</b><span class="small">પોઇન્ટ</span></div><div><b>${p==null?v:g.res[g.i]?v:0}</b><span class="small">${p==null?"હમણાં સાચું તો મળે":"આ વખતે મળ્યા"}</span></div></div>${gDots(5,g.i,g.res)}
     <h2 class="gh">હું કોણ? <span class="pill">${esc(w[0])}</span></h2><ol class="gcl">${w[3].slice(0,p==null?g.n:5).map(c=>`<li>${esc(c)}</li>`).join("")}</ol>
     ${p==null&&g.n<5?`<button class="ghost gw" data-a="clue">બીજો સંકેત (${v-10} પોઇન્ટ રહેશે)</button>`:""}${gOpts(g.o,g.ans,p)}
-    ${p==null?"":`<p class="note ${g.res[g.i]?"ok-t":"bad-t"}" role="status"><b>${g.res[g.i]?"સાચું! +"+v+" પોઇન્ટ":"ખોટું. સાચો જવાબ: "+esc(w[1])}</b></p><button class="go" data-a="next">${g.i<4?"આગળ":"પરિણામ જુઓ"}</button>`}`},
+    ${p==null?gBtns():`<p class="note ${g.res[g.i]?"ok-t":"bad-t"}" role="status"><b>${g.res[g.i]?"સાચું! +"+v+" પોઇન્ટ":"ખોટું. સાચો જવાબ: "+esc(w[1])}</b></p><button class="go" data-a="next">${g.i<4?"આગળ":"પરિણામ જુઓ"}</button>`}`},
   tap(a,b){const g=g6;
     if(a==="clue")g.n=Math.min(5,g.n+1);
     if(a==="o"){g.pick=+b.dataset.k;const ok=g.pick===g.ans;g.res[g.i]=ok;if(ok)g.pts+=60-g.n*10}
@@ -601,14 +603,14 @@ wh:{
 },
 mp:{
   start(){g6.mode=g6.mode||"name";g6.big=!!g6.big;this.reset()},
-  reset(){Object.assign(g6,{qs:shuffle(GM().map.map((_,i)=>i)).slice(0,10),i:0,res:[],bad:[],done:false,sel:null})},
+  reset(){Object.assign(g6,{qs:shuffle(GM().map.map((_,i)=>i)).slice(0,10),pl:GM().map.map(m=>rnd(m[2])),i:0,res:[],bad:[],done:false,sel:null})},
   draw(){const g=g6,M=GM().map,end=g.i>9,t=g.qs[g.i],m=g.mode;let msg="",cls="";
-    if(m==="learn"){const s=g.sel==null?null:M[g.sel];msg=s?`<b>${esc(s[0])}</b><br>મુખ્ય મથક: ${esc(s[1])}<br>જાણીતું: ${esc(s[2])}`:"કોઈ પણ જિલ્લાને અડો, તેની માહિતી દેખાશે."}
-    else if(!end){if(g.done){cls=g.res[g.i]?"ok-t":"bad-t";msg=(g.res[g.i]?"<b>સાચું!</b> ":"<b>આ રહ્યો "+esc(M[t][0])+".</b> ")+`મુખ્ય મથક: ${esc(M[t][1])}. જાણીતું: ${esc(M[t][2])}.`}
+    if(m==="learn"){const s=g.sel==null?null:M[g.sel];msg=s?`<b>${esc(s[0])}</b><br>મુખ્ય મથક: ${esc(s[1])}<br>જાણીતું: ${esc(s[2].join(", "))}`:"કોઈ પણ જિલ્લાને અડો, તેની માહિતી દેખાશે."}
+    else if(!end){if(g.done){cls=g.res[g.i]?"ok-t":"bad-t";msg=(g.res[g.i]?"<b>સાચું!"+(m==="clue"?" "+esc(M[t][0])+".":"")+"</b> ":"<b>આ રહ્યો "+esc(M[t][0])+".</b> ")+`મુખ્ય મથક: ${esc(M[t][1])}. ${m==="clue"?"":"જાણીતું: "+esc(M[t][2].slice(0,2).join(", "))+"."}`}
       else if(g.bad.length){cls="bad-t";msg=`એ ${esc(M[g.bad[0]][0])} છે. હજુ એક તક છે.`}}
     const seg=`<div class="seg" role="group" aria-label="રમવાની રીત">${[["name","જિલ્લો શોધો"],["clue","સ્થળ શોધો"],["learn","શીખો"]].map(([k,n])=>`<button data-a="mode" data-k="${k}" aria-pressed="${m===k}">${n}</button>`).join("")}</div>`;
     if(m!=="learn"&&end)return seg+gHead("ગુજરાતનો નકશો")+gEnd(g.res.filter(Boolean).length+" / 10",gWord(g.res.filter(Boolean).length,10),g.best);
-    const ask=m==="learn"?"":`${gDots(10,g.i,g.res)}<div class="gask"><span class="small">${m==="name"?"આ જિલ્લો નકશામાં ક્યાં છે?":"આ કયા જિલ્લામાં છે?"}</span><b>${esc(m==="name"?M[t][0]:M[t][2])}</b></div>`;
+    const ask=m==="learn"?"":`${gDots(10,g.i,g.res)}<div class="gask"><span class="small">${m==="name"?"આ જિલ્લો નકશામાં ક્યાં છે?":"આ કયા જિલ્લામાં છે?"}</span><b>${esc(m==="name"?M[t][0]:g.pl[t])}</b></div>`;
     return seg+ask+`<div class="gmap${g.big?" big":""}"><svg viewBox="-3 -3 606 ${GM().mapH+6}" role="group" aria-label="ગુજરાતના જિલ્લાનો નકશો">${M.map((d,i)=>`<path data-a="d" data-k="${i}" d="${d[3]}" class="${m==="learn"?(g.sel===i?"sel":""):g.done&&i===t?"ok":g.bad.includes(i)?"no":""}" tabindex="0" role="button" aria-label="જિલ્લો ${i+1}"/>`).join("")}</svg></div>
     <p class="note ${cls}" role="status" style="min-height:3.2em">${msg}</p>${g.done&&m!=="learn"?`<button class="go" data-a="next">${g.i<9?"આગળ":"પરિણામ જુઓ"}</button>`:""}
     <div class="row"><button class="ghost" data-a="zoom">${g.big?"નકશો નાનો કરો":"નકશો મોટો કરો"}</button><button class="ghost" data-a="menu">ગેમ ઝોન</button></div><p class="small" style="margin-top:12px">34 જિલ્લા. નકશો રમવા માટે સરળ બનાવેલો છે, માપસર નથી.</p>`},
@@ -625,7 +627,7 @@ mp:{
     gDraw();const x=document.querySelector(".gmap");if(x&&pos)[x.scrollLeft,x.scrollTop]=pos}
 },
 od:{
-  start(){Object.assign(g6,{list:shuffle(GM().odd).slice(0,10).map(([o,k,r])=>{const s=shuffle(o);return{o:s,ans:s.indexOf(o[k]),r}}),i:0,res:[],pick:null})},
+  start(){Object.assign(g6,{list:gPick("od",GM().odd,10).map(([o,k,r])=>{const s=shuffle(o);return{o:s,ans:s.indexOf(o[k]),r}}),i:0,res:[],pick:null})},
   draw(){const g=g6,n=g.res.filter(Boolean).length;
     if(g.i>9)return gHead("કયું અલગ છે?")+gEnd(n+" / 10",gWord(n,10),g.best);
     const q=g.list[g.i],p=g.pick;
@@ -639,7 +641,7 @@ od:{
     gDraw()}
 },
 so:{
-  start(){const A=GM().sort;let n;do n=Math.floor(Math.random()*A.length);while(A.length>1&&n===this.last);this.last=n;const s=A[n];
+  start(){const s=gPick("so",GM().sort,1)[0];
     Object.assign(g6,{s,list:shuffle([...shuffle(s[3]).slice(0,5).map(x=>[x,0]),...shuffle(s[4]).slice(0,5).map(x=>[x,1])]),i:0,res:[],msg:"",cls:""})},
   draw(){const g=g6,s=g.s,n=g.res.filter(Boolean).length,end=g.i>9;
     const bins=`<div class="gbins">${[0,1].map(k=>`<div><button data-a="b" data-k="${k}" ${end?"disabled":""}>${esc(s[1+k])}</button><ul>${g.list.slice(0,g.i).map((x,i)=>x[1]===k?`<li class="${g.res[i]?"ok-t":"bad-t"}">${g.res[i]?"✓":"✗"} ${esc(x[0])}</li>`:"").join("")}</ul></div>`).join("")}</div>`;
