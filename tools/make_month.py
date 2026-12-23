@@ -13,7 +13,7 @@ Needs google-chrome (or chromium) and npm; pymupdf and sharp are fetched when th
 import calendar, glob, json, os, shutil, subprocess, sys, tempfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from make_pdf import APP, LIMIT, MONTHS, SCOPES, e, font_css, gdate
+from make_pdf import APP, LIMIT, MONTHS, SCOPES, e, font_css, gdate, marked, one_liners
 
 try:
     import pymupdf
@@ -40,7 +40,7 @@ h4{font-size:14.5pt;line-height:1.35;margin:0;color:#a81c26}
 .cat{font-size:10.5pt;color:#5b6489;font-weight:600}
 p{margin:4px 0 0;break-inside:avoid;break-before:avoid}
 .lt{break-after:avoid;break-inside:avoid}.lb{display:inline-block;color:#fff;background:#a81c26;border-radius:99px;font-size:10.5pt;font-weight:700;padding:1px 13px 0;margin-top:8px}
-.lb.g{background:#2563c9}
+.lb.g{background:#2563c9}.lb.o{background:#1a7f88}.ol b{color:#15803d}.hl{color:#a81c26;font-weight:600;background:#fff0e6}
 ul{list-style:none;margin:4px 0 0;padding:0}li{break-inside:avoid;position:relative;padding:3px 0 0 20px}
 li::before{content:"";position:absolute;left:4px;top:calc(.55em + 3px);width:6px;height:6px;background:#e0701c;transform:rotate(45deg)}
 """
@@ -87,12 +87,14 @@ def day_body(day, data):
         items = [i for i in data.get("items", []) if i.get("scope") == key]
         for k, it in enumerate(items):
             n += 1
-            li = lambda xs: "".join(f"<li>{e(x)}</li>" for x in xs)
+            li = lambda xs: "".join(f"<li>{marked(x, it)}</li>" for x in xs)
+            qa = one_liners(it)
             out.append('<div class="it">' + (f'<div class="sc" style="background:{color[key]}">{name}</div>' if k == 0 else "")
-                       + f'<div class="hd"><span class="no">{n}</span><div><h4>{e(it.get("title"))}</h4><div class="cat">{e(it.get("cat"))}</div></div></div>'
-                       f'<p>{e(it.get("news"))}</p>'
+                       + f'<div class="hd"><span class="no">{n}</span><div><h4>{e(it.get("title"))}</h4><div class="cat">{e(it.get("cat"))}{" · ★ અતિ મહત્વનું" if it.get("top") else ""}</div></div></div>'
+                       f'<p>{marked(it.get("news"), it)}</p>'
                        + (f'<div class="lt"><span class="lb">મહત્વની માહિતી</span></div><ul>{li(it["points"])}</ul>' if it.get("points") else "")
-                       + (f'<div class="lt"><span class="lb g">સંબંધિત GK</span></div><ul>{li(it["gk"])}</ul>' if it.get("gk") else "") + "</div>")
+                       + (f'<div class="lt"><span class="lb g">સંબંધિત GK</span></div><ul>{li(it["gk"])}</ul>' if it.get("gk") else "")
+                       + (f'<div class="lt"><span class="lb o">One Liner</span></div><ul class="ol">{qa}</ul>' if qa else "") + "</div>")
     return "".join(out) + "</section>"
 
 
@@ -158,7 +160,7 @@ def main():
     span = f"{int(have[0][-2:])} થી {int(have[-1][-2:])} {name}"
 
     logo = "file://" + os.path.join(root, "logo-512.png")
-    extra = ["સમજૂતી", "Static GK"] + (["One Liner"] if scans else [])
+    extra = ["સમજૂતી", "Static GK"] + (["One Liner"] if scans or any(i.get("qa") for d in text.values() for i in d.get("items", [])) else [])
     frames = (f'<div class="pg cov"><img src="{logo}"><br><div class="a">MONTHLY CURRENT AFFAIRS</div><h1>{name} {y}</h1><h2>માસિક કરંટ અફેર્સ</h2>'
               f'<div class="b">E-BOOK</div><div class="c">{span}<br>{" • ".join(extra)}</div>'
               f'<div class="d">GPSC • GSSSB • પોલીસ • તલાટી • બિનસચિવાલય</div><div class="f">{APP} • Teaching Kishan</div></div>')
