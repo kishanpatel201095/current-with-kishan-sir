@@ -181,13 +181,7 @@ header .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
     <button class="go" id="startBtn" style="margin-top:16px">વાંચવાનું શરૂ કરો</button>
   </div></section>
   <div class="wrap">
-    <div class="stats">
-      <div><b id="sQuiz">0</b><span class="small">ટેસ્ટ આપ્યા</span></div>
-      <div><b id="sAvg">0%</b><span class="small">સરેરાશ</span></div>
-      <div><b id="sRead">0</b><span class="small">દિવસ વાંચ્યું</span></div>
-    </div>
-    <h2>તૈયારીના સાધનો</h2>
-    <div class="tools">
+    <div class="tools" style="margin-top:18px">
       <a class="c-bharti" href="#bharti"><i class="fx"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M18 14v-3a3 3 0 0 1 3-3h6a3 3 0 0 1 3 3v3" fill="none" stroke="#7c4a1e" stroke-width="3" stroke-linecap="round"/><rect x="5" y="14" width="38" height="27" rx="5.5" fill="#fbbf24"/><path d="M5 25c9 5.5 29 5.5 38 0v-5.5a5.5 5.5 0 0 0-5.5-5.5h-27A5.5 5.5 0 0 0 5 19.500z" fill="#d97706"/><rect x="20" y="22.500" width="8" height="7.500" rx="2" fill="#fef3c7" stroke="#7c4a1e" stroke-width="1.600"/></svg></i><b>નવી ભરતી</b></a>
       <a class="c-upd" href="#updates"><em class="nb" id="updN" hidden></em><i class="fx"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="4" width="28" height="37" rx="4.500" fill="#fff"/><path d="M12 13h16M12 20h16M12 27h9" stroke="#7dd3fc" stroke-width="3" stroke-linecap="round"/><path d="M28 34l-3.500 11 6.500-3 6.500 3L34 34z" fill="#dc2626"/><circle cx="31" cy="29" r="9.500" fill="#fbbf24" stroke="#d97706" stroke-width="1.600"/><path d="M27 29.200l2.900 2.900 5.200-6" stroke="#7c2d12" stroke-width="2.800" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></i><b>રિઝલ્ટ અને કોલ લેટર</b></a>
       <a class="c-pdf" href="#pdf"><i class="fx"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M13 4h15l10 10v27a3 3 0 0 1-3 3H13a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3z" fill="#ffe4e6" stroke="#fb7185" stroke-width="1.600"/><path d="M28 4v7a3 3 0 0 0 3 3h7z" fill="#fb7185"/><rect x="5" y="19" width="27" height="12.500" rx="3.500" fill="#dc2626"/><text x="18.500" y="28.700" text-anchor="middle" font-size="9.500" font-weight="700" fill="#fff" font-family="Arial,Helvetica,sans-serif">PDF</text><path d="M26 34.500v6M22.800 38l3.200 3.200 3.200-3.200" stroke="#dc2626" stroke-width="2.600" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></i><b>કરંટ અફેર્સ PDF</b></a>
@@ -196,6 +190,11 @@ header .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
       <a class="c-games" href="#games"><i class="fx"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 14h20a10 10 0 0 1 9.800 8l2 10.500a5.500 5.500 0 0 1-9.600 4.600L32 32.500H16l-4.200 4.600A5.500 5.500 0 0 1 2.200 32.500l2-10.500A10 10 0 0 1 14 14z" fill="#0891b2"/><path d="M14 14h20a10 10 0 0 1 9.800 8l.5 2.600C36 21 12 21 3.700 24.600l.5-2.600A10 10 0 0 1 14 14z" fill="#22d3ee" opacity=".55"/><path d="M15 20v8M11 24h8" stroke="#fff" stroke-width="3.600" stroke-linecap="round"/><circle cx="31" cy="21" r="2.600" fill="#fde047"/><circle cx="36" cy="25.500" r="2.600" fill="#fb7185"/><circle cx="30.500" cy="29" r="2.600" fill="#a3e635"/></svg></i><b>ગેમ ઝોન</b></a>
       <a class="c-planner" href="#planner"><i class="fx"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="9" width="36" height="34" rx="6.500" fill="#fdf4ff" stroke="#e879f9" stroke-width="1.600"/><path d="M6 15.500A6.500 6.500 0 0 1 12.500 9h23a6.500 6.500 0 0 1 6.500 6.500V20H6z" fill="#c026d3"/><path d="M15 4.500v8M33 4.500v8" stroke="#701a75" stroke-width="3.400" stroke-linecap="round"/><path d="M16 31l5.500 5.500L33 25" stroke="#16a34a" stroke-width="3.800" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></i><b>સ્ટડી પ્લાનર</b></a>
       <a class="c-social" href="#social"><i class="fx"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M9 6h18a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5h-8.500L12 31.500V26H9a5 5 0 0 1-5-5V11a5 5 0 0 1 5-5z" fill="#3b82f6"/><path d="M18 21l-4.300-4.100a2.800 2.800 0 0 1 3.900-4l.4.400.4-.400a2.800 2.800 0 0 1 3.900 4z" fill="#fff"/><path d="M26 21.500h13a5 5 0 0 1 5 5v7.500a5 5 0 0 1-5 5h-1.500V44l-6-5H26a5 5 0 0 1-5-5v-7.500a5 5 0 0 1 5-5z" fill="#ec4899" stroke="#fff" stroke-width="2"/><circle cx="27.500" cy="30.300" r="1.800" fill="#fff"/><circle cx="32.500" cy="30.300" r="1.800" fill="#fff"/><circle cx="37.500" cy="30.300" r="1.800" fill="#fff"/></svg></i><b>સોશિયલ મીડિયા</b></a>
+    </div>
+    <div class="stats">
+      <div><b id="sQuiz">0</b><span class="small">ટેસ્ટ આપ્યા</span></div>
+      <div><b id="sAvg">0%</b><span class="small">સરેરાશ</span></div>
+      <div><b id="sRead">0</b><span class="small">દિવસ વાંચ્યું</span></div>
     </div>
   </div>
 </main>
