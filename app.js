@@ -373,7 +373,7 @@ function renderMcq(){
   $("mTabs").innerHTML=TK.subjects.map(s=>`<button class="chip" role="tab" data-s="${esc(s)}" aria-pressed="${s===mSub}">${esc(s)}</button>`).join("");
   const qs=subQs(),ok=qs.filter(q=>S.okq[qid(q)]).length;
   mShown=subTests();loadPacks();
-  const dd=caDates().filter(d=>dayTest(d).length).slice(0,CA_DAYS);$("mDayBox").hidden=!dd.length;
+  const dd=caDates().filter(d=>dayTest(d).length).slice(0,1);$("mDayBox").hidden=!dd.length;
   $("mDay").innerHTML=dd.map(d=>{const h=dayDone(d),best=h.length?Math.max(...h.map(x=>x.score)):null,p=pDate(d);
     return`<div class="tst day"><i>${p.getDate()}<small>${esc(p.toLocaleDateString("gu-IN",{month:"short"}))}</small></i><div><b>${esc(dayName(d))}</b><span class="small">${dayInfo(d)}${best!==null?` · <span class="best">શ્રેષ્ઠ ${fmt(best)}/${dayTest(d).length}</span>`:""}</span></div><button class="go" data-d="${d}">${h.length?"ફરી આપો":"ટેસ્ટ આપો"}</button></div>`}).join("");
   $("mName").textContent=mSub;$("mCount").textContent=mShown.length?mShown.length+" ટેસ્ટ · "+qs.length+" પ્રશ્ન":"";
