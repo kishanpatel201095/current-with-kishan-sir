@@ -6,7 +6,8 @@ Gujarati exam-preparation app: daily current affairs (World / India / Gujarat), 
 - `ca/YYYY-MM-DD.json` — daily current affairs
 - `pdf/` — daily and monthly PDFs, listed in `pdf/index.json`
 - `jobs.json` — recruitment list
-- `tools/make_pdf.py` — builds the PDFs
+- `tools/make_pdf.py` — builds the daily PDFs
+- `tools/make_month.py` — builds the monthly PDF on the last day of the month, from every day's edition
 
 Hosted on Cloudflare Pages, which rebuilds the site on every push to `main`. No file may be larger than 25 MiB.
 
