@@ -6,6 +6,7 @@ Gujarati exam-preparation app: daily current affairs (World / India / Gujarat), 
 - `ca/YYYY-MM-DD.json` — daily current affairs
 - `pdf/` — daily and monthly PDFs, listed in `pdf/index.json`
 - `jobs.json` — recruitment list
+- `updates.json` — results, call letters / exam dates and answer keys
 - `tools/make_pdf.py` — builds the daily PDFs
 - `tools/make_month.py` — builds the monthly PDF on the last day of the month, from every day's edition
 
