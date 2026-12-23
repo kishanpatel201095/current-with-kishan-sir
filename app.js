@@ -24,7 +24,7 @@ function defaults(){
   for(const k of["week","done","log"])if(!P[k]||typeof P[k]!=="object"||Array.isArray(P[k]))P[k]={};
   for(let d=0;d<7;d++)P.week[d]=(Array.isArray(P.week[d])?P.week[d]:[]).filter(x=>x&&typeof x.sub==="string"&&x.min>0);
   const cut=addDays(-60);for(const k of["done","log"])for(const d of Object.keys(P[k]))if(d<cut)delete P[k][d];
-  S.game=Object.assign({tl:0,rf:0,mm:0,tp:0,sm:0,ch:0,wh:0,mp:0,od:0,so:0,wdn:0},S.game);
+  S.game=Object.assign({tl:0,rf:0,mm:0,tp:0,sm:0,ch:0,wh:0,mp:0,od:0,so:0},S.game);
   for(const k of["papers","wrong","okq","saved"])S[k]=S[k]||{};
   for(const k of["pdfs","history","days"])if(!Array.isArray(S[k]))S[k]=[];
 }
@@ -460,10 +460,9 @@ function renderGames(){
   $("gTlBest").textContent=S.game.tl+" રાઉન્ડ પૂરા સાચા";$("gRfBest").textContent="શ્રેષ્ઠ સ્કોર "+S.game.rf;
   $("gMmBest").textContent=S.game.mm?"રેકોર્ડ: "+S.game.mm+" ચાલ":"હજુ રમ્યા નથી";
   $("gTpBest").textContent="શ્રેષ્ઠ: લેવલ "+S.game.tp+" / 10";$("gSmBest").textContent="શ્રેષ્ઠ સ્કોર "+S.game.sm;
-  const g=S.game,wd=g.wd&&g.wd.d===today()&&Array.isArray(g.wd.g)?g.wd.g:[];
+  const g=S.game;
   $("gChBest").textContent=g.ch?g.ch+" ચેલેન્જ રમ્યા":"હજુ રમ્યા નથી";$("gWhBest").textContent="શ્રેષ્ઠ સ્કોર "+g.wh+" / 250";
   for(const[id,k]of[["gMpBest","mp"],["gOdBest","od"],["gSoBest","so"]])$(id).textContent="શ્રેષ્ઠ સ્કોર "+g[k]+" / 10";
-  $("gWdBest").textContent=GM().word&&wd.length&&(wd.length>5||wd[wd.length-1].join("")===wToday().a.join(""))?"આજનો શબ્દ રમાઈ ગયો":"આજનો શબ્દ બાકી છે";
   g6=null;loadPacks();gPanel("gMenu");
 }
 function tlNew(){tl=shuffle(TK.events).slice(0,5);tlDone=false;$("tlMsg").textContent="";tlDraw()}
@@ -521,8 +520,8 @@ function mmPick(i){
   mmDraw();
 }
 
-/* ---------- six more games (content: games.js) ----------
-   All six draw into #g6. Each has draw() (returns HTML) and tap(action, element). */
+/* ---------- five more games (content: games.js) ----------
+   All five draw into #g6. Each has draw() (returns HTML) and tap(action, element). */
 const GM=()=>TK.games||{},GLINK="https://current.teachingkishan.com/";
 let g6=null;
 const gpool=()=>{const p=Object.values(PACK).flat();return p.length?p.concat(TK.bank.filter(q=>!PACK[q.sub])):TK.bank};
@@ -557,12 +556,6 @@ async function chPlay(seed,friend){
   if(!qs){g6={k:"ch",st:"menu",msg:"પ્રશ્નો લોડ ન થયા. ઇન્ટરનેટ ચાલુ કરીને ફરી પ્રયાસ કરો."};return gDraw()}
   g6={k:"ch",st:"play",seed,friend,qs,i:0,res:[],pick:null};gDraw(1);
 }
-
-const wDays=()=>Math.round((pDate(today())-pDate("2026-12-24"))/864e5);
-function wToday(){const W=GM().word,n=W.length,d=wDays(),i=((d*37+11)%n+n)%n,[a,cat,hint]=W[i],r=rngOf(d*7919+5),set=new Set(a);
-  for(const x of mix(W.flatMap(w=>w[0]),r)){if(set.size>=12)break;set.add(x)}
-  return{a,cat,hint,tiles:mix([...set],r)}}
-function wMark(g,a){const m=g.map((x,i)=>x===a[i]?2:0),left=a.filter((x,i)=>g[i]!==x);g.forEach((x,i)=>{if(m[i])return;const j=left.indexOf(x);if(j>=0){m[i]=1;left.splice(j,1)}});return m}
 
 const GAMES={
 ch:{
@@ -656,24 +649,6 @@ so:{
     if(a==="b"){const x=g.list[g.i],ok=+b.dataset.k===x[1];g.res[g.i]=ok;g.cls=ok?"ok-t":"bad-t";g.msg=ok?"સાચું!":esc(x[0])+": "+esc(g.s[1+x[1]]);g.i++;if(g.i>9)g.best=gBest("so",g.res.filter(Boolean).length)}
     if(a==="again")this.start();
     if(a==="share")return gShareScore("ખાનાં ભરો",g.res.filter(Boolean).length+"/10");
-    gDraw()}
-},
-wd:{
-  start(){g6.w=wToday();g6.cur=[];if(!S.game.wd||S.game.wd.d!==today()||!Array.isArray(S.game.wd.g)){S.game.wd={d:today(),g:[]};save()}},
-  over(){const gs=S.game.wd.g,a=g6.w.a.join("");return gs.some(x=>x.join("")===a)?1:gs.length>5?2:0},
-  draw(){const g=g6,w=g.w,gs=S.game.wd.g,n=w.a.length,ov=this.over(),st={};
-    for(const x of gs)wMark(x,w.a).forEach((m,i)=>{st[x[i]]=Math.max(st[x[i]]??-1,m)});
-    const rows=[...Array(6)].map((_,r)=>{const x=gs[r],m=x&&wMark(x,w.a);return`<div style="grid-template-columns:repeat(${n},minmax(0,64px))">${[...Array(n)].map((_,i)=>`<i class="${m?["w0","w1","w2"][m[i]]:r===gs.length&&!ov?"cur":""}">${esc(x?x[i]:r===gs.length?g.cur[i]||"":"")}</i>`).join("")}</div>`}).join("");
-    return gHead(`આજનો શબ્દ <span class="pill">${esc(w.cat)}</span>`,ov?"":`${n} અક્ષરનો શબ્દ 6 પ્રયાસમાં શોધો. <span class="wk"><s><i class="w2"></i>સાચી જગ્યા</s><s><i class="w1"></i>શબ્દમાં છે, જગ્યા બીજી</s><s><i class="w0"></i>શબ્દમાં નથી</s></span>`)
-      +`<div class="wrows">${rows}</div>`+(ov?`<div class="gend"><b>${esc(w.a.join(""))}</b><p>${esc(w.hint)}</p><em>${ov===1?gs.length+" પ્રયાસમાં શોધ્યો!":"આજે ન મળ્યો"}</em></div><p class="small" style="text-align:center">કાલે નવો શબ્દ આવશે. અત્યાર સુધી શોધેલા શબ્દ: ${S.game.wdn||0}</p>${gBtns("",true)}`
-      :`${gs.length>2?`<p class="note" style="text-align:center"><b>સંકેત:</b> ${esc(w.hint)}</p>`:""}<div class="wtiles">${w.tiles.map((t,i)=>`<button data-a="t" data-k="${i}" class="${st[t]==null?"":"w"+st[t]}" ${g.cur.length>=n?"disabled":""}>${esc(t)}</button>`).join("")}</div>
-      <div class="two"><button class="ghost" data-a="del" ${g.cur.length?"":"disabled"}>ભૂંસો</button><button data-a="chk" ${g.cur.length===n?"":"disabled"}>ચકાસો</button></div>${gBtns()}`)},
-  tap(a,b){const g=g6,w=g.w;
-    if(S.game.wd.d!==today())this.start();
-    if(a==="t"&&g.cur.length<w.a.length)g.cur.push(w.tiles[+b.dataset.k]);
-    if(a==="del")g.cur.pop();
-    if(a==="chk"&&g.cur.length===w.a.length&&!this.over()){S.game.wd.g.push(g.cur);g.cur=[];if(this.over()===1)S.game.wdn=(S.game.wdn||0)+1;save()}
-    if(a==="share"){const gs=S.game.wd.g;return waShare("🔤 *આજનો શબ્દ* ("+gDate(today())+")\n"+(this.over()===1?gs.length:"X")+"/6\n\n"+gs.map(x=>wMark(x,w.a).map(m=>["⬛","🟨","🟩"][m]).join("")).join("\n")+"\n\nતમે કેટલા પ્રયાસમાં શોધશો? ગેમ ઝોન, Current With Kishan Sir app માં:")}
     gDraw()}
 }};
 
@@ -841,7 +816,7 @@ $("rfAgain").addEventListener("click",rfStart);
 $("gMm").addEventListener("click",()=>{gPanel("gMmBox");mmNew()});
 $("gTp").addEventListener("click",()=>{gPanel("gTpBox");tpNew()});
 $("gSm").addEventListener("click",()=>{gPanel("gSmBox");smStart()});
-for(const k of["ch","wh","mp","od","so","wd"])$("g_"+k).addEventListener("click",()=>gOpen(k));
+for(const k of["ch","wh","mp","od","so"])$("g_"+k).addEventListener("click",()=>gOpen(k));
 $("g6").addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b||b.disabled||!g6)return;if(b.dataset.a==="menu")return renderGames();GAMES[g6.k].tap(b.dataset.a,b)});
 $("g6").addEventListener("keydown",e=>{if(e.target.id==="chIn"&&e.key==="Enter"){e.preventDefault();GAMES.ch.tap("code")}else if(e.target.tagName==="path"&&(e.key==="Enter"||e.key===" ")){e.preventDefault();GAMES.mp.tap("d",e.target)}});
 for(const b of document.querySelectorAll(".gback"))b.addEventListener("click",renderGames);
