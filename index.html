@@ -273,6 +273,8 @@ header .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
 .olbox li b{display:block;color:var(--ok)}.olbox li b::before{content:"→ "}
 .qz{--g1:#5b21b6;--g2:#3b5bff;margin-top:20px;background:linear-gradient(135deg,var(--g1),var(--g2));color:#fff;border-radius:22px;padding:18px;box-shadow:0 14px 26px rgba(91,33,182,.25)}
 .qz b{font-size:20px;display:block}.qz .go{margin-top:12px}
+.qz.dt{--g1:#0f766e;--g2:#16a34a;box-shadow:0 14px 26px rgba(15,118,110,.25)}
+.glt,.glt:active:not(:disabled){width:100%;margin-top:10px;background:linear-gradient(135deg,#0f766e,#16a34a);color:#fff;box-shadow:0 4px 0 #0b4f49}
 </style>
 <main id="ca" hidden>
   <section class="band"><div class="wrap"><h1>કરંટ અફેર્સ</h1><p id="caTitle"></p></div></section>
@@ -284,6 +286,7 @@ header .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
       <p class="small" style="margin:8px 2px 0">વિશ્વ: બધા સમાચાર · ભારત: આખા દેશના (ગુજરાત સહિત) · ગુજરાત: માત્ર ગુજરાતના</p>
       <section class="gl" id="caGl" hidden></section>
       <div id="caList"></div>
+      <div class="qz dt" id="caTest" hidden><b id="ctName"></b><span id="ctInfo"></span><button class="go" id="ctBtn"></button></div>
       <a class="yt" id="caYt" href="#ca" target="_blank" rel="noopener" hidden><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg></i><b>આજનો વિડિયો જુઓ</b><span>Current With Kishan Sir ચેનલ પર કરંટ અફેર્સનો વિડિયો (YouTube ખૂલશે)</span></a>
       <div class="qz" id="caPdf" hidden><b>આ દિવસની PDF</b><span>બધા સમાચાર એક PDF માં, ઓફલાઇન વાંચવા માટે.</span><a class="btn go" id="caPdfA" href="#pdf" target="_blank" rel="noopener" download>PDF ડાઉનલોડ કરો</a></div>
       <p class="small" style="margin-top:14px">અહીં માત્ર પરીક્ષામાં પૂછાઈ શકે તેવા સમાચાર મુકાય છે: નિમણૂક, યોજના, પુરસ્કાર, રમતગમત, વિજ્ઞાન, સંરક્ષણ, મહત્વના દિવસો.</p>
@@ -301,6 +304,7 @@ header .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
 .subj .alt{background:rgba(255,255,255,.14)}
 .tst{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px;margin-top:12px;box-shadow:var(--sh)}
 .tst i{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:20px;color:#fff;background:linear-gradient(135deg,var(--g1),var(--g2));box-shadow:0 3px 0 #4c1d95}
+.tst.day i{background:linear-gradient(135deg,#0f766e,#16a34a);box-shadow:0 3px 0 #0b4f49;line-height:1.05;align-content:center}.tst.day i small{font-size:12px;font-weight:600}
 .tst b{display:block;font-size:19px;line-height:1.25}.tst .go{width:auto;min-height:48px;font-size:16px;padding:8px 16px}
 .tst .best{color:var(--ok);font-weight:600}
 .mnum{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;font-weight:600}
@@ -316,6 +320,7 @@ header .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
 <main id="mcq" hidden>
   <section class="band"><div class="wrap"><h1>વિષયવાર MCQ ટેસ્ટ</h1><p>વિષય પસંદ કરો અને ટેસ્ટ આપો. સાચો જવાબ +1, ખોટો −0.25, E (Not Attempted) 0 ગુણ.</p></div></section>
   <div class="wrap">
+    <div id="mDayBox" hidden><h2 style="margin-top:18px">કરંટ અફેર્સની રોજની ટેસ્ટ</h2><div id="mDay"></div></div>
     <h2 style="margin-top:18px">વિષય પસંદ કરો</h2>
     <div class="scroll" id="mTabs" role="tablist"></div>
     <div class="subj">
@@ -323,7 +328,7 @@ header .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
       <div class="bar"><i id="mBar"></i></div><div class="n" id="mOk"></div>
     </div>
     <div id="mTests"></div>
-    <p class="small" style="margin-top:10px">દરેક ટેસ્ટમાં 25 પ્રશ્ન, આખા પેપરનો ટાઇમર અને પ્રશ્ન નંબરની પેનલ છે. દરેક પ્રશ્નમાં A થી D સાથે E (Not Attempted) વિકલ્પ છે. જવાબ અને સમજૂતી ટેસ્ટ પૂરો થયા પછી મળે છે.</p>
+    <p class="small" style="margin-top:10px">દરેક વિષયવાર ટેસ્ટમાં 25 પ્રશ્ન, આખા પેપરનો ટાઇમર અને પ્રશ્ન નંબરની પેનલ છે. દરેક પ્રશ્નમાં A થી D સાથે E (Not Attempted) વિકલ્પ છે. જવાબ અને સમજૂતી ટેસ્ટ પૂરો થયા પછી મળે છે.</p>
     <h2>છેલ્લા ટેસ્ટ</h2>
     <div id="mHist"></div>
     <h2>બધા વિષયની પ્રગતિ</h2>

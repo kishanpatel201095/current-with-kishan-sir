@@ -73,7 +73,9 @@ function normCA(d){
   const arr=x=>Array.isArray(x)?x.map(str).filter(Boolean).slice(0,6):[];
   const items=d.items.filter(i=>i&&i.title&&i.news).slice(0,25).map(i=>({scope:SNAME[i.scope]?i.scope:"india",cat:str(i.cat),title:str(i.title),news:str(i.news),points:arr(i.points),gk:arr(i.gk),top:i.top===true,hl:(Array.isArray(i.hl)?i.hl:[]).map(str).filter(h=>h.length>1).slice(0,14),
     qa:(Array.isArray(i.qa)?i.qa:[]).filter(q=>Array.isArray(q)&&q[0]&&q[1]).slice(0,3).map(q=>[str(q[0]),str(q[1])])}));
-  return items.length?{items}:null;
+  // "test": the day's questions, the same ones as in the YouTube video. [q, four options, index of the answer, explanation]
+  const test=(Array.isArray(d.test)?d.test:[]).filter(q=>q&&str(q.q)&&Array.isArray(q.o)&&q.o.length===4&&q.o.every(str)&&Number.isInteger(q.a)&&q.a>=0&&q.a<4).slice(0,15).map(q=>({q:str(q.q),o:q.o.map(str),a:q.a,e:str(q.e)}));
+  return items.length?{items,test}:null;
 }
 function normJobs(d){
   if(!d||!Array.isArray(d.jobs))return null;
@@ -109,6 +111,15 @@ async function loadOnline(){
   if(!Q&&RENDER[view()])RENDER[view()]();
 }
 
+/* ---------- the day's test ---------- */
+const dayTest=d=>(CA[d]&&CA[d].test)||[],dayId=d=>"daily-"+d,DAY_SEC=45;
+const dayDone=d=>S.history.filter(x=>x.set===dayId(d));
+const dayName=d=>d===today()?"આજની ટેસ્ટ":gDate(d).replace(",","")+" ની ટેસ્ટ";
+const dayInfo=d=>dayTest(d).length+" પ્રશ્ન · "+Math.ceil(dayTest(d).length*DAY_SEC/60)+" મિનિટ";
+function startDay(d,back){
+  const t=dayTest(d);if(!t.length)return;
+  start({id:dayId(d),title:dayName(d),qs:shuffle(t.map(q=>({q:q.q,options:q.o,answer:q.a,exp:q.e,gk:"",sub:""}))),mode:"test",total:t.length*DAY_SEC,back});
+}
 /* ---------- navigation ---------- */
 const view=()=>{const h=location.hash.slice(1);return VIEWS.includes(h)?h:"home"};
 function show(v){
@@ -231,7 +242,7 @@ function renderGlance(){
   let no=0;
   const row=a=>`<li><button data-g="${a.n}"><i class="${a.top?"st":""}">${++no&&a.top?STAR:no}</i><span>${esc(a.t)}</span></button></li>`;
   el.innerHTML=`<h2>${caDate===today()?"આજના સમાચાર એક નજરે":"સમાચાર એક નજરે"}</h2>${top.length?`<p class="glh">અતિ મહત્વના ${top.length}</p>`:""}<ol>${lead.map(row).join("")}</ol>`
-    +(more.length?(glAll?`<p class="glh">બીજા ${more.length} સમાચાર</p><ol>${more.map(row).join("")}</ol>`:"")+`<button class="glm" data-m="1" aria-expanded="${glAll}">${glAll?"ઓછા બતાવો":"બીજા "+more.length+" સમાચાર પણ જુઓ"}</button>`:"");
+    +(more.length?(glAll?`<p class="glh">બીજા ${more.length} સમાચાર</p><ol>${more.map(row).join("")}</ol>`:"")+`<button class="glm" data-m="1" aria-expanded="${glAll}">${glAll?"ઓછા બતાવો":"બીજા "+more.length+" સમાચાર પણ જુઓ"}</button>`:"")+(dayTest(caDate).length?`<button class="glt" data-t="1">${esc(dayName(caDate))} આપો · ${dayTest(caDate).length} પ્રશ્ન</button>`:"");
 }
 function renderCA(){
   const dates=caDates();if(!dates.includes(caDate))caDate=dates[0]||"";
@@ -253,6 +264,8 @@ function renderCA(){
     ${qa.length?`<div class="olbox"><h4>One Liner</h4><ol>${qa.map(q=>`<li><span>${esc(q[0])}</span><b>${esc(q[1])}</b></li>`).join("")}</ol></div>`:""}</details>`:""}
     <div class="nf"><button class="wa sm" data-n="${n}">${SH}મિત્રોને WhatsApp પર મોકલો</button>${errLink("સમાચાર ("+gDate(x.d)+")",it.title)}</div></article>`}).join("")
     ||`<p class="box">${caSavedOnly?"હજુ કોઈ સમાચાર સેવ કર્યા નથી. સમાચારના ખૂણામાં આપેલા નિશાનથી સેવ કરો.":"આ વિભાગમાં આ દિવસે કોઈ સમાચાર નથી."}</p>`;
+  const dt=!caSavedOnly&&dayTest(caDate).length>0,dn=dt?dayDone(caDate):[];$("caTest").hidden=!dt;
+  if(dt){$("ctName").textContent=dayName(caDate);$("ctInfo").textContent=dn.length?dayInfo(caDate)+" · તમારા શ્રેષ્ઠ ગુણ "+fmt(Math.max(...dn.map(x=>x.score)))+"/"+dayTest(caDate).length:"ઉપર વાંચેલા સમાચારમાંથી "+dayInfo(caDate);$("ctBtn").textContent=dn.length?"ફરી આપો":"ટેસ્ટ શરૂ કરો"}
   const pdf=PDFX.daily.find(p=>p.date===caDate);
   const yt=/^https:\/\/(www\.)?youtube\.com\//.test(TK.YT_URL||"");$("caYt").hidden=caSavedOnly||!yt||caDate!==dates[0];if(yt)$("caYt").href=TK.YT_URL;
   $("caPdf").hidden=caSavedOnly||!pdf;if(pdf)$("caPdfA").href=BASE()+pdf.file;
@@ -353,13 +366,16 @@ function renderMcq(){
   $("mTabs").innerHTML=TK.subjects.map(s=>`<button class="chip" role="tab" data-s="${esc(s)}" aria-pressed="${s===mSub}">${esc(s)}</button>`).join("");
   const qs=subQs(),ok=qs.filter(q=>S.okq[qid(q)]).length;
   mShown=subTests();loadPacks();
+  const dd=caDates().filter(d=>dayTest(d).length).slice(0,CA_DAYS);$("mDayBox").hidden=!dd.length;
+  $("mDay").innerHTML=dd.map(d=>{const h=dayDone(d),best=h.length?Math.max(...h.map(x=>x.score)):null,p=pDate(d);
+    return`<div class="tst day"><i>${p.getDate()}<small>${esc(p.toLocaleDateString("gu-IN",{month:"short"}))}</small></i><div><b>${esc(d===today()?"આજની ટેસ્ટ":dLabel(d)+" ની ટેસ્ટ")}</b><span class="small">${dayInfo(d)}${best!==null?` · <span class="best">શ્રેષ્ઠ ${fmt(best)}/${dayTest(d).length}</span>`:""}</span></div><button class="go" data-d="${d}">${h.length?"ફરી આપો":"ટેસ્ટ આપો"}</button></div>`}).join("");
   $("mName").textContent=mSub;$("mCount").textContent=mShown.length+" ટેસ્ટ · "+qs.length+" પ્રશ્ન";
   $("mTests").innerHTML=mShown.map((t,i)=>{const done=S.history.filter(x=>x.mode==="test"&&x.set===t.id),best=done.length?Math.max(...done.map(x=>x.score)):null;
     return`<div class="tst"><i>${i+1}</i><div><b>${esc(t.name)}</b><span class="small">${t.qs.length} પ્રશ્ન · ${Math.ceil(t.qs.length*45/60)} મિનિટ${best!==null?` · <span class="best">શ્રેષ્ઠ ${fmt(best)}/${t.qs.length}</span>`:""}</span></div><button class="go" data-i="${i}">${done.length?"ફરી આપો":"ટેસ્ટ આપો"}</button></div>`}).join("")||'<p class="box" style="margin-top:12px">આ વિષયમાં હજુ ટેસ્ટ નથી.</p>';
   $("mOk").textContent=ok+"/"+qs.length+" પ્રશ્ન સાચા કર્યા";$("mBar").style.width=(qs.length?ok/qs.length*100:0)+"%";
   $("mAll").innerHTML=TK.subjects.map(s=>{const a=subAll(s),o=a.filter(q=>S.okq[qid(q)]).length;return`<div class="sb"><span>${esc(s)}</span><div class="bar"><i style="width:${a.length?o/a.length*100:0}%"></i></div><b>${o}/${a.length}</b></div>`}).join("");
-  const hs=S.history.filter(x=>x.mode==="test"&&/^(subtest-|mock$)/.test(x.set||"")).slice(-6).reverse();
-  $("mHist").innerHTML=hs.length?hs.map(x=>`<div class="sb th"><span>${esc(x.set==="mock"?"મિશ્ર વિષય":x.set.slice(8).replace("|"," · "))}<small>${esc(new Date(x.at).toLocaleDateString("gu-IN",{day:"numeric",month:"short"}))}</small></span><div class="bar"><i style="width:${Math.max(0,x.score/x.total*100)}%"></i></div><b>${fmt(x.score)}/${x.total}</b></div>`).join(""):'<p class="small">હજુ કોઈ ટેસ્ટ આપ્યો નથી. ઉપર વિષય પસંદ કરીને પહેલો ટેસ્ટ આપો.</p>';
+  const hs=S.history.filter(x=>x.mode==="test"&&/^(subtest-|daily-|mock$)/.test(x.set||"")).slice(-6).reverse();
+  $("mHist").innerHTML=hs.length?hs.map(x=>`<div class="sb th"><span>${esc(x.set==="mock"?"મિશ્ર વિષય":x.set.startsWith("daily-")?gDate(x.set.slice(6)).replace(",","")+" ની ટેસ્ટ":x.set.slice(8).replace("|"," · "))}<small>${esc(new Date(x.at).toLocaleDateString("gu-IN",{day:"numeric",month:"short"}))}</small></span><div class="bar"><i style="width:${Math.max(0,x.score/x.total*100)}%"></i></div><b>${fmt(x.score)}/${x.total}</b></div>`).join(""):'<p class="small">હજુ કોઈ ટેસ્ટ આપ્યો નથી. ઉપર વિષય પસંદ કરીને પહેલો ટેસ્ટ આપો.</p>';
 }
 
 /* ---------- mock test: empty for now (subject tests live in the MCQ tab) ---------- */
@@ -620,7 +636,9 @@ const onBtn=(id,fn)=>$(id).addEventListener("click",e=>{const b=e.target.closest
 $("startBtn").addEventListener("click",()=>go("ca"));
 onBtn("caDates",b=>{if(b.dataset.d==="saved")caSavedOnly=!caSavedOnly;else{caSavedOnly=false;caDate=b.dataset.d}renderCA()});
 onBtn("caScope",b=>{caScope=b.dataset.s;renderCA()});
-onBtn("caGl",b=>{if(b.dataset.m){glAll=!glAll;renderGlance();return}
+$("ctBtn").addEventListener("click",()=>startDay(caDate,"ca"));
+onBtn("mDay",b=>startDay(b.dataset.d,"mcq"));
+onBtn("caGl",b=>{if(b.dataset.t)return startDay(caDate,"ca");if(b.dataset.m){glAll=!glAll;renderGlance();return}
   const x=caShown[+b.dataset.g],el=$("n"+b.dataset.g);if(!x||!el)return;
   caOpen.add(caKey(x));const d=el.querySelector("details");if(d)d.open=true;
   el.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth",block:"start"})});
