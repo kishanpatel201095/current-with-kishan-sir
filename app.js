@@ -183,7 +183,23 @@ const ART={
 const ART_KEYS=[["person",/નિમણૂક|નેતા|રાજીનામ|અવસાન|શ્રદ્ધાંજલિ/],["sports",/રમત|ખેલ/],["defence",/સંરક્ષણ|સેના|નૌકા|વાયુ/],["science",/વિજ્ઞાન|ટેકનોલોજી|અવકાશ|આરોગ્ય/],["economy",/અર્થ|બેંક|નાણ|વેપાર|ઉદ્યોગ/],["award",/પુરસ્કાર|સન્માન|એવોર્ડ/],["day",/દિવસ/],["gi",/GI/i],["infra",/માળખા|પરિવહન|રેલ|માર્ગ/],["env",/પર્યાવરણ|વન|જળવાયુ|UNESCO|ખેતી|કૃષિ/i],["world",/આંતરરાષ્ટ્રીય|સંસ્થા|વિશ્વ|સમિટ|કરાર/],["policy",/યોજના|નીતિ|કાયદ|બંધારણ|રાજ્ય|સરકાર/]];
 const artOf=cat=>ART[(ART_KEYS.find(([,re])=>re.test(cat||""))||["news"])[0]];
 /* The picture at the top of every news card: a drawing for the topic. No photos and no logos are used. */
-const artPanel=cat=>{const a=artOf(cat);return`<div class="nart" style="--g1:${a[0]};--g2:${a[1]}"><b>${esc(cat||"સમાચાર")}</b><svg viewBox="0 0 48 48" aria-hidden="true">${a[2]}</svg></div>`};
+const artHead=(it,label,save)=>{const a=artOf(it.cat);return`<header class="nart" style="--g1:${a[0]};--g2:${a[1]}">
+    <div class="nh"><span class="pill">${esc(it.cat||"સમાચાર")}</span>${label}${save}</div>
+    <div class="ntt"><h3>${esc(it.title)}</h3><svg viewBox="0 0 48 48" aria-hidden="true">${a[2]}</svg></div></header>`};
+/* Main news as separate sentences. A full stop after an abbreviation (ડૉ. / જી. / ડી.સી.) does not end a sentence. */
+const SHORT_END=/^(છે|છો|થઈ|ગઈ|લે|દે)$/,ABBR=/^(પ્રો|ડબ્લ્યુ|ડબલ્યુ|શ્રી|કિમી)$/;
+function sentences(t){
+  const out=[];let cur="";
+  for(const w of str(t).split(/\s+/)){
+    cur+=(cur?" ":"")+w;
+    const m=w.match(/^(.*?)[.?!]["'’”)]*$/);if(!m)continue;
+    const b=m[1].replace(/^["'‘“(]+|["'’”)]+$/g,"");
+    if(b.includes(".")&&!/\d$/.test(b)||ABBR.test(b)||/^[A-Za-z]{1,3}$/.test(b)||/^[\u0A80-\u0AFF]{1,2}$/.test(b)&&!SHORT_END.test(b))continue;
+    out.push(cur);cur="";
+  }
+  if(cur)out.push(cur);
+  return out;
+}
 /* Icon for each recruitment, chosen from the organisation and post name in the advertisement. [gradient from, gradient to, drawing] */
 const JART={
   fire:["#b91c1c","#f97316",'<path d="M25 3c1 8 12 12 12 25a13 13 0 0 1-26 0c0-6 3-9 5.500-12 .500 3 2 5 4 5.500C19 15 21 8 25 3z" fill="#fff"/><path d="M24 27c1.500 3 5 4.500 5 8.500a5 5 0 0 1-10 0c0-3.500 3-5 5-8.500z" fill="#f59e0b"/>'],
@@ -244,9 +260,8 @@ function renderCA(){
   $("caScope").innerHTML=SCOPES.map(([k,n])=>`<button data-s="${k}" aria-pressed="${k===caScope}">${n}<b>${(caSavedOnly?Object.values(S.saved).map(x=>x.it):all).filter(i=>inScope(i,k)).length}</b></button>`).join("");
   caShown=(caSavedOnly?Object.values(S.saved):all.map(it=>({d:caDate,it}))).filter(x=>inScope(x.it,caScope));
   $("caList").innerHTML=caShown.map((x,n)=>{const it=x.it,k=caKey(x),qa=it.qa||[],m=t=>markKeys(t,it.hl),cnt=[it.points.length?"માહિતી "+it.points.length:"",it.gk.length?"GK "+it.gk.length:"",qa.length?"One Liner "+qa.length:""].filter(Boolean);return`<article class="news" id="n${n}">
-    ${artPanel(it.cat)}
-    <div class="nh"><span class="pill s-${it.scope}">${SNAME[it.scope]}</span>${it.top?`<span class="pill imp">${STAR}અતિ મહત્વનું</span>`:""}${caSavedOnly?`<span class="small">${esc(dLabel(x.d))}</span>`:""}<button class="bm" data-n="${n}" aria-pressed="${!!S.saved[k]}" aria-label="સેવ કરો">${BM}</button></div>
-    <h3>${esc(it.title)}</h3><p class="lead">${m(it.news)}</p>
+    ${artHead(it,`<span class="pill">${SNAME[it.scope]}</span>${it.top?`<span class="pill imp">${STAR}અતિ મહત્વનું</span>`:""}${caSavedOnly?`<span class="pill">${esc(dLabel(x.d))}</span>`:""}`,`<button class="bm" data-n="${n}" aria-pressed="${!!S.saved[k]}" aria-label="સેવ કરો">${BM}</button>`)}
+    <ul class="lead">${sentences(it.news).map(p=>`<li>${m(p)}</li>`).join("")}</ul>
     ${cnt.length?`<details class="more" data-k="${esc(k)}"${caOpen.has(k)?" open":""}><summary><b></b><span>${cnt.join(" · ")}</span></summary>
     ${it.points.length?`<h4>મહત્વની માહિતી</h4><ul class="pts">${it.points.map(p=>`<li>${m(p)}</li>`).join("")}</ul>`:""}
     ${it.gk.length?`<div class="gkbox"><h4>સંબંધિત GK</h4><ul>${it.gk.map(p=>`<li>${m(p)}</li>`).join("")}</ul></div>`:""}
