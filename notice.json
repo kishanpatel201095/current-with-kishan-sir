@@ -10,5 +10,16 @@
   "btn": "નવી ગેમ રમો",
   "go": "games",
   "until": "2027-01-05"
+ },
+ "review": {
+  "link": "https://play.google.com/store/apps/details?id=com.teachingkishan.current",
+  "title": "એપ ઉપયોગી લાગી? ⭐",
+  "lines": [
+   "Play Store પર તમારો અભિપ્રાય આપો",
+   "તમારા સૂચનથી એપ વધુ સારી બનશે"
+  ],
+  "days": 3,
+  "gap": 15,
+  "max": 3
  }
 }
