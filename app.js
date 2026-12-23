@@ -69,7 +69,7 @@ function normPdf(d){
   if(!d)return null;
   const ok=f=>/^pdf\/[\w.-]+\.pdf$/.test(f||"");
   return{daily:(Array.isArray(d.daily)?d.daily:[]).filter(x=>x&&isISO(x.date)&&ok(x.file)).map(x=>({date:x.date,file:x.file,n:+x.n||0})).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,50),
-    monthly:(Array.isArray(d.monthly)?d.monthly:[]).filter(x=>x&&/^\d{4}-\d{2}$/.test(x.month||"")&&ok(x.file)).map(x=>({month:x.month,file:x.file,n:+x.n||0})).sort((a,b)=>b.month.localeCompare(a.month)).slice(0,12)};
+    monthly:(Array.isArray(d.monthly)?d.monthly:[]).filter(x=>x&&/^\d{4}-\d{2}$/.test(x.month||"")&&ok(x.file)).map(x=>({month:x.month,file:x.file,n:+x.n||0,note:str(x.note).slice(0,60)})).sort((a,b)=>b.month.localeCompare(a.month)).slice(0,12)};
 }
 const caDates=()=>Object.keys(CA).filter(isISO).sort().reverse();
 const inScope=(it,s)=>s==="world"||it.scope===s||(s==="india"&&it.scope==="gujarat");
@@ -241,7 +241,7 @@ const mName=m=>{const[y,mo]=m.split("-").map(Number);return new Date(y,mo-1,1).t
 function renderPdf(){
   $("fTabs").innerHTML=[["daily","દૈનિક PDF",PDFX.daily.length],["monthly","માસિક PDF",PDFX.monthly.length]].map(([k,n,c])=>`<button data-s="${k==="daily"?"world":"india"}" data-t="${k}" aria-pressed="${k===fTab}">${n}<b>${c}</b></button>`).join("");
   const list=fTab==="daily"?PDFX.daily.map(p=>[gDate(p.date)+" · કરંટ અફેર્સ",p]):PDFX.monthly.map(p=>[mName(p.month)+" · માસિક કરંટ અફેર્સ",p]);
-  $("fList").innerHTML=list.map(([t,p])=>`<div class="rowc"><span class="pdfi">PDF</span><div style="flex:1"><b>${esc(t)}</b>${p.n?`<div class="small">${p.n} સમાચાર</div>`:""}</div><a class="btn sm" href="${esc(BASE()+p.file)}" target="_blank" rel="noopener" download>Download</a></div>`).join("")
+  $("fList").innerHTML=list.map(([t,p])=>`<div class="rowc"><span class="pdfi">PDF</span><div style="flex:1"><b>${esc(t)}</b>${p.note||p.n?`<div class="small">${p.note?esc(p.note):p.n+" સમાચાર"}</div>`:""}</div><a class="btn sm" href="${esc(BASE()+p.file)}" target="_blank" rel="noopener" download>Download</a></div>`).join("")
     ||`<p class="box">${fTab==="daily"?"રોજ સવારે તે દિવસના કરંટ અફેર્સની PDF અહીં આપમેળે આવી જશે.":"મહિનો પૂરો થાય એટલે આખા મહિનાની PDF અહીં આપમેળે આવી જશે."}</p>`;
   const o=allPdfs();
   $("fOtherH").hidden=$("fOther").hidden=!o.length;
