@@ -1,7 +1,7 @@
 // Current With Kishan Sir app content. Replace or extend these lists; the app reads everything from TK.
 const TK = {
-  // Link students share with friends (later: the Play Store link), and the channel page opened by "આજનો વિડિયો જુઓ".
-  SHARE_URL: "https://current.teachingkishan.com",
+  // Link students share with friends (the Play Store page), and the channel page opened by "આજનો વિડિયો જુઓ".
+  SHARE_URL: "https://play.google.com/store/apps/details?id=com.teachingkishan.current",
   YT_URL: "https://www.youtube.com/@currentwithkishansir/videos",
   // Social media screen. kind = icon and colour: whatsapp, telegram, instagram, youtube, facebook, app.
   social: [
