@@ -24,7 +24,7 @@ function defaults(){
   for(const k of["week","done","log"])if(!P[k]||typeof P[k]!=="object"||Array.isArray(P[k]))P[k]={};
   for(let d=0;d<7;d++)P.week[d]=(Array.isArray(P.week[d])?P.week[d]:[]).filter(x=>x&&typeof x.sub==="string"&&x.min>0);
   const cut=addDays(-60);for(const k of["done","log"])for(const d of Object.keys(P[k]))if(d<cut)delete P[k][d];
-  S.game=Object.assign({tl:0,rf:0,mm:0,tp:0,sm:0},S.game);
+  S.game=Object.assign({tl:0,rf:0,mm:0,tp:0,sm:0,ch:0,wh:0,mp:0,od:0,so:0,wdn:0},S.game);
   for(const k of["papers","wrong","okq","saved"])S[k]=S[k]||{};
   for(const k of["pdfs","history","days"])if(!Array.isArray(S[k]))S[k]=[];
 }
@@ -108,7 +108,7 @@ async function loadOnline(){
   const u=normUpd(upd);if(u){UPD=u;cache("_upd",u)}
   const p=normPdf(pdf);if(p){PDFX=p;cache("_pdf",p)}
   ready=true;
-  if(!Q&&RENDER[view()])RENDER[view()]();
+  if(!Q&&view()!=="games"&&RENDER[view()])RENDER[view()]();
 }
 
 /* ---------- the day's test ---------- */
@@ -454,13 +454,17 @@ function planAct(act){
 /* ---------- games ---------- */
 let tl=[],tlDone=false,rf=null,rfT=null;
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
-function gPanel(p){for(const id of["gMenu","gTlBox","gRfBox","gMmBox","gTpBox","gSmBox"])$(id).hidden=id!==p;window.scrollTo(0,0)}
+function gPanel(p){for(const id of["gMenu","gTlBox","gRfBox","gMmBox","gTpBox","gSmBox","g6Box"])$(id).hidden=id!==p;$("games").classList.toggle("ing",p==="g6Box");window.scrollTo(0,0)}
 function renderGames(){
   clearInterval(rfT);
   $("gTlBest").textContent=S.game.tl+" રાઉન્ડ પૂરા સાચા";$("gRfBest").textContent="શ્રેષ્ઠ સ્કોર "+S.game.rf;
   $("gMmBest").textContent=S.game.mm?"રેકોર્ડ: "+S.game.mm+" ચાલ":"હજુ રમ્યા નથી";
   $("gTpBest").textContent="શ્રેષ્ઠ: લેવલ "+S.game.tp+" / 10";$("gSmBest").textContent="શ્રેષ્ઠ સ્કોર "+S.game.sm;
-  gPanel("gMenu");
+  const g=S.game,wd=g.wd&&g.wd.d===today()&&Array.isArray(g.wd.g)?g.wd.g:[];
+  $("gChBest").textContent=g.ch?g.ch+" ચેલેન્જ રમ્યા":"હજુ રમ્યા નથી";$("gWhBest").textContent="શ્રેષ્ઠ સ્કોર "+g.wh+" / 250";
+  for(const[id,k]of[["gMpBest","mp"],["gOdBest","od"],["gSoBest","so"]])$(id).textContent="શ્રેષ્ઠ સ્કોર "+g[k]+" / 10";
+  $("gWdBest").textContent=GM().word&&wd.length&&(wd.length>5||wd[wd.length-1].join("")===wToday().a.join(""))?"આજનો શબ્દ રમાઈ ગયો":"આજનો શબ્દ બાકી છે";
+  g6=null;loadPacks();gPanel("gMenu");
 }
 function tlNew(){tl=shuffle(TK.events).slice(0,5);tlDone=false;$("tlMsg").textContent="";tlDraw()}
 function tlDraw(){
@@ -474,7 +478,7 @@ function tlCheck(){
   if(n===tl.length){S.game.tl++;save();$("tlMsg").textContent="શાબાશ! આખો ક્રમ સાચો."}
   else $("tlMsg").textContent=n+"/"+tl.length+" ઘટના સાચી જગ્યાએ. સાચો ક્રમ: "+right.map(e=>e[0]).join(" → ");
 }
-function rfMake(){const q=rnd(TK.bank),t=Math.random()<.5,w=q.options.filter((_,i)=>i!==q.answer);return{q:q.q,a:t?q.options[q.answer]:rnd(w),t,fix:q.options[q.answer]}}
+function rfMake(){const q=rnd(gpool()),t=Math.random()<.5,w=q.options.filter((_,i)=>i!==q.answer);return{q:q.q,a:t?q.options[q.answer]:rnd(w),t,fix:q.options[q.answer]}}
 function rfDraw(){$("rfTime").textContent=rf.left;$("rfScore").textContent=rf.score;$("rfQ").textContent=rf.cur.q;$("rfA").textContent=rf.cur.a}
 function rfStart(){
   clearInterval(rfT);rf={left:60,score:0,n:0,cur:rfMake()};
@@ -496,7 +500,7 @@ function rfEnd(){
 /* જોડી મેળવો (memory match) */
 let mm=null;
 function mmNew(){
-  const ps=shuffle(TK.pairs).slice(0,6);
+  const seen=new Set(),ps=shuffle(TK.pairs).filter(p=>!seen.has(p[1])&&seen.add(p[1])).slice(0,6);
   mm={cards:shuffle(ps.flatMap((p,i)=>[{k:i,t:p[0]},{k:i,t:p[1]}])),open:[],done:[],moves:0,lock:false};
   $("mmMsg").textContent="";mmDraw();
 }
@@ -517,9 +521,165 @@ function mmPick(i){
   mmDraw();
 }
 
+/* ---------- six more games (content: games.js) ----------
+   All six draw into #g6. Each has draw() (returns HTML) and tap(action, element). */
+const GM=()=>TK.games||{},GLINK="https://current.teachingkishan.com/";
+let g6=null;
+const gpool=()=>{const p=Object.values(PACK).flat();return p.length?p.concat(TK.bank.filter(q=>!PACK[q.sub])):TK.bank};
+const rngOf=n=>()=>{n=(n+0x6D2B79F5)|0;let t=Math.imul(n^n>>>15,1|n);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const mix=(a,r)=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const gBest=(k,v)=>{const old=S.game[k]||0,b=v>old;if(b){S.game[k]=v;save()}return b&&old>0};
+const gDots=(n,i,res)=>`<div class="gdots" style="grid-template-columns:repeat(${n},minmax(0,1fr))" role="img" aria-label="${Math.min(i+1,n)} / ${n}">${[...Array(n)].map((_,k)=>`<i class="${res[k]===true?"on":res[k]===false?"no":k===i?"cur":""}"></i>`).join("")}</div>`;
+const gBtns=(again,share)=>`<div class="row">${again?`<button data-a="again">${again}</button>`:""}${share?`<button class="wa" data-a="share">${SH}WhatsApp પર મોકલો</button>`:""}<button class="ghost" data-a="menu">ગેમ ઝોન</button></div>`;
+const gEnd=(big,line,best,again="ફરી રમો")=>`<div class="gend"><b>${big}</b><p>${line}</p>${best?"<em>નવો રેકોર્ડ!</em>":""}</div>${gBtns(again,true)}`;
+const gHead=(t,s)=>`<h2 class="gh">${t}</h2>${s?`<p class="small">${s}</p>`:""}`;
+const gOpts=(o,ans,pick)=>`<div class="opts gopts">${o.map((v,k)=>`<button data-a="o" data-k="${k}" class="${pick==null?"":k===ans?"ok":k===pick?"bad":""}" ${pick==null?"":"disabled"}><span>${L[k]}</span>${esc(v)}</button>`).join("")}</div>`;
+const gWord=(n,t)=>n>=t*.8?"જોરદાર! ખૂબ સરસ તૈયારી.":n>=t*.5?"સારું! થોડી વધુ પ્રેક્ટિસ કરો.":"હિંમત રાખો, ફરી રમશો તો યાદ રહી જશે.";
+const gShareScore=(name,sc)=>waShare("🎮 "+name+" ગેમમાં મારો સ્કોર: *"+sc+"*\nતમે પણ રમો. ગેમ ઝોન, Current With Kishan Sir app માં:");
+function gOpen(k){g6={k};const g=GAMES[k];if(!Object.keys(GM()).length)return toast("ગેમ લોડ થઈ નથી. ઇન્ટરનેટ ચાલુ કરીને app ફરી ખોલો.");gPanel("g6Box");g.start();gDraw()}
+function gDraw(top){$("g6").innerHTML=GAMES[g6.k].draw();if(top)return window.scrollTo(0,0);const n=$("g6").querySelector(".go[data-a=next]");if(n)n.scrollIntoView({block:"nearest"})}
+
+/* મિત્રને ચેલેન્જ: a 5-letter code. The first 4 letters pick the same 10 questions on every phone, the 5th carries the sender's score. */
+const CH_A="23456789ABCDEFGHJKMNPQRSTUVWXYZ",CH_S=["બંધારણ","ભારતનો ઇતિહાસ","સાંસ્કૃતિક વારસો","વિજ્ઞાન અને ટેકનોલોજી"],CH_N=250;
+const chSum=c=>[...c.slice(0,4)].reduce((a,x,i)=>a+CH_A.indexOf(x)*(i+3),0);
+const chCode=(seed,score)=>seed+CH_A[(chSum(seed)+score)%31];
+function chRead(c){c=String(c||"").toUpperCase().replace(/[^A-Z0-9]/g,"");if(c.length!==5||[...c].some(x=>!CH_A.includes(x)))return null;const s=((CH_A.indexOf(c[4])-chSum(c))%31+31)%31;return s>10?null:{seed:c.slice(0,4),score:s}}
+function chQs(seed){
+  if(CH_S.some(s=>!PACK[s]||PACK[s].length<CH_N))return null;
+  const r=rngOf([...seed].reduce((a,x)=>a*31+CH_A.indexOf(x),7)),set=new Set();
+  while(set.size<10)set.add(Math.floor(r()*CH_S.length*CH_N));
+  return[...set].map(n=>PACK[CH_S[Math.floor(n/CH_N)]][n%CH_N]);
+}
+async function chPlay(seed,friend){
+  if(!chQs(seed)){g6={k:"ch",st:"wait"};gDraw();packAt=0;await loadPacks();for(let i=0;i<40&&packBusy;i++)await new Promise(r=>setTimeout(r,250))}
+  if(!g6||g6.k!=="ch")return;
+  const qs=chQs(seed);
+  if(!qs){g6={k:"ch",st:"menu",msg:"પ્રશ્નો લોડ ન થયા. ઇન્ટરનેટ ચાલુ કરીને ફરી પ્રયાસ કરો."};return gDraw()}
+  g6={k:"ch",st:"play",seed,friend,qs,i:0,res:[],pick:null};gDraw(1);
+}
+
+const wDays=()=>Math.round((pDate(today())-pDate("2026-12-24"))/864e5);
+function wToday(){const W=GM().word,n=W.length,d=wDays(),i=((d*37+11)%n+n)%n,[a,cat,hint]=W[i],r=rngOf(d*7919+5),set=new Set(a);
+  for(const x of mix(W.flatMap(w=>w[0]),r)){if(set.size>=12)break;set.add(x)}
+  return{a,cat,hint,tiles:mix([...set],r)}}
+function wMark(g,a){const m=g.map((x,i)=>x===a[i]?2:0),left=a.filter((x,i)=>g[i]!==x);g.forEach((x,i)=>{if(m[i])return;const j=left.indexOf(x);if(j>=0){m[i]=1;left.splice(j,1)}});return m}
+
+const GAMES={
+ch:{
+  start(){g6.st="menu";loadPacks()},
+  draw(){const g=g6;
+    if(g.st==="wait")return gHead("મિત્રને ચેલેન્જ")+`<p class="note">પ્રશ્નો લોડ થઈ રહ્યા છે…</p>`;
+    if(g.st==="menu")return gHead("મિત્રને ચેલેન્જ","10 પ્રશ્નો રમો અને WhatsApp પર મોકલો. તમારા મિત્રને એ જ 10 પ્રશ્નો અને તમારો સ્કોર દેખાશે.")
+      +`<button class="go" data-a="new" style="margin-top:16px">નવી ચેલેન્જ શરૂ કરો</button>
+      <div class="box" style="margin-top:18px"><label for="chIn" style="font-weight:600">મિત્રએ કોડ મોકલ્યો છે?</label><div class="chrow"><input id="chIn" maxlength="7" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="જેમ કે 7KQ2M"><button data-a="code">રમો</button></div></div>
+      <p class="note bad-t" role="status">${esc(g.msg||"")}</p>`+gBtns();
+    if(g.st==="play"){const q=g.qs[g.i],p=g.pick;
+      return`<p class="small" style="margin:14px 0 0">${g.friend==null?"તમારી નવી ચેલેન્જ":"મિત્રનો સ્કોર: <b>"+g.friend+" / 10</b>. હવે તમારો વારો!"}</p>${gDots(10,g.i,g.res)}<p class="small" style="margin:8px 0 0">પ્રશ્ન ${g.i+1} / 10 · ${esc(q.sub)}</p><div class="q">${esc(q.q)}</div>${gOpts(q.options,q.answer,p)}
+      ${p==null?"":`<p class="note ${p===q.answer?"ok-t":"bad-t"}" role="status"><b>${p===q.answer?"સાચું!":"ખોટું."}</b> ${esc(q.exp)}</p><button class="go" data-a="next">${g.i<9?"આગળનો પ્રશ્ન":"પરિણામ જુઓ"}</button>`}`}
+    const n=g.res.filter(Boolean).length,f=g.friend;
+    return gHead("મિત્રને ચેલેન્જ")+(f==null?"":`<div class="gvs"><div><b>${n}</b>તમે</div><i>VS</i><div><b>${f}</b>તમારો મિત્ર</div></div>`)
+      +`<div class="gend">${f==null?`<b>${n} / 10</b>`:""}<p>${f==null?"હવે આ ચેલેન્જ મિત્રને મોકલો અને જુઓ કોણ જીતે છે.":n>f?"તમે જીત્યા! 🏆":n===f?"બંને સરખા! ફરી એક ચેલેન્જ થઈ જાય.":"આ વખતે મિત્ર જીત્યો. નવી ચેલેન્જ મોકલો!"}</p></div>
+      <button class="go wa" data-a="share">${SH}${f==null?"મિત્રને ચેલેન્જ મોકલો":"મારો સ્કોર મોકલો"}</button><p class="small" style="text-align:center;margin-top:12px">ચેલેન્જ કોડ: <b class="gcode">${chCode(g.seed,n)}</b></p>`+gBtns("નવી ચેલેન્જ")},
+  tap(a,b){const g=g6;
+    if(a==="new"||a==="again")return chPlay([...Array(4)].map(()=>rnd([...CH_A])).join(""),null);
+    if(a==="code"){const c=chRead($("chIn").value);if(!c){g.msg="કોડ ખોટો છે. મિત્રના મેસેજમાંથી 5 અક્ષરનો કોડ ફરી લખો.";return gDraw()}return chPlay(c.seed,c.score)}
+    if(a==="o"){g.pick=+b.dataset.k;g.res[g.i]=g.pick===g.qs[g.i].answer;gDraw()}
+    if(a==="next"){g.pick=null;g.i++;if(g.i>9){g.st="end";S.game.ch=(S.game.ch||0)+1;save()}gDraw(1)}
+    if(a==="share"){const n=g.res.filter(Boolean).length,c=chCode(g.seed,n);
+      waShare("🎯 *મારી ચેલેન્જ સ્વીકારશો?*\n10 પ્રશ્નોમાં મારો સ્કોર: *"+n+"/10*\nતમે આનાથી વધુ લાવી શકશો?\n\nએ જ 10 પ્રશ્નો અહીં રમો:\n"+GLINK+"?g="+c+"#games\n\nઅથવા app માં ગેમ ઝોન > મિત્રને ચેલેન્જ ખોલીને કોડ લખો: *"+c+"*\n\nCurrent With Kishan Sir app:")}}
+},
+wh:{
+  start(){Object.assign(g6,{list:shuffle(GM().who).slice(0,5),i:0,pts:0,res:[]});this.next()},
+  next(){const g=g6,w=g.list[g.i];g.n=1;g.pick=null;g.o=shuffle([w[1],...w[2]]);g.ans=g.o.indexOf(w[1])},
+  draw(){const g=g6;
+    if(g.i>4)return gHead("હું કોણ?")+gEnd(g.pts+" / 250",gWord(g.pts,250),g.best);
+    const w=g.list[g.i],p=g.pick,v=60-g.n*10;
+    return`<div class="gtop"><div><b>${g.pts}</b><span class="small">પોઇન્ટ</span></div><div><b>${p==null?v:g.res[g.i]?v:0}</b><span class="small">${p==null?"હમણાં સાચું તો મળે":"આ વખતે મળ્યા"}</span></div></div>${gDots(5,g.i,g.res)}
+    <h2 class="gh">હું કોણ? <span class="pill">${esc(w[0])}</span></h2><ol class="gcl">${w[3].slice(0,p==null?g.n:5).map(c=>`<li>${esc(c)}</li>`).join("")}</ol>
+    ${p==null&&g.n<5?`<button class="ghost gw" data-a="clue">બીજો સંકેત (${v-10} પોઇન્ટ રહેશે)</button>`:""}${gOpts(g.o,g.ans,p)}
+    ${p==null?"":`<p class="note ${g.res[g.i]?"ok-t":"bad-t"}" role="status"><b>${g.res[g.i]?"સાચું! +"+v+" પોઇન્ટ":"ખોટું. સાચો જવાબ: "+esc(w[1])}</b></p><button class="go" data-a="next">${g.i<4?"આગળ":"પરિણામ જુઓ"}</button>`}`},
+  tap(a,b){const g=g6;
+    if(a==="clue")g.n=Math.min(5,g.n+1);
+    if(a==="o"){g.pick=+b.dataset.k;const ok=g.pick===g.ans;g.res[g.i]=ok;if(ok)g.pts+=60-g.n*10}
+    if(a==="next"){g.i++;if(g.i>4)g.best=gBest("wh",g.pts);else this.next();return gDraw(1)}
+    if(a==="again"){this.start();return gDraw(1)}
+    if(a==="share")return gShareScore("હું કોણ?",g.pts+"/250");
+    gDraw()}
+},
+mp:{
+  start(){g6.mode=g6.mode||"name";g6.big=!!g6.big;this.reset()},
+  reset(){Object.assign(g6,{qs:shuffle(GM().map.map((_,i)=>i)).slice(0,10),i:0,res:[],bad:[],done:false,sel:null})},
+  draw(){const g=g6,M=GM().map,end=g.i>9,t=g.qs[g.i],m=g.mode;let msg="",cls="";
+    if(m==="learn"){const s=g.sel==null?null:M[g.sel];msg=s?`<b>${esc(s[0])}</b><br>મુખ્ય મથક: ${esc(s[1])}<br>જાણીતું: ${esc(s[2])}`:"કોઈ પણ જિલ્લાને અડો, તેની માહિતી દેખાશે."}
+    else if(!end){if(g.done){cls=g.res[g.i]?"ok-t":"bad-t";msg=(g.res[g.i]?"<b>સાચું!</b> ":"<b>આ રહ્યો "+esc(M[t][0])+".</b> ")+`મુખ્ય મથક: ${esc(M[t][1])}. જાણીતું: ${esc(M[t][2])}.`}
+      else if(g.bad.length){cls="bad-t";msg=`એ ${esc(M[g.bad[0]][0])} છે. હજુ એક તક છે.`}}
+    const seg=`<div class="seg" role="group" aria-label="રમવાની રીત">${[["name","જિલ્લો શોધો"],["clue","સ્થળ શોધો"],["learn","શીખો"]].map(([k,n])=>`<button data-a="mode" data-k="${k}" aria-pressed="${m===k}">${n}</button>`).join("")}</div>`;
+    if(m!=="learn"&&end)return seg+gHead("ગુજરાતનો નકશો")+gEnd(g.res.filter(Boolean).length+" / 10",gWord(g.res.filter(Boolean).length,10),g.best);
+    const ask=m==="learn"?"":`${gDots(10,g.i,g.res)}<div class="gask"><span class="small">${m==="name"?"આ જિલ્લો નકશામાં ક્યાં છે?":"આ કયા જિલ્લામાં છે?"}</span><b>${esc(m==="name"?M[t][0]:M[t][2])}</b></div>`;
+    return seg+ask+`<div class="gmap${g.big?" big":""}"><svg viewBox="-3 -3 606 ${GM().mapH+6}" role="group" aria-label="ગુજરાતના જિલ્લાનો નકશો">${M.map((d,i)=>`<path data-a="d" data-k="${i}" d="${d[3]}" class="${m==="learn"?(g.sel===i?"sel":""):g.done&&i===t?"ok":g.bad.includes(i)?"no":""}" tabindex="0" role="button" aria-label="જિલ્લો ${i+1}"/>`).join("")}</svg></div>
+    <p class="note ${cls}" role="status" style="min-height:3.2em">${msg}</p>${g.done&&m!=="learn"?`<button class="go" data-a="next">${g.i<9?"આગળ":"પરિણામ જુઓ"}</button>`:""}
+    <div class="row"><button class="ghost" data-a="zoom">${g.big?"નકશો નાનો કરો":"નકશો મોટો કરો"}</button><button class="ghost" data-a="menu">ગેમ ઝોન</button></div><p class="small" style="margin-top:12px">34 જિલ્લા. નકશો રમવા માટે સરળ બનાવેલો છે, માપસર નથી.</p>`},
+  tap(a,b){const g=g6,box=document.querySelector(".gmap"),pos=box?[box.scrollLeft,box.scrollTop]:null;
+    if(a==="mode"){g.mode=b.dataset.k;this.reset()}
+    if(a==="zoom"){g.big=!g.big;gDraw();const x=document.querySelector(".gmap");if(g.big&&x)x.scrollLeft=(x.scrollWidth-x.clientWidth)*.8;return}
+    if(a==="d"){const i=+b.dataset.k;
+      if(g.mode==="learn")g.sel=i;
+      else{if(g.done||g.bad.includes(i))return;
+        if(i===g.qs[g.i]){g.done=true;g.res[g.i]=!g.bad.length}else{g.bad.push(i);if(g.bad.length>1){g.done=true;g.res[g.i]=false}}}}
+    if(a==="next"){g.i++;g.bad=[];g.done=false;if(g.i>9)g.best=gBest("mp",g.res.filter(Boolean).length)}
+    if(a==="again")this.reset();
+    if(a==="share")return gShareScore("ગુજરાતનો નકશો",g.res.filter(Boolean).length+"/10");
+    gDraw();const x=document.querySelector(".gmap");if(x&&pos)[x.scrollLeft,x.scrollTop]=pos}
+},
+od:{
+  start(){Object.assign(g6,{list:shuffle(GM().odd).slice(0,10).map(([o,k,r])=>{const s=shuffle(o);return{o:s,ans:s.indexOf(o[k]),r}}),i:0,res:[],pick:null})},
+  draw(){const g=g6,n=g.res.filter(Boolean).length;
+    if(g.i>9)return gHead("કયું અલગ છે?")+gEnd(n+" / 10",gWord(n,10),g.best);
+    const q=g.list[g.i],p=g.pick;
+    return gHead("કયું અલગ છે?","ત્રણમાં કંઈક સરખું છે. જે અલગ પડે તેને દબાવો.")+gDots(10,g.i,g.res)+`<div class="gfour">${q.o.map((v,k)=>`<button data-a="o" data-k="${k}" class="${p==null?"":k===q.ans?"ok":k===p?"bad":""}" ${p==null?"":"disabled"}>${esc(v)}</button>`).join("")}</div>
+    ${p==null?gBtns():`<p class="note ${p===q.ans?"ok-t":"bad-t"}" role="status"><b>${p===q.ans?"સાચું!":"ખોટું."}</b> ${esc(q.r)}</p><button class="go" data-a="next">${g.i<9?"આગળ":"પરિણામ જુઓ"}</button>`}`},
+  tap(a,b){const g=g6;
+    if(a==="o"){g.pick=+b.dataset.k;g.res[g.i]=g.pick===g.list[g.i].ans}
+    if(a==="next"){g.i++;g.pick=null;if(g.i>9)g.best=gBest("od",g.res.filter(Boolean).length)}
+    if(a==="again")this.start();
+    if(a==="share")return gShareScore("કયું અલગ છે?",g.res.filter(Boolean).length+"/10");
+    gDraw()}
+},
+so:{
+  start(){const A=GM().sort;let n;do n=Math.floor(Math.random()*A.length);while(A.length>1&&n===this.last);this.last=n;const s=A[n];
+    Object.assign(g6,{s,list:shuffle([...shuffle(s[3]).slice(0,5).map(x=>[x,0]),...shuffle(s[4]).slice(0,5).map(x=>[x,1])]),i:0,res:[],msg:"",cls:""})},
+  draw(){const g=g6,s=g.s,n=g.res.filter(Boolean).length,end=g.i>9;
+    const bins=`<div class="gbins">${[0,1].map(k=>`<div><button data-a="b" data-k="${k}" ${end?"disabled":""}>${esc(s[1+k])}</button><ul>${g.list.slice(0,g.i).map((x,i)=>x[1]===k?`<li class="${g.res[i]?"ok-t":"bad-t"}">${g.res[i]?"✓":"✗"} ${esc(x[0])}</li>`:"").join("")}</ul></div>`).join("")}</div>`;
+    return gHead(esc(s[0]),end?"":"ઉપર આવતા નામને નીચેના સાચા ખાનામાં મૂકો.")+gDots(10,g.i,g.res)
+      +(end?gEnd(n+" / 10",gWord(n,10),g.best,"નવો વિષય")+bins:`<div class="gitem" aria-live="polite">${esc(g.list[g.i][0])}</div><p class="note ${g.cls}" role="status" style="text-align:center;min-height:1.6em">${g.msg}</p>${bins}`+gBtns())},
+  tap(a,b){const g=g6;
+    if(a==="b"){const x=g.list[g.i],ok=+b.dataset.k===x[1];g.res[g.i]=ok;g.cls=ok?"ok-t":"bad-t";g.msg=ok?"સાચું!":esc(x[0])+": "+esc(g.s[1+x[1]]);g.i++;if(g.i>9)g.best=gBest("so",g.res.filter(Boolean).length)}
+    if(a==="again")this.start();
+    if(a==="share")return gShareScore("ખાનાં ભરો",g.res.filter(Boolean).length+"/10");
+    gDraw()}
+},
+wd:{
+  start(){g6.w=wToday();g6.cur=[];if(!S.game.wd||S.game.wd.d!==today()||!Array.isArray(S.game.wd.g)){S.game.wd={d:today(),g:[]};save()}},
+  over(){const gs=S.game.wd.g,a=g6.w.a.join("");return gs.some(x=>x.join("")===a)?1:gs.length>5?2:0},
+  draw(){const g=g6,w=g.w,gs=S.game.wd.g,n=w.a.length,ov=this.over(),st={};
+    for(const x of gs)wMark(x,w.a).forEach((m,i)=>{st[x[i]]=Math.max(st[x[i]]??-1,m)});
+    const rows=[...Array(6)].map((_,r)=>{const x=gs[r],m=x&&wMark(x,w.a);return`<div style="grid-template-columns:repeat(${n},minmax(0,64px))">${[...Array(n)].map((_,i)=>`<i class="${m?["w0","w1","w2"][m[i]]:r===gs.length&&!ov?"cur":""}">${esc(x?x[i]:r===gs.length?g.cur[i]||"":"")}</i>`).join("")}</div>`}).join("");
+    return gHead(`આજનો શબ્દ <span class="pill">${esc(w.cat)}</span>`,ov?"":`${n} અક્ષરનો શબ્દ 6 પ્રયાસમાં શોધો. <span class="wk"><s><i class="w2"></i>સાચી જગ્યા</s><s><i class="w1"></i>શબ્દમાં છે, જગ્યા બીજી</s><s><i class="w0"></i>શબ્દમાં નથી</s></span>`)
+      +`<div class="wrows">${rows}</div>`+(ov?`<div class="gend"><b>${esc(w.a.join(""))}</b><p>${esc(w.hint)}</p><em>${ov===1?gs.length+" પ્રયાસમાં શોધ્યો!":"આજે ન મળ્યો"}</em></div><p class="small" style="text-align:center">કાલે નવો શબ્દ આવશે. અત્યાર સુધી શોધેલા શબ્દ: ${S.game.wdn||0}</p>${gBtns("",true)}`
+      :`${gs.length>2?`<p class="note" style="text-align:center"><b>સંકેત:</b> ${esc(w.hint)}</p>`:""}<div class="wtiles">${w.tiles.map((t,i)=>`<button data-a="t" data-k="${i}" class="${st[t]==null?"":"w"+st[t]}" ${g.cur.length>=n?"disabled":""}>${esc(t)}</button>`).join("")}</div>
+      <div class="two"><button class="ghost" data-a="del" ${g.cur.length?"":"disabled"}>ભૂંસો</button><button data-a="chk" ${g.cur.length===n?"":"disabled"}>ચકાસો</button></div>${gBtns()}`)},
+  tap(a,b){const g=g6,w=g.w;
+    if(S.game.wd.d!==today())this.start();
+    if(a==="t"&&g.cur.length<w.a.length)g.cur.push(w.tiles[+b.dataset.k]);
+    if(a==="del")g.cur.pop();
+    if(a==="chk"&&g.cur.length===w.a.length&&!this.over()){S.game.wd.g.push(g.cur);g.cur=[];if(this.over()===1)S.game.wdn=(S.game.wdn||0)+1;save()}
+    if(a==="share"){const gs=S.game.wd.g;return waShare("🔤 *આજનો શબ્દ* ("+gDate(today())+")\n"+(this.over()===1?gs.length:"X")+"/6\n\n"+gs.map(x=>wMark(x,w.a).map(m=>["⬛","🟨","🟩"][m]).join("")).join("\n")+"\n\nતમે કેટલા પ્રયાસમાં શોધશો? ગેમ ઝોન, Current With Kishan Sir app માં:")}
+    gDraw()}
+}};
+
 /* ટોપર ચેલેન્જ (10 levels, one wrong answer ends, two lifelines) */
 let tp=null;
-function tpNew(){tp={qs:shuffle(TK.bank),i:0,lv:0,ff:true,sw:true,hide:[],over:false};$("tpMsg").textContent="";$("tpMsg").className="note";tpDraw()}
+function tpNew(){tp={qs:shuffle(gpool()),i:0,lv:0,ff:true,sw:true,hide:[],over:false};$("tpMsg").textContent="";$("tpMsg").className="note";tpDraw()}
 function tpDraw(){
   const q=tp.qs[tp.i];
   $("tpLv").innerHTML=[...Array(10)].map((_,k)=>`<i class="${k<tp.lv?"on":k===tp.lv&&!tp.over?"cur":""}"></i>`).join("");
@@ -681,6 +841,9 @@ $("rfAgain").addEventListener("click",rfStart);
 $("gMm").addEventListener("click",()=>{gPanel("gMmBox");mmNew()});
 $("gTp").addEventListener("click",()=>{gPanel("gTpBox");tpNew()});
 $("gSm").addEventListener("click",()=>{gPanel("gSmBox");smStart()});
+for(const k of["ch","wh","mp","od","so","wd"])$("g_"+k).addEventListener("click",()=>gOpen(k));
+$("g6").addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b||b.disabled||!g6)return;if(b.dataset.a==="menu")return renderGames();GAMES[g6.k].tap(b.dataset.a,b)});
+$("g6").addEventListener("keydown",e=>{if(e.target.id==="chIn"&&e.key==="Enter"){e.preventDefault();GAMES.ch.tap("code")}else if(e.target.tagName==="path"&&(e.key==="Enter"||e.key===" ")){e.preventDefault();GAMES.mp.tap("d",e.target)}});
 for(const b of document.querySelectorAll(".gback"))b.addEventListener("click",renderGames);
 onBtn("mmGrid",b=>mmPick(+b.dataset.i));
 $("mmNew").addEventListener("click",mmNew);
@@ -794,6 +957,8 @@ const RENDER={home:renderHome,ca:renderCA,bharti:renderBharti,updates:renderUpd,
 
 function boot(d){
   if(d&&d.Q&&!d.Q.done&&d.Q.qs){Q=d.Q;show("run");runTimer();if(Q&&!Q.done)renderQ()}else show(view());
+  const gc=chRead(new URLSearchParams(location.search).get("g"));
+  if(gc&&!Q){try{history.replaceState(null,"",location.pathname+"#games")}catch(e){}show("games");gPanel("g6Box");g6={k:"ch",st:"wait"};gDraw();chPlay(gc.seed,gc.score)}
   loadOnline();checkNotice();
   if(navigator.onLine===false)setTimeout(()=>toast("ઇન્ટરનેટ નથી. છેલ્લે આવેલી માહિતી દેખાશે."),2600);
 }

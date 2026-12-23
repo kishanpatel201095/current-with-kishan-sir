@@ -522,6 +522,32 @@ header .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
 .soc b{display:block;font-size:20px;line-height:1.2}.soc span{display:block;font-size:14px;opacity:.92;line-height:1.35}
 .soc>svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;opacity:.9}
 </style>
+<style>
+.gsec{margin:22px 0 0;font-size:20px}
+.gic{padding-inline-end:84px!important}.gic i{position:absolute;z-index:1;inset-inline-end:16px;top:18px;width:54px;height:54px;border-radius:17px;display:grid;place-items:center;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.35)}
+.gic svg{width:30px;height:30px;fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.gh{margin:16px 0 4px;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.gdots{display:grid;gap:5px;margin-top:12px}.gdots i{height:10px;border-radius:9px;background:var(--soft)}.gdots i.on{background:#16a34a}.gdots i.no{background:#dc2626}.gdots i.cur{background:linear-gradient(90deg,#ffc533,#ff7a00)}
+.gend{text-align:center;background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:var(--sh);padding:22px 18px;margin-top:14px}.gend>b{font-size:42px;line-height:1.15;color:var(--acc)}.gend p{margin:8px 0 0}.gend em{display:inline-block;margin-top:10px;font-style:normal;font-weight:600;background:var(--tint);color:var(--acc);border-radius:99px;padding:3px 16px}
+#g6 .go{margin-top:14px}#g6 .wa svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;margin-inline-end:8px}
+.gw{width:100%;margin-top:12px}.gcode{font-size:22px;letter-spacing:3px;color:var(--acc)}
+.chrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;margin-top:8px}.chrow input{text-transform:uppercase;letter-spacing:2px;font-weight:600}.chrow input::placeholder{letter-spacing:0;text-transform:none;font-weight:400}
+.gvs{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;margin-top:14px;text-align:center}.gvs div{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--sh);padding:14px}.gvs b{display:block;font-size:44px;line-height:1;color:var(--acc)}.gvs i{font-style:normal;font-weight:700;color:var(--mute)}
+.gcl{list-style:none;padding:0;margin:8px 0 0;counter-reset:c}.gcl li{counter-increment:c;display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;align-items:start;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 12px;margin-top:8px}.gcl li::before{content:counter(c);width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#0f766e;color:#fff;font-weight:600;font-size:15px}
+.gask{margin-top:12px;background:linear-gradient(135deg,#0369a1,#0284c7);color:#fff;border-radius:18px;padding:12px 16px}.gask .small{color:#fff;opacity:.92}.gask b{display:block;font-size:23px;line-height:1.25}
+.gmap{margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--sh);padding:8px;overflow:auto;-webkit-overflow-scrolling:touch}.gmap svg{display:block;width:100%;height:auto}.gmap.big svg{width:215%}
+.gmap path{fill:light-dark(#cfe3fb,#27407f);stroke:light-dark(#fff,#0b1233);stroke-width:1.6;stroke-linejoin:round;cursor:pointer;outline:none}.gmap path:focus-visible{stroke:var(--saf);stroke-width:4}.gmap path.ok,.gmap path.sel{fill:#16a34a}.gmap path.no{fill:#dc2626}
+.gfour{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}.gfour button,.gfour button:active:not(:disabled){min-height:104px;padding:10px;font-size:18px;line-height:1.3;background:var(--card);color:var(--ink);border:2px solid var(--line);box-shadow:0 4px 0 var(--line)}.gfour button:disabled{opacity:1}
+.gfour .ok{border-color:var(--ok)!important;background:color-mix(in srgb,var(--ok) 18%,var(--card))!important}.gfour .bad{border-color:var(--bad)!important;background:color-mix(in srgb,var(--bad) 16%,var(--card))!important}
+.gitem{margin-top:14px;text-align:center;font-size:25px;font-weight:700;line-height:1.3;border-radius:22px;padding:22px 14px;background:var(--tint);color:var(--acc);min-height:88px;display:grid;place-items:center}
+.gbins{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:6px}.gbins button,.gbins button:active:not(:disabled){width:100%;min-height:76px;padding:8px;line-height:1.25;background:linear-gradient(135deg,#4d7c0f,#5f9310);box-shadow:0 4px 0 #365314}.gbins div:last-child button,.gbins div:last-child button:active:not(:disabled){background:linear-gradient(135deg,#a21caf,#c026d3);box-shadow:0 4px 0 #701a75}.gbins button:disabled{opacity:1}
+.gbins ul{list-style:none;padding:0;margin:10px 0 0;font-size:15px;line-height:1.35}.gbins li{padding:4px 0}
+.wrows{display:grid;gap:7px;margin-top:14px}.wrows div{display:grid;gap:7px;justify-content:center}.wrows i{font-style:normal;font-weight:700;font-size:21px;height:50px;display:grid;place-items:center;border-radius:12px;border:2px solid var(--line);background:var(--card)}.wrows i.cur{border-color:var(--saf)}
+.w2{background:#15803d!important;border-color:#15803d!important;color:#fff!important}.w1{background:#b45309!important;border-color:#b45309!important;color:#fff!important}.w0{background:#64748b!important;border-color:#64748b!important;color:#fff!important}
+.wk{display:flex;flex-wrap:wrap;gap:2px 14px;margin-top:6px}.wk s{text-decoration:none;white-space:nowrap}.wk i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-inline-end:5px}
+#games.ing .band{display:none}.gopts{margin-top:14px}#g6 .go{scroll-margin-bottom:120px}#g6 .seg button[aria-pressed=true]{background:linear-gradient(135deg,#0369a1,#0284c7);color:#fff}
+.wtiles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:16px}.wtiles button,.wtiles button:active:not(:disabled){min-height:52px;padding:0;font-size:19px;border-radius:13px;background:var(--soft);color:var(--ink);box-shadow:0 3px 0 var(--line)}.wtiles button:disabled{opacity:.75}
+</style>
 <main id="social" hidden>
   <section class="band"><div class="wrap"><h1>સોશિયલ મીડિયા</h1><p>Kishan Sir સાથે જોડાઓ: રોજના અપડેટ, વિડિયો અને PDF માટે.</p></div></section>
   <div class="wrap">
@@ -535,12 +561,21 @@ header .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
   <section class="band"><div class="wrap"><h1>ગેમ ઝોન</h1><p>વાંચીને થાક લાગે ત્યારે રમો — રિવિઝન ચાલુ રહેશે.</p></div></section>
   <div class="wrap">
     <div id="gMenu">
+      <h2 class="gsec">નવી ગેમ</h2>
+      <button class="gcard gic" id="g_ch" style="--g1:#be123c;--g2:#e11d48"><i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="3"/><circle cx="17" cy="8" r="3"/><path d="M2 19a5 5 0 0 1 10 0M12 19a5 5 0 0 1 10 0"/></svg></i><b>મિત્રને ચેલેન્જ</b><span>10 પ્રશ્નો રમો અને WhatsApp પર મોકલો. મિત્રને એ જ પ્રશ્નો અને તમારો સ્કોર દેખાશે.</span><em id="gChBest"></em></button>
+      <button class="gcard gic" id="g_wd" style="--g1:#6d28d9;--g2:#8b5cf6"><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.500" y="8" width="5.500" height="8" rx="1.200"/><rect x="9.250" y="8" width="5.500" height="8" rx="1.200"/><rect x="16" y="8" width="5.500" height="8" rx="1.200"/></svg></i><b>આજનો શબ્દ</b><span>રોજ એક નવો શબ્દ. 6 પ્રયાસમાં શોધી બતાવો.</span><em id="gWdBest"></em></button>
+      <button class="gcard gic" id="g_wh" style="--g1:#0f766e;--g2:#0d9488"><i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.300 9.500a2.800 2.800 0 1 1 3.700 2.700c-.7.3-1 .8-1 1.600M12 17h.01"/></svg></i><b>હું કોણ?</b><span>5 સંકેતમાંથી ઓળખો. જેટલા ઓછા સંકેત, તેટલા વધુ પોઇન્ટ.</span><em id="gWhBest"></em></button>
+      <button class="gcard gic" id="g_mp" style="--g1:#0369a1;--g2:#0284c7"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4L3 6.500V20l6-2.500 6 2.500 6-2.500V4l-6 2.500zM9 4v13.500M15 6.500V20"/></svg></i><b>ગુજરાતનો નકશો</b><span>34 જિલ્લા અને જાણીતાં સ્થળ નકશા પર શોધો.</span><em id="gMpBest"></em></button>
+      <button class="gcard gic" id="g_od" style="--g1:#b45309;--g2:#d97706"><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.500" y="3.500" width="7" height="7" rx="1.500"/><rect x="13.500" y="3.500" width="7" height="7" rx="1.500"/><rect x="3.500" y="13.500" width="7" height="7" rx="1.500"/><circle cx="17" cy="17" r="3.800"/></svg></i><b>કયું અલગ છે?</b><span>ચારમાંથી અલગ પડતું શોધો. રીઝનિંગ અને GK સાથે.</span><em id="gOdBest"></em></button>
+      <button class="gcard gic" id="g_so" style="--g1:#4d7c0f;--g2:#65a30d"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12v7h7v-7M13 12v7h7v-7M7.500 4v5M5.500 7l2 2 2-2M16.500 4v5M14.500 7l2 2 2-2"/></svg></i><b>ખાનાં ભરો</b><span>અધિકાર કે ફરજ? રવિ કે ખરીફ? સાચા ખાનામાં મૂકો.</span><em id="gSoBest"></em></button>
+      <h2 class="gsec">બીજી ગેમ</h2>
       <button class="gcard" id="gTp" style="--g1:#a21caf;--g2:#d946ef"><b>ટોપર ચેલેન્જ</b><span>10 લેવલ, એક ખોટો જવાબ અને ગેમ પૂરી. 50:50 અને "પ્રશ્ન બદલો" એમ બે લાઇફલાઇન.</span><em id="gTpBest"></em></button>
-      <button class="gcard" id="gMm" style="--g1:#1d4ed8;--g2:#3b82f6"><b>જોડી મેળવો</b><span>કાર્ડ ઉલટાવો અને સ્થળ સાથે તેની સાચી જોડી શોધો.</span><em id="gMmBest"></em></button>
+      <button class="gcard" id="gMm" style="--g1:#1d4ed8;--g2:#3b82f6"><b>જોડી મેળવો</b><span>કાર્ડ ઉલટાવો અને સ્થળ, પુસ્તક, નૃત્ય, નદી કે અનુચ્છેદની સાચી જોડી શોધો.</span><em id="gMmBest"></em></button>
       <button class="gcard" id="gSm" style="--g1:#15803d;--g2:#16a34a"><b>સ્પીડ મેથ</b><span>60 સેકન્ડમાં સરવાળા, ગુણાકાર, ટકા અને વર્ગના દાખલા.</span><em id="gSmBest"></em></button>
       <button class="gcard" id="gTl" style="--g1:#c2410c;--g2:#ea580c"><b>કાલક્રમ ગેમ</b><span>5 ઐતિહાસિક ઘટનાઓને જૂનીથી નવીના ક્રમમાં ગોઠવો.</span><em id="gTlBest"></em></button>
       <button class="gcard" id="gRf" style="--g1:#3730a3;--g2:#6366f1"><b>રેપિડ ફાયર: સાચું કે ખોટું</b><span>60 સેકન્ડમાં જેટલા બને એટલા જવાબ આપો.</span><em id="gRfBest"></em></button>
     </div>
+    <div id="g6Box" hidden><div id="g6"></div></div>
     <div id="gTpBox" hidden>
       <div id="tpLv"></div>
       <p class="small" id="tpNo" style="margin:8px 0 0"></p>
@@ -697,6 +732,7 @@ nav a[aria-current]::before{content:"";position:absolute;inset:0;border-radius:1
 
 <script>try{if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){})}catch(e){}</script>
 <script src="data.js"></script>
+<script src="games.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
