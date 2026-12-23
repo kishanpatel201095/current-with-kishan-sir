@@ -71,7 +71,8 @@ const CA_DAYS=5; // days of current affairs kept in the app; older ones are in t
 function normCA(d){
   if(!d||!Array.isArray(d.items))return null;
   const arr=x=>Array.isArray(x)?x.map(str).filter(Boolean).slice(0,6):[];
-  const items=d.items.filter(i=>i&&i.title&&i.news).slice(0,25).map(i=>({scope:SNAME[i.scope]?i.scope:"india",cat:str(i.cat),title:str(i.title),news:str(i.news),points:arr(i.points),gk:arr(i.gk)}));
+  const items=d.items.filter(i=>i&&i.title&&i.news).slice(0,25).map(i=>({scope:SNAME[i.scope]?i.scope:"india",cat:str(i.cat),title:str(i.title),news:str(i.news),points:arr(i.points),gk:arr(i.gk),top:i.top===true,hl:(Array.isArray(i.hl)?i.hl:[]).map(str).filter(h=>h.length>1).slice(0,14),
+    qa:(Array.isArray(i.qa)?i.qa:[]).filter(q=>Array.isArray(q)&&q[0]&&q[1]).slice(0,3).map(q=>[str(q[0]),str(q[1])])}));
   return items.length?{items}:null;
 }
 function normJobs(d){
@@ -214,6 +215,24 @@ const JART_KEYS=[
 const jobKind=j=>(JART_KEYS.find(([,re])=>re.test((j.org||"")+" "+(j.title||"")))||["office"])[0];
 const jobIcon=j=>{const a=JART[jobKind(j)];return`<span class="jic" style="--g1:${a[0]};--g2:${a[1]}"><svg viewBox="0 0 48 48" aria-hidden="true">${a[2]}</svg></span>`};
 const BM='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg>';
+/* Key names, dates and numbers ("hl" of an item) in colour. A phrase is not marked when it ends in the middle of a Gujarati letter. */
+function markKeys(t,hl){
+  const p=(hl||[]).slice().sort((a,b)=>b.length-a.length).map(h=>esc(h).replace(/[.*+?^${}()|[\]\\]/g,"\\$&"));
+  return p.length?esc(t).replace(new RegExp("("+p.join("|")+")(?![\\u0A81-\\u0A83\\u0ABC-\\u0ACD])","g"),'<span class="hl">$1</span>'):esc(t);
+}
+const STAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.600l2.900 6 6.500.900-4.800 4.500 1.200 6.500-5.800-3.200-5.800 3.200 1.200-6.500L2.600 9.500l6.500-.900z"/></svg>';
+let caOpen=new Set(),glAll=false;
+const caKey=x=>x.d+"|"+x.it.title;
+/* "એક નજરે": every story in one line. The most important ones first; the rest behind a button. */
+function renderGlance(){
+  const el=$("caGl"),all=caShown.map((x,n)=>({n,t:x.it.title,top:x.it.top}));
+  el.hidden=caSavedOnly||all.length<2;if(el.hidden){el.innerHTML="";return}
+  const top=all.filter(a=>a.top),rest=all.filter(a=>!a.top),lead=top.length?top:rest.slice(0,5),more=top.length?rest:rest.slice(5);
+  let no=0;
+  const row=a=>`<li><button data-g="${a.n}"><i class="${a.top?"st":""}">${++no&&a.top?STAR:no}</i><span>${esc(a.t)}</span></button></li>`;
+  el.innerHTML=`<h2>${caDate===today()?"આજના સમાચાર એક નજરે":"સમાચાર એક નજરે"}</h2>${top.length?`<p class="glh">અતિ મહત્વના ${top.length}</p>`:""}<ol>${lead.map(row).join("")}</ol>`
+    +(more.length?(glAll?`<p class="glh">બીજા ${more.length} સમાચાર</p><ol>${more.map(row).join("")}</ol>`:"")+`<button class="glm" data-m="1" aria-expanded="${glAll}">${glAll?"ઓછા બતાવો":"બીજા "+more.length+" સમાચાર પણ જુઓ"}</button>`:"");
+}
 function renderCA(){
   const dates=caDates();if(!dates.includes(caDate))caDate=dates[0]||"";
   $("caEmpty").hidden=!!caDate;$("caBody").hidden=!caDate;
@@ -223,12 +242,15 @@ function renderCA(){
   const all=CA[caDate].items;
   $("caScope").innerHTML=SCOPES.map(([k,n])=>`<button data-s="${k}" aria-pressed="${k===caScope}">${n}<b>${(caSavedOnly?Object.values(S.saved).map(x=>x.it):all).filter(i=>inScope(i,k)).length}</b></button>`).join("");
   caShown=(caSavedOnly?Object.values(S.saved):all.map(it=>({d:caDate,it}))).filter(x=>inScope(x.it,caScope));
-  $("caList").innerHTML=caShown.map((x,n)=>{const it=x.it,k=x.d+"|"+it.title;return`<article class="news">
+  renderGlance();
+  $("caList").innerHTML=caShown.map((x,n)=>{const it=x.it,k=caKey(x),qa=it.qa||[],m=t=>markKeys(t,it.hl),cnt=[it.points.length?"માહિતી "+it.points.length:"",it.gk.length?"GK "+it.gk.length:"",qa.length?"One Liner "+qa.length:""].filter(Boolean);return`<article class="news" id="n${n}">
     ${artPanel(it.cat)}
-    <div class="nh"><span class="pill s-${it.scope}">${SNAME[it.scope]}</span>${caSavedOnly?`<span class="small">${esc(dLabel(x.d))}</span>`:""}<button class="bm" data-n="${n}" aria-pressed="${!!S.saved[k]}" aria-label="સેવ કરો">${BM}</button></div>
-    <h3>${esc(it.title)}</h3><p class="lead">${esc(it.news)}</p>
-    ${it.points.length?`<h4>મહત્વની માહિતી</h4><ul class="pts">${it.points.map(p=>`<li>${esc(p)}</li>`).join("")}</ul>`:""}
-    ${it.gk.length?`<div class="gkbox"><h4>સંબંધિત GK</h4><ul>${it.gk.map(p=>`<li>${esc(p)}</li>`).join("")}</ul></div>`:""}
+    <div class="nh"><span class="pill s-${it.scope}">${SNAME[it.scope]}</span>${it.top?`<span class="pill imp">${STAR}અતિ મહત્વનું</span>`:""}${caSavedOnly?`<span class="small">${esc(dLabel(x.d))}</span>`:""}<button class="bm" data-n="${n}" aria-pressed="${!!S.saved[k]}" aria-label="સેવ કરો">${BM}</button></div>
+    <h3>${esc(it.title)}</h3><p class="lead">${m(it.news)}</p>
+    ${cnt.length?`<details class="more" data-k="${esc(k)}"${caOpen.has(k)?" open":""}><summary><b></b><span>${cnt.join(" · ")}</span></summary>
+    ${it.points.length?`<h4>મહત્વની માહિતી</h4><ul class="pts">${it.points.map(p=>`<li>${m(p)}</li>`).join("")}</ul>`:""}
+    ${it.gk.length?`<div class="gkbox"><h4>સંબંધિત GK</h4><ul>${it.gk.map(p=>`<li>${m(p)}</li>`).join("")}</ul></div>`:""}
+    ${qa.length?`<div class="olbox"><h4>One Liner</h4><ol>${qa.map(q=>`<li><span>${esc(q[0])}</span><b>${esc(q[1])}</b></li>`).join("")}</ol></div>`:""}</details>`:""}
     <div class="nf"><button class="wa sm" data-n="${n}">${SH}મિત્રોને WhatsApp પર મોકલો</button>${errLink("સમાચાર ("+gDate(x.d)+")",it.title)}</div></article>`}).join("")
     ||`<p class="box">${caSavedOnly?"હજુ કોઈ સમાચાર સેવ કર્યા નથી. સમાચારના ખૂણામાં આપેલા નિશાનથી સેવ કરો.":"આ વિભાગમાં આ દિવસે કોઈ સમાચાર નથી."}</p>`;
   const pdf=PDFX.daily.find(p=>p.date===caDate);
@@ -598,6 +620,11 @@ const onBtn=(id,fn)=>$(id).addEventListener("click",e=>{const b=e.target.closest
 $("startBtn").addEventListener("click",()=>go("ca"));
 onBtn("caDates",b=>{if(b.dataset.d==="saved")caSavedOnly=!caSavedOnly;else{caSavedOnly=false;caDate=b.dataset.d}renderCA()});
 onBtn("caScope",b=>{caScope=b.dataset.s;renderCA()});
+onBtn("caGl",b=>{if(b.dataset.m){glAll=!glAll;renderGlance();return}
+  const x=caShown[+b.dataset.g],el=$("n"+b.dataset.g);if(!x||!el)return;
+  caOpen.add(caKey(x));const d=el.querySelector("details");if(d)d.open=true;
+  el.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth",block:"start"})});
+$("caList").addEventListener("toggle",e=>{const k=e.target.dataset&&e.target.dataset.k;if(k)e.target.open?caOpen.add(k):caOpen.delete(k)},true);
 onBtn("caList",b=>{const x=caShown[+b.dataset.n];if(!x)return;
   if(b.classList.contains("wa"))return waShare("📰 *"+x.it.title+"*\n\n"+x.it.news+"\n\n📲 રોજના કરંટ અફેર્સ, PDF અને નવી ભરતી માટે Current With Kishan Sir એપ:");
   const k=x.d+"|"+x.it.title;if(S.saved[k])delete S.saved[k];else S.saved[k]={d:x.d,it:x.it};save();renderCA()});

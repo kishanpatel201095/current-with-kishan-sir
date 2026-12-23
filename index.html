@@ -241,6 +241,32 @@ header .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
 .gkbox{margin-top:16px;background:linear-gradient(135deg,light-dark(#fff8e6,#2e2208),light-dark(#ffe8bd,#3d2b08));border:1.5px dashed light-dark(#f0bd5e,#7a5a1a);border-radius:16px;padding:12px 14px}
 .gkbox h4{margin:0 0 2px;color:var(--acc)}
 .gkbox ul{margin:0;padding-inline-start:20px}.gkbox li{margin-top:4px;font-size:16px}
+.hl{color:light-dark(#b3141f,#ffb59c);background:light-dark(#ffeadf,#43211a);border-radius:4px;padding:0 2px;font-weight:600;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.news{scroll-margin-top:12px}
+.pill.imp{display:inline-flex;align-items:center;gap:4px;background:linear-gradient(135deg,#ffc533,#ff7a00);color:#3a1a00}
+.pill.imp svg{width:14px;height:14px;fill:currentColor}
+.gl{margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px 16px 12px;box-shadow:var(--sh)}
+.gl h2{margin:0;font-size:20px}
+.glh{margin:10px 0 0;font-size:14px;font-weight:700;color:var(--acc)}
+.gl ol{list-style:none;margin:4px 0 0;padding:0}
+.gl li+li{border-top:1px solid var(--line)}
+.gl li button,.gl li button:active:not(:disabled){display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:start;width:100%;min-height:48px;padding:10px 0;text-align:start;font-weight:500;line-height:1.4;color:var(--ink);background:none;box-shadow:none;border-radius:0;transform:none}
+.gl li i{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:13px;font-weight:700;background:var(--soft);color:var(--mute)}
+.gl li i.st{background:linear-gradient(135deg,#ffc533,#ff7a00);color:#3a1a00}.gl li i svg{width:15px;height:15px;fill:currentColor}
+.glm,.glm:active:not(:disabled){width:100%;margin-top:6px;background:var(--soft);color:var(--blue);box-shadow:none;transform:none}
+.more{margin-top:14px}
+.more summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:50px;padding:8px 14px 8px 16px;border-radius:16px;background:var(--soft);color:var(--blue)}
+.more summary::-webkit-details-marker{display:none}
+.more summary b::before{content:"વધુ વાંચો"}.more[open] summary b::before{content:"ઓછું બતાવો"}
+.more summary b{white-space:nowrap}.more summary span{font-size:13px;line-height:1.35;color:var(--mute);margin-inline-start:auto;text-align:end}.more[open] summary span{display:none}.more[open] summary b{margin-inline-end:auto}
+.more summary::after{content:"";flex:none;width:9px;height:9px;border:solid currentColor;border-width:0 2.5px 2.5px 0;transform:translateY(-2px) rotate(45deg);transition:transform .2s}
+.more[open] summary::after{transform:translateY(2px) rotate(225deg)}
+.olbox{margin-top:16px;border:1.5px solid light-dark(#9ed8b3,#1f5c38);background:light-dark(#effaf3,#0e2a1a);border-radius:16px;padding:12px 14px}
+.olbox h4{margin:0;color:var(--ok)}
+.olbox ol{margin:0;padding:0;list-style:none;counter-reset:q}
+.olbox li{counter-increment:q;position:relative;padding-inline-start:30px;margin-top:10px;line-height:1.4}
+.olbox li::before{content:counter(q);position:absolute;inset-inline-start:0;top:1px;width:21px;height:21px;border-radius:6px;display:grid;place-items:center;font-size:13px;font-weight:700;color:#fff;background:#2563c9}
+.olbox li b{display:block;color:var(--ok)}.olbox li b::before{content:"→ "}
 .qz{--g1:#5b21b6;--g2:#3b5bff;margin-top:20px;background:linear-gradient(135deg,var(--g1),var(--g2));color:#fff;border-radius:22px;padding:18px;box-shadow:0 14px 26px rgba(91,33,182,.25)}
 .qz b{font-size:20px;display:block}.qz .go{margin-top:12px}
 </style>
@@ -252,6 +278,7 @@ header .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
       <div class="scroll" id="caDates" style="margin-top:14px"></div>
       <div class="seg" id="caScope" role="group" aria-label="વિભાગ"></div>
       <p class="small" style="margin:8px 2px 0">વિશ્વ: બધા સમાચાર · ભારત: આખા દેશના (ગુજરાત સહિત) · ગુજરાત: માત્ર ગુજરાતના</p>
+      <section class="gl" id="caGl" hidden></section>
       <div id="caList"></div>
       <a class="yt" id="caYt" href="#ca" target="_blank" rel="noopener" hidden><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg></i><b>આજનો વિડિયો જુઓ</b><span>Current With Kishan Sir ચેનલ પર કરંટ અફેર્સનો વિડિયો (YouTube ખૂલશે)</span></a>
       <div class="qz" id="caPdf" hidden><b>આ દિવસની PDF</b><span>બધા સમાચાર એક PDF માં, ઓફલાઇન વાંચવા માટે.</span><a class="btn go" id="caPdfA" href="#pdf" target="_blank" rel="noopener" download>PDF ડાઉનલોડ કરો</a></div>
