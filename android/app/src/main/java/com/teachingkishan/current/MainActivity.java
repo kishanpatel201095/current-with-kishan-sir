@@ -67,7 +67,7 @@ public class MainActivity extends Activity {
         root.addView(web, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
         FrameLayout adBox = new FrameLayout(this);
         adBox.setVisibility(View.GONE);
-        adBox.setPadding(0, dp(4), 0, 0);
+        adBox.setPadding(0, dp(12), 0, 0); // keeps the ad clear of the app's own bottom buttons, so nobody taps it by mistake
         root.addView(adBox, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         setContentView(root);
 
