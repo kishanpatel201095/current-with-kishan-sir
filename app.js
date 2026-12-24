@@ -26,7 +26,7 @@ function defaults(){
   for(const k of["week","done","log"])if(!P[k]||typeof P[k]!=="object"||Array.isArray(P[k]))P[k]={};
   for(let d=0;d<7;d++)P.week[d]=(Array.isArray(P.week[d])?P.week[d]:[]).filter(x=>x&&typeof x.sub==="string"&&x.min>0);
   const cut=addDays(-60);for(const k of["done","log"])for(const d of Object.keys(P[k]))if(d<cut)delete P[k][d];
-  S.game=Object.assign({tl:0,rf:0,mm:0,tp:0,sm:0,ch:0,wh:0,mp:0,od:0,so:0},S.game);
+  S.game=Object.assign({tl:0,rf:0,mm:0,tp:0,sm:0,ch:0,wh:0,mp:0,in:0,od:0,so:0},S.game);
   for(const k of["papers","wrong","okq","saved"])S[k]=S[k]||{};
   for(const k of["pdfs","history","days"])if(!Array.isArray(S[k]))S[k]=[];
 }
@@ -457,15 +457,22 @@ function planAct(act){
 /* ---------- games ---------- */
 let tl=[],tlDone=false,rf=null,rfT=null;
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
-function gPanel(p){for(const id of["gMenu","gTlBox","gRfBox","gMmBox","gTpBox","gSmBox","g6Box"])$(id).hidden=id!==p;$("games").classList.toggle("ing",p==="g6Box");window.scrollTo(0,0)}
+function gPanel(p){for(const id of["gMenu","gTlBox","gRfBox","gMmBox","gTpBox","gSmBox","g6Box"])$(id).hidden=id!==p;const m=p==="gMenu",n={gTlBox:"કાલક્રમ ગેમ",gRfBox:"રેપિડ ફાયર: સાચું કે ખોટું",gMmBox:"જોડી મેળવો",gTpBox:"ટોપર ચેલેન્જ",gSmBox:"સ્પીડ મેથ"}[p];
+  $("games").classList.toggle("ing",!m);$("gBack").hidden=m;$("gName").hidden=!n;$("gName").textContent=n||"";window.scrollTo(0,0)}
+/* 3 stars per game, from the best score saved so far */
+const G_ST={g_wh:["wh",[80,150,210]],g_mp:["mp",[4,7,10]],g_in:["in",[4,7,10]],g_od:["od",[4,7,10]],gTp:["tp",[3,6,10]],gSm:["sm",[8,15,25]],gTl:["tl",[1,5,15]],gRf:["rf",[8,15,25]],g_so:["so",[4,7,10]],g_ch:["ch",[1,5,15]]};
+const gStar=id=>{if(id==="gMm"){const m=S.game.mm;return!m?0:m<=9?3:m<=13?2:1}const[k,t]=G_ST[id];return t.filter(x=>(S.game[k]||0)>=x).length};
+const G_RANK=[[0,"નવો ખેલાડી"],[4,"ઉત્સાહી ખેલાડી"],[10,"પાક્કો ખેલાડી"],[18,"ચેમ્પિયન"],[26,"માસ્ટર"],[33,"ગ્રાન્ડ માસ્ટર"]];
 function renderGames(){
   clearInterval(rfT);
-  $("gTlBest").textContent=S.game.tl+" રાઉન્ડ પૂરા સાચા";$("gRfBest").textContent="શ્રેષ્ઠ સ્કોર "+S.game.rf;
-  $("gMmBest").textContent=S.game.mm?"રેકોર્ડ: "+S.game.mm+" ચાલ":"હજુ રમ્યા નથી";
-  $("gTpBest").textContent="શ્રેષ્ઠ: લેવલ "+S.game.tp+" / 10";$("gSmBest").textContent="શ્રેષ્ઠ સ્કોર "+S.game.sm;
-  const g=S.game;
-  $("gChBest").textContent=g.ch?g.ch+" ચેલેન્જ રમ્યા":"હજુ રમ્યા નથી";$("gWhBest").textContent="શ્રેષ્ઠ સ્કોર "+g.wh+" / 250";
-  for(const[id,k]of[["gMpBest","mp"],["gOdBest","od"],["gSoBest","so"]])$(id).textContent="શ્રેષ્ઠ સ્કોર "+g[k]+" / 10";
+  const g=S.game,no="રમો",put=(id,v,t)=>{const e=$(id);e.textContent=v?t:no;e.className=v?"":"pl"};
+  put("gTlBest",g.tl,g.tl+" રાઉન્ડ સાચા");put("gRfBest",g.rf,"શ્રેષ્ઠ "+g.rf);put("gMmBest",g.mm,"રેકોર્ડ "+g.mm+" ચાલ");put("gTpBest",g.tp,"લેવલ "+g.tp+" / 10");put("gSmBest",g.sm,"શ્રેષ્ઠ "+g.sm);
+  put("gChBest",g.ch,g.ch+" ચેલેન્જ રમ્યા");put("gWhBest",g.wh,"શ્રેષ્ઠ "+g.wh+" / 250");
+  for(const[id,k]of[["gMpBest","mp"],["gInBest","in"],["gOdBest","od"],["gSoBest","so"]])put(id,g[k],"શ્રેષ્ઠ "+g[k]+" / 10");
+  let tot=0;for(const e of document.querySelectorAll(".gst")){const n=gStar(e.dataset.g);tot+=n;e.innerHTML=[0,1,2].map(i=>`<svg viewBox="0 0 24 24" aria-hidden="true" class="${i<n?"on":""}"><path d="M12 2.800l2.800 5.900 6.400.800-4.700 4.400 1.200 6.400L12 17.200l-5.700 3.100 1.200-6.400-4.700-4.400 6.400-.800z"/></svg>`).join("")}
+  const r=G_RANK.filter(x=>x[0]<=tot).length-1,nx=G_RANK[r+1];$("gRank").textContent=G_RANK[r][1];$("gStars").textContent="★ "+tot+" / 33";$("gXp").style.width=Math.round(tot/33*100)+"%";
+  $("gNext").textContent=nx?`વધુ ${nx[0]-tot} સ્ટાર મેળવો અને "${nx[1]}" બનો.`:"બધા સ્ટાર મળી ગયા. જોરદાર!";
+  for(const e of document.querySelectorAll(".gnew"))e.hidden=today()>e.dataset.until;
   g6=null;loadPacks();gPanel("gMenu");
 }
 function tlNew(){const yr=new Set();tl=shuffle(TK.events).filter(e=>!yr.has(e[0])&&yr.add(e[0])).slice(0,5);tlDone=false;$("tlMsg").textContent="";tlDraw()}
@@ -535,13 +542,13 @@ const rngOf=n=>()=>{n=(n+0x6D2B79F5)|0;let t=Math.imul(n^n>>>15,1|n);t=t+Math.im
 const mix=(a,r)=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const gBest=(k,v)=>{const old=S.game[k]||0,b=v>old;if(b){S.game[k]=v;save()}return b&&old>0};
 const gDots=(n,i,res)=>`<div class="gdots" style="grid-template-columns:repeat(${n},minmax(0,1fr))" role="img" aria-label="${Math.min(i+1,n)} / ${n}">${[...Array(n)].map((_,k)=>`<i class="${res[k]===true?"on":res[k]===false?"no":k===i?"cur":""}"></i>`).join("")}</div>`;
-const gBtns=(again,share)=>`<div class="row">${again?`<button data-a="again">${again}</button>`:""}${share?`<button class="wa" data-a="share">${SH}WhatsApp પર મોકલો</button>`:""}<button class="ghost" data-a="menu">ગેમ ઝોન</button></div>`;
+const gBtns=(again,share)=>`<div class="row">${again?`<button data-a="again">${again}</button>`:""}${share?`<button class="wa" data-a="share">${SH}WhatsApp પર મોકલો</button>`:""}</div>`;
 const gEnd=(big,line,best,again="ફરી રમો")=>`<div class="gend"><b>${big}</b><p>${line}</p>${best?"<em>નવો રેકોર્ડ!</em>":""}</div>${gBtns(again,true)}`;
 const gHead=(t,s)=>`<h2 class="gh">${t}</h2>${s?`<p class="small">${s}</p>`:""}`;
 const gOpts=(o,ans,pick)=>`<div class="opts gopts">${o.map((v,k)=>`<button data-a="o" data-k="${k}" class="${pick==null?"":k===ans?"ok":k===pick?"bad":""}" ${pick==null?"":"disabled"}><span>${L[k]}</span>${esc(v)}</button>`).join("")}</div>`;
 const gWord=(n,t)=>n>=t*.8?"જોરદાર! ખૂબ સરસ તૈયારી.":n>=t*.5?"સારું! થોડી વધુ પ્રેક્ટિસ કરો.":"હિંમત રાખો, ફરી રમશો તો યાદ રહી જશે.";
 const gShareScore=(name,sc)=>waShare("🎮 "+name+" ગેમમાં મારો સ્કોર: *"+sc+"*\nતમે પણ રમો. ગેમ ઝોન, Current With Kishan Sir app માં:");
-function gOpen(k){g6={k};const g=GAMES[k];if(!Object.keys(GM()).length)return toast("ગેમ લોડ થઈ નથી. ઇન્ટરનેટ ચાલુ કરીને app ફરી ખોલો.");gPanel("g6Box");g.start();gDraw()}
+function gOpen(k){g6={k};const g=GAMES[k];if(k==="in"?!TK.india:!Object.keys(GM()).length)return toast("ગેમ લોડ થઈ નથી. ઇન્ટરનેટ ચાલુ કરીને app ફરી ખોલો.");gPanel("g6Box");g.start();gDraw()}
 function gDraw(top){$("g6").innerHTML=GAMES[g6.k].draw();if(top)return window.scrollTo(0,0);const n=$("g6").querySelector(".go[data-a=next]");if(n)n.scrollIntoView({block:"nearest"})}
 
 /* મિત્રને ચેલેન્જ: a 5-letter code. The first 4 letters pick the same 10 questions on every phone, the 5th carries the sender's score. */
@@ -617,7 +624,7 @@ mp:{
     const ask=m==="learn"?"":`${gDots(10,g.i,g.res)}<div class="gask"><span class="small">${m==="name"?"આ જિલ્લો નકશામાં ક્યાં છે?":"આ કયા જિલ્લામાં છે?"}</span><b>${esc(m==="name"?M[t][0]:g.pl[t])}</b></div>`;
     return seg+ask+`<div class="gmap${g.big?" big":""}"><svg viewBox="-3 -3 606 ${GM().mapH+6}" role="group" aria-label="ગુજરાતના જિલ્લાનો નકશો">${M.map((d,i)=>`<path data-a="d" data-k="${i}" d="${d[3]}" class="${m==="learn"?(g.sel===i?"sel":""):g.done&&i===t?"ok":g.bad.includes(i)?"no":""}" tabindex="0" role="button" aria-label="જિલ્લો ${i+1}"/>`).join("")}</svg></div>
     <p class="note ${cls}" role="status" style="min-height:3.2em">${msg}</p>${g.done&&m!=="learn"?`<button class="go" data-a="next">${g.i<9?"આગળ":"પરિણામ જુઓ"}</button>`:""}
-    <div class="row"><button class="ghost" data-a="zoom">${g.big?"નકશો નાનો કરો":"નકશો મોટો કરો"}</button><button class="ghost" data-a="menu">ગેમ ઝોન</button></div><p class="small" style="margin-top:12px">34 જિલ્લા. નકશો રમવા માટે સરળ બનાવેલો છે, માપસર નથી.</p>`},
+    <div class="row"><button class="ghost" data-a="zoom">${g.big?"નકશો નાનો કરો":"નકશો મોટો કરો"}</button></div><p class="small" style="margin-top:12px">34 જિલ્લા. નકશો રમવા માટે સરળ બનાવેલો છે, માપસર નથી.</p>`},
   tap(a,b){const g=g6,box=document.querySelector(".gmap"),pos=box?[box.scrollLeft,box.scrollTop]:null;
     if(a==="mode"){g.mode=b.dataset.k;this.reset()}
     if(a==="zoom"){g.big=!g.big;gDraw();const x=document.querySelector(".gmap");if(g.big&&x)x.scrollLeft=(x.scrollWidth-x.clientWidth)*.8;return}
@@ -629,6 +636,48 @@ mp:{
     if(a==="again")this.reset();
     if(a==="share")return gShareScore("ગુજરાતનો નકશો",g.res.filter(Boolean).length+"/10");
     gDraw();const x=document.querySelector(".gmap");if(x&&pos)[x.scrollLeft,x.scrollTop]=pos}
+},
+/* ભારતનો નકશો (content: india.js). Modes: find the state, find the state of a clue, learn. */
+in:{
+  C:{P:["સ્થળ","આ સ્થળ ક્યાં આવેલું છે?"],N:["નૃત્ય","આ નૃત્ય ક્યાંનું છે?"],T:["તહેવાર-મેળા","આ તહેવાર કે મેળો ક્યાંનો છે?"],K:["કળા-હસ્તકળા","આ કળા ક્યાંની છે?"],J:["અભયારણ્ય","આ નેશનલ પાર્ક કે અભયારણ્ય ક્યાં છે?"],S:["પ્રકૃતિ અને ડેમ","આ ક્યાં આવેલું છે?"],F:["ખાણી-પીણી","આ વાનગી ક્યાંની છે?"],L:["લોકકળા-સંગીત","આ લોકકળા ક્યાંની છે?"]},
+  all(){return this.a||(this.a=TK.india.map.flatMap((d,i)=>Object.keys(d[2]).flatMap(c=>d[2][c].filter(t=>t[0]!=="!").map(t=>[i,c,t]))))},
+  start(){g6.mode=g6.mode||"name";g6.cat=g6.cat||"";g6.big=!!g6.big;this.reset()},
+  reset(){const g=g6;Object.assign(g,{i:0,res:[],bad:[],done:false,sel:null});
+    if(g.mode==="name")g.qs=shuffle(TK.india.map.map((_,i)=>[i])).slice(0,10);
+    if(g.mode==="clue"){ // clues not seen yet come first, one per state in a round
+      const A=this.all(),R=S.game.r=S.game.r||{},k="in"+g.cat,ids=A.map((_,i)=>i).filter(i=>!g.cat||A[i][1]===g.cat);let u=R[k]||[];
+      const pick=()=>{const used=new Set(u),st=new Set(),o=[];for(const i of shuffle(ids.filter(i=>!used.has(i))))if(o.length<10&&!st.has(A[i][0])){st.add(A[i][0]);o.push(i)}return o};
+      let p=pick();if(p.length<10){u=[];p=pick()}
+      R[k]=[...u,...p];save();g.qs=p.map(i=>A[i])}},
+  draw(){const g=g6,M=TK.india.map,m=g.mode,end=m!=="learn"&&g.i>9,q=m==="learn"?null:g.qs[g.i],t=q&&q[0];let msg="",cls="",info="";
+    const T=x=>esc(x.replace(/^!/,"")),seg=`<div class="seg" role="group" aria-label="રમવાની રીત">${[["name","રાજ્ય શોધો"],["clue","સ્થળ શોધો"],["learn","શીખો"]].map(([k,n])=>`<button data-a="mode" data-k="${k}" aria-pressed="${m===k}">${n}</button>`).join("")}</div>`
+      +(m==="clue"?`<div class="gcats" role="group" aria-label="વિષય">${[["","બધું"],...Object.keys(this.C).map(k=>[k,this.C[k][0]])].map(([k,n])=>`<button data-a="cat" data-k="${k}" aria-pressed="${g.cat===k}">${n}</button>`).join("")}</div>`:"");
+    if(end)return seg+gHead("ભારતનો નકશો")+gEnd(g.res.filter(Boolean).length+" / 10",gWord(g.res.filter(Boolean).length,10),g.best);
+    if(m==="learn"){const s=g.sel==null?null:M[g.sel];
+      if(s)info=`<div class="gin"><h2>${esc(s[0])}</h2><p>રાજધાની: <b>${esc(s[1])}</b></p>${Object.keys(this.C).filter(c=>s[2][c]).map(c=>`<h3>${this.C[c][0]}</h3><p>${s[2][c].map(T).join(", ")}</p>`).join("")}</div>`;
+      else msg="કોઈ પણ રાજ્યને અડો, તેની બધી માહિતી દેખાશે."}
+    else if(g.done){const s=M[t],ok=g.res[g.i];cls=ok?"ok-t":"bad-t";
+      const more=q[1]?s[2][q[1]].filter(x=>x!==q[2]):s[2].P,pre=q[1]?"બીજું યાદ રાખો: ":"જાણીતું: ";
+      msg=(ok?`<b>સાચું!${q[1]?" "+esc(s[0])+".":""}</b> `:`<b>સાચો જવાબ: ${esc(s[0])}.</b> `)+`રાજધાની: ${esc(s[1])}. ${more&&more.length?pre+(g.more=g.more||shuffle(more).slice(0,3)).map(T).join(", ")+".":""}`}
+    const no=!g.done&&g.bad.length?`✗ એ ${esc(M[g.bad[0]][0])} છે. હજુ એક તક છે.`:"";
+    const ask=q?`${gDots(10,g.i,g.res)}<div class="gask${no?" no":""}" aria-live="polite"><span class="small">${no||(q[1]?this.C[q[1]][1]:"આ નકશામાં ક્યાં છે?")}</span><b>${q[1]?T(q[2]):esc(M[t][0])}</b></div>`:"";
+    const st=i=>m==="learn"?(g.sel===i?"sel":""):g.done&&i===t?"ok":g.bad.includes(i)?"no":"",
+      hit=b=>TK.india.hit.filter(h=>h[2]===b).map(h=>`<path data-a="d" data-k="${h[0]}" d="${h[1]}" class="hit ${b?"isl ":""}${st(h[0])}" aria-hidden="true"/>`).join("");
+    return seg+ask+`<div class="gmap${g.big?" big":""}"><svg viewBox="-3 -3 606 ${TK.india.h+6}" role="group" aria-label="ભારતના રાજ્યોનો નકશો">${hit(1)}${M.map((d,i)=>`<path data-a="d" data-k="${i}" d="${d[3]}" class="${i>29?i===31||i===32?"dot isd ":"dot ":""}${st(i)}" tabindex="0" role="button" aria-label="${m==="learn"?esc(d[0]):"રાજ્ય "+(i+1)}"/>`).join("")}${hit(0)}</svg></div>
+    ${info||`<p class="note ${cls}" role="status" style="min-height:3.2em">${msg}</p>`}${g.done&&q?`<button class="go" data-a="next">${g.i<9?"આગળ":"પરિણામ જુઓ"}</button>`:""}
+    <div class="row"><button class="ghost" data-a="zoom">${g.big?"નકશો નાનો કરો":"નકશો મોટો કરો"}</button></div><p class="small" style="margin-top:12px">28 રાજ્ય અને 8 કેન્દ્રશાસિત પ્રદેશ. નાના પ્રદેશ ટપકાંથી બતાવ્યા છે. નકશો રમવા માટે સરળ બનાવેલો છે, માપસર નથી. સરહદની માહિતી: DataMeet India (CC BY 4.0).</p>`},
+  tap(a,b){const g=g6,box=document.querySelector(".gmap"),cb=document.querySelector(".gcats"),pos=box?[box.scrollLeft,box.scrollTop]:null,cx=cb?cb.scrollLeft:0;
+    if(a==="mode"){if(g.mode===b.dataset.k)return;g.mode=b.dataset.k;this.reset()}
+    if(a==="cat"){g.cat=b.dataset.k;this.reset()}
+    if(a==="zoom"){g.big=!g.big;gDraw();const x=document.querySelector(".gmap");if(g.big&&x)x.scrollLeft=(x.scrollWidth-x.clientWidth)*.35;return}
+    if(a==="d"){const i=+b.dataset.k;
+      if(g.mode==="learn")g.sel=i;
+      else{if(g.done||g.bad.includes(i))return;
+        if(i===g.qs[g.i][0]){g.done=true;g.res[g.i]=!g.bad.length}else{g.bad.push(i);if(g.bad.length>1){g.done=true;g.res[g.i]=false}}}}
+    if(a==="next"){g.i++;g.bad=[];g.more=null;g.done=false;if(g.i>9)g.best=gBest("in",g.res.filter(Boolean).length)}
+    if(a==="again")this.reset();
+    if(a==="share")return gShareScore("ભારતનો નકશો",g.res.filter(Boolean).length+"/10");
+    gDraw();const x=document.querySelector(".gmap");if(x&&pos)[x.scrollLeft,x.scrollTop]=pos;const c=document.querySelector(".gcats");if(c)c.scrollLeft=cx}
 },
 od:{
   start(){Object.assign(g6,{list:gPick("od",GM().odd,10).map(([o,k,r])=>{const s=shuffle(o);return{o:s,ans:s.indexOf(o[k]),r}}),i:0,res:[],pick:null})},
@@ -812,7 +861,7 @@ $("plAddBtn").addEventListener("click",()=>{const P=S.plan,l=P.week[pDay],sub=$(
 onBtn("plAct",b=>{if(b.dataset.act)planAct(b.dataset.act)});
 $("gTl").addEventListener("click",()=>{gPanel("gTlBox");tlNew()});
 $("gRf").addEventListener("click",()=>{gPanel("gRfBox");rfStart()});
-for(const id of["gBack1","gBack2"])$(id).addEventListener("click",renderGames);
+$("gBack").addEventListener("click",renderGames);
 onBtn("tlList",b=>{const i=+b.dataset.i,j=i+ +b.dataset.d;[tl[i],tl[j]]=[tl[j],tl[i]];tlDraw()});
 $("tlCheck").addEventListener("click",tlCheck);
 $("tlNext").addEventListener("click",tlNew);
@@ -822,10 +871,9 @@ $("rfAgain").addEventListener("click",rfStart);
 $("gMm").addEventListener("click",()=>{gPanel("gMmBox");mmNew()});
 $("gTp").addEventListener("click",()=>{gPanel("gTpBox");tpNew()});
 $("gSm").addEventListener("click",()=>{gPanel("gSmBox");smStart()});
-for(const k of["ch","wh","mp","od","so"])$("g_"+k).addEventListener("click",()=>gOpen(k));
+for(const k of["ch","wh","mp","in","od","so"])$("g_"+k).addEventListener("click",()=>gOpen(k));
 $("g6").addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b||b.disabled||!g6)return;if(b.dataset.a==="menu")return renderGames();GAMES[g6.k].tap(b.dataset.a,b)});
 $("g6").addEventListener("keydown",e=>{if(e.target.id==="chIn"&&e.key==="Enter"){e.preventDefault();GAMES.ch.tap("code")}else if(e.target.tagName==="path"&&(e.key==="Enter"||e.key===" ")){e.preventDefault();GAMES.mp.tap("d",e.target)}});
-for(const b of document.querySelectorAll(".gback"))b.addEventListener("click",renderGames);
 onBtn("mmGrid",b=>mmPick(+b.dataset.i));
 $("mmNew").addEventListener("click",mmNew);
 onBtn("tpOpts",b=>tpPick(+b.dataset.k));
