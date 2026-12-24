@@ -26,18 +26,19 @@ import com.google.android.gms.ads.rewarded.RewardedAd;
 import com.google.android.gms.ads.rewarded.RewardedAdLoadCallback;
 
 /**
- * Bottom banner ad, and "watch one ad, then 24 hours without ads". This version is compiled only when the build
+ * Bottom banner ad, and "watch one ad, then 4 hours without ads". This version is compiled only when the build
  * has AdMob IDs (or -PtestAds); otherwise src/noads/.../Ads.java is used and the app contains no advertising code at all.
  *
  * The question ("watch an ad?") is part of the website, which talks to this class through window.TKAds:
  *   TKAds.prepare() → loads the full-screen ad in the background and reports the state
  *   TKAds.show()    → shows it (only ever after the student pressed "yes")
  * and is told about every change with window.tkAds(state, event):
- *   state = {"on":true,"ready":false,"until":0,"test":false}   until = end of the ad-free time (ms), 0 when ads are on
+ *   state = {"on":true,"ready":false,"until":0,"hours":4,"test":false}   until = end of the ad-free time (ms), 0 when ads are on
  *   event = "" | "reward" (ad watched to the end) | "closed" (closed early) | "failed" (no ad to show)
  */
 final class Ads {
-    private static final long FREE_MS = 24L * 60 * 60 * 1000;
+    private static final long FREE_HOURS = 4;            // the website reads this number, so its text always matches
+    private static final long FREE_MS = FREE_HOURS * 60 * 60 * 1000;
     private static final long AD_LIFE_MS = 55L * 60 * 1000;   // Google's full-screen ads expire after an hour
 
     private final Activity activity;
@@ -85,7 +86,7 @@ final class Ads {
 
     /* ---------- ad-free time ---------- */
 
-    /** End of the ad-free time, or 0. A phone clock set back does not stretch it beyond 24 hours. */
+    /** End of the ad-free time, or 0. A phone clock set back does not stretch it beyond the promised hours. */
     private long until() {
         long end = prefs.getLong("freeUntil", 0), now = System.currentTimeMillis();
         return end > now && end - now <= FREE_MS ? end : 0;
@@ -141,7 +142,7 @@ final class Ads {
         banner = null;
     }
 
-    /* ---------- one full-screen ad, on request, for 24 hours without ads ---------- */
+    /* ---------- one full-screen ad, on request, for 4 hours without ads ---------- */
 
     private boolean ready() {
         return reward != null && System.currentTimeMillis() - rewardAt < AD_LIFE_MS;
@@ -213,7 +214,7 @@ final class Ads {
     /* ---------- talking to the page ---------- */
 
     private String state() {
-        return "{\"on\":" + !rewardUnit.isEmpty() + ",\"ready\":" + ready() + ",\"until\":" + until() + ",\"test\":" + test + "}";
+        return "{\"on\":" + !rewardUnit.isEmpty() + ",\"ready\":" + ready() + ",\"until\":" + until() + ",\"hours\":" + FREE_HOURS + ",\"test\":" + test + "}";
     }
 
     private void tell(String event) {

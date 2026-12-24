@@ -31,14 +31,26 @@ adb install -r android/app/build/outputs/apk/debug/app-debug.apk
 adb shell pm grant $APP android.permission.POST_NOTIFICATIONS
 start; sleep 25; dump; adb shell input keyevent 111; sleep 3; dump
 
-# read today's current affairs to the end: the question comes by itself
+# read today's current affairs to the end: the question comes by itself; "no" changes nothing
 adb shell "am start -n $ACT --es link '#ca'"; sleep 6; adb shell input keyevent 111; sleep 1
-shot 00-reading; for i in 1 2 3; do adb shell input keyevent 123; sleep 1; done; adb shell input swipe 540 900 540 700 400; sleep 4; shot 01-question-after-reading
+for i in 1 2 3; do adb shell input keyevent 123; sleep 1; done; adb shell input swipe 540 900 540 700 400; sleep 4; shot 01-question-after-reading
 dump; tap 'અત્યારે નહીં'; sleep 2; shot 02-after-no; act; prefs "after no"
 
-# closing the ad early gives nothing
+# app closed while the ad is still playing: nothing is given
 adb shell "am start -n $ACT --es link '#home'"; sleep 8; bottom; dump; sleep 1; dump
-tap '24 કલાક ads વગર'; sleep 2; shot 03-question-from-home; tap '^ad જુઓ'; sleep 1.5; adb shell input keyevent 4; sleep 1; shot 04-back-during-ad; act; prefs "back during ad"
-# app closed while the ad is still playing
-adb shell am force-stop $APP; prefs "app closed during ad"; start; sleep 25; shot 05-opened-again; prefs "opened again"
+tap '4 કલાક ads વગર'; sleep 2; tap '^ad જુઓ'; sleep 2; shot 03-test-ad
+adb shell am force-stop $APP; prefs "app closed during ad"
+
+# ad watched to the end
+start; sleep 25; adb shell input keyevent 111; sleep 2; dump; bottom; dump; shot 04-home-button
+tap '4 કલાક ads વગર'; sleep 2; tap '^ad જુઓ'; sleep 40; tap 'close' || adb shell input tap 1010 62
+sleep 2; shot 05-reward; act; prefs "after full ad"; adb shell date +%s >> shots/log.txt
+adb shell am force-stop $APP; start; sleep 20; adb shell input keyevent 111; sleep 2; bottom; sleep 3; shot 06-opened-again-no-banner
+
+# later: 3 h 30 min = still without ads, 4 h 10 min = the banner is back
+adb root; sleep 5; adb wait-for-device; adb shell settings put global auto_time 0
+later(){ adb shell "date @$(( $(adb shell date +%s | tr -d '\r') + $1 ))"; adb shell am force-stop $APP; start; sleep 25; adb shell input keyevent 111; sleep 2; bottom; sleep 6; shot "$2"; }
+later 12600 07-after-3h30
+later 2400 08-after-4h10
+adb logcat -d -s AndroidRuntime:E | tail -n 60 > shots/crash-log.txt
 rm -f shots/u.xml; ls -la shots; cat shots/log.txt

@@ -982,27 +982,28 @@ window.addEventListener("scroll",()=>{
 },{passive:true});
 window.addEventListener("hashchange",()=>{if(revDue||adDue)reviewSoon(900)});
 
-/* ---------- one ad, then 24 hours without ads ----------
+/* ---------- one ad, then some hours without ads ----------
    Works only inside an Android app version that has window.TKAds (see Ads.java); everywhere else nothing here is ever shown.
    The question comes at most once a day, at the same natural pause as the review question, never from the first day, and only when an ad is really available.
    Google's rules: the text may only say what to do and what the student gets (never "support us"), and "no" must always be possible. */
 const ADW=window.TKAds&&window.TKAds.show?window.TKAds:null;
 let AD={},adTry=0;
 function adPrep(){if(!ADW||Date.now()-adTry<6e4)return;adTry=Date.now();ADW.prepare()}
+const adH=()=>(+AD.hours||4)+" કલાક"; // set in the Android app
 const adFree=()=>AD.until>Date.now(),adNew=()=>!!ADW&&!adFree()&&S.adAsk!==today();
 const adTill=()=>{const d=new Date(AD.until);return(dkey(d)===today()?"આજે ":"કાલે ")+d.toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"}).toUpperCase()+" સુધી"};
 function adRow(){
   const on=!!ADW&&!!AD.on&&(adFree()||AD.ready);$("adRow").hidden=!on;if(!on)return;
   const f=adFree();$("adRow").classList.toggle("free",f);$("adRow").disabled=f;
-  $("adRowT").textContent=f?"એપમાં ads બંધ છે":"24 કલાક ads વગર વાપરો";$("adRowS").textContent=f?adTill():"એક ad પૂરી જુઓ અને બધી ads બંધ";
+  $("adRowT").textContent=f?"એપમાં ads બંધ છે":adH()+" ads વગર વાપરો";$("adRowS").textContent=f?adTill():"એક ad પૂરી જુઓ અને બધી ads બંધ";
 }
 window.tkAds=(s,ev)=>{
   AD=s||{};adRow();
   if(ev==="reward")toast("થઈ ગયું! હવે "+adTill()+" એપમાં એકેય ad નહીં આવે.");
-  if(ev==="closed")toast("ad પૂરી જોયા પછી જ 24 કલાક માટે ads બંધ થાય છે.");
+  if(ev==="closed")toast("ad પૂરી જોયા પછી જ "+adH()+" માટે ads બંધ થાય છે.");
   if(ev==="failed")toast("અત્યારે ad મળી નથી. થોડી વાર પછી ફરી પ્રયત્ન કરો.");
 };
-function adOffer(){openPop({kind:"ads",title:"24 કલાક ads વગર વાપરો",lines:["એક ad પૂરી જુઓ","પછી 24 કલાક સુધી એપમાં એકેય ad નહીં"],btn:"ad જુઓ",later:"અત્યારે નહીં",act:()=>ADW.show()})}
+function adOffer(){openPop({kind:"ads",title:adH()+" ads વગર વાપરો",lines:["એક ad પૂરી જુઓ","પછી "+adH()+" સુધી એપમાં એકેય ad નહીં"],btn:"ad જુઓ",later:"અત્યારે નહીં",act:()=>ADW.show()})}
 function askAds(){
   if(!adDue||!ADW||!AD.on||!AD.ready||adFree()||!$("pop").hidden||Q||document.hidden||navigator.onLine===false)return;
   if(!AD.test&&(popSeen||S.adAsk===today()||new Set(S.days).size<2))return;

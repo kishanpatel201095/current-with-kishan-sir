@@ -10,7 +10,7 @@ if (file('google-services.json').exists()) {
 // Without them the Play Store build shows no banner; the test build always uses Google's public test IDs.
 def admobAppId = System.getenv('ADMOB_APP_ID') ?: (project.findProperty('ADMOB_APP_ID') ?: '')
 def admobBannerId = System.getenv('ADMOB_BANNER_ID') ?: (project.findProperty('ADMOB_BANNER_ID') ?: '')
-// Full-screen ad the student may choose to watch for 24 hours without ads. Without this ID the app has only the banner.
+// Full-screen ad the student may choose to watch for 4 hours without ads. Without this ID the app has only the banner.
 def admobRewardedId = System.getenv('ADMOB_REWARDED_ID') ?: (project.findProperty('ADMOB_REWARDED_ID') ?: '')
 def hasAdmob = admobAppId && admobBannerId
 // The ad library is part of the app only when real AdMob IDs are given, or with -PtestAds (Google's public test ads).

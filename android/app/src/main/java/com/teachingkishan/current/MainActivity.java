@@ -53,7 +53,7 @@ public class MainActivity extends Activity {
     private boolean loadError;   // the page load in progress hit an error
     private ConnectivityManager.NetworkCallback networkCallback;
     private String testHost;     // test builds only
-    private Ads ads;             // banner and "24 hours without ads"; does nothing in a build without ads
+    private Ads ads;             // banner and "4 hours without ads"; does nothing in a build without ads
 
     @Override
     protected void onCreate(Bundle saved) {
