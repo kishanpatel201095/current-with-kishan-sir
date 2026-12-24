@@ -30,8 +30,8 @@ online
 adb install -r android/app/build/outputs/apk/debug/app-debug.apk
 adb shell pm grant $APP android.permission.POST_NOTIFICATIONS
 # a tester who has already closed the "new in the app" pop-up
-start; sleep 14; adb shell input keyevent 111; sleep 9; adb shell input keyevent 111; sleep 2
-adb shell "am start -n $ACT --es link '#ca'"; sleep 8
+start; sleep 20; adb shell input keyevent 111; sleep 14; adb shell input keyevent 111; sleep 6; adb shell input keyevent 111; sleep 2; shot 00-clean; adb shell am force-stop $APP
+adb shell "am start -n $ACT --es link '#ca'"; sleep 14
 adb shell input keyevent 123; sleep 1; for i in 1 2 3 4 5; do shot 08-review-$i; adb shell input keyevent 123; done
 sleep 118; shot 09-question-with-new-line; act
 adb logcat -d -s AndroidRuntime:E | tail -n 60 > shots/crash-log.txt
