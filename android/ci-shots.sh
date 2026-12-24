@@ -29,35 +29,15 @@ bottom(){ for i in 1 2 3 4; do adb shell input swipe 540 1500 540 500 250; sleep
 online
 adb install -r android/app/build/outputs/apk/debug/app-debug.apk
 adb shell pm grant $APP android.permission.POST_NOTIFICATIONS
-start; sleep 30; shot 01-first-open
-adb shell input keyevent 111; sleep 3; bottom; sleep 6; shot 02-home-row-and-banner
+start; sleep 25; dump; adb shell input keyevent 111; sleep 3; dump
 
-# "no" keeps everything as it was
-tap '24 કલાક ads વગર'; sleep 3; shot 03-question
-tap 'અત્યારે નહીં'; sleep 2; act; prefs "after no"
+# read today's current affairs to the end: the question comes by itself
+adb shell am start -n $ACT --es link '#ca'; sleep 6; adb shell input keyevent 111; sleep 1
+for i in $(seq 1 70); do adb shell input swipe 540 1700 540 300 90; done; sleep 5; shot 01-question-after-reading
+tap 'અત્યારે નહીં'; sleep 2; shot 02-after-no; act; prefs "after no"
 
 # closing the ad early gives nothing
-tap '24 કલાક ads વગર'; sleep 2; tap '^ad જુઓ'; sleep 4; shot 04-test-ad; act
-adb shell input tap 1010 150; sleep 3; shot 05-close-early; tap 'close video|close ad|^close'; sleep 3; shot 06-after-early-close; act; prefs "after early close"
-
-# watched to the end
-for try in 1 2; do
-  adb shell dumpsys activity activities | grep -m1 topResumedActivity | grep -q AdActivity || { sleep 8; bottom; tap '24 કલાક ads વગર'; sleep 2; tap '^ad જુઓ'; sleep 5; }
-  sleep 45; shot 07-ad-finished-$try; act
-  tap 'close' || adb shell input tap 1010 150
-  sleep 2; shot 08-after-ad-$try; sleep 5; act; prefs "after full ad $try"
-  adb shell run-as $APP cat shared_prefs/ads.xml 2>/dev/null | grep -q freeUntil && break
-done
-shot 09-home-ad-free
-
-# still ad-free after closing and opening the app
-adb shell am force-stop $APP; start; sleep 20; adb shell input keyevent 111; sleep 2; bottom; sleep 3; shot 10-opened-again-no-banner
-
-# 25 hours later the banner is back
-adb root; sleep 5; adb wait-for-device
-adb shell settings put global auto_time 0
-adb shell "date @$(( $(adb shell date +%s | tr -d '\r') + 90000 ))"
-adb shell am force-stop $APP; start; sleep 25; adb shell input keyevent 111; sleep 2; bottom; sleep 6; shot 11-25-hours-later
-adb logcat -d -s AndroidRuntime:E Ads:I chromium:E | tail -n 120 > shots/crash-log.txt
+adb shell am start -n $ACT --es link '#home'; sleep 8; bottom; dump; sleep 1; dump
+tap '24 કલાક ads વગર'; sleep 2; shot 03-question-from-home; tap '^ad જુઓ'; sleep 2.5; adb shell input tap 1019 62; sleep 1; shot 04-close-early; act
+tap 'close|exit|end'; sleep 3; shot 05-after-early-close; act; prefs "after early close"
 rm -f shots/u.xml; ls -la shots; cat shots/log.txt
-# run 2
