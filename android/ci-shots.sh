@@ -32,12 +32,13 @@ adb shell pm grant $APP android.permission.POST_NOTIFICATIONS
 start; sleep 25; dump; adb shell input keyevent 111; sleep 3; dump
 
 # read today's current affairs to the end: the question comes by itself
-adb shell am start -n $ACT --es link '#ca'; sleep 6; adb shell input keyevent 111; sleep 1
+adb shell "am start -n $ACT --es link '#ca'"; sleep 6; adb shell input keyevent 111; sleep 1
 for i in $(seq 1 70); do adb shell input swipe 540 1700 540 300 90; done; sleep 5; shot 01-question-after-reading
 tap 'અત્યારે નહીં'; sleep 2; shot 02-after-no; act; prefs "after no"
 
 # closing the ad early gives nothing
-adb shell am start -n $ACT --es link '#home'; sleep 8; bottom; dump; sleep 1; dump
-tap '24 કલાક ads વગર'; sleep 2; shot 03-question-from-home; tap '^ad જુઓ'; sleep 2.5; adb shell input tap 1019 62; sleep 1; shot 04-close-early; act
-tap 'close|exit|end'; sleep 3; shot 05-after-early-close; act; prefs "after early close"
+adb shell "am start -n $ACT --es link '#home'"; sleep 8; bottom; dump; sleep 1; dump
+tap '24 કલાક ads વગર'; sleep 2; shot 03-question-from-home; tap '^ad જુઓ'; sleep 1.5; adb shell input keyevent 4; sleep 1; shot 04-back-during-ad; act; prefs "back during ad"
+# app closed while the ad is still playing
+adb shell am force-stop $APP; prefs "app closed during ad"; start; sleep 25; shot 05-opened-again; prefs "opened again"
 rm -f shots/u.xml; ls -la shots; cat shots/log.txt
