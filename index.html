@@ -196,6 +196,7 @@ header .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
       <div><b id="sAvg">0%</b><span class="small">સરેરાશ</span></div>
       <div><b id="sRead">0</b><span class="small">દિવસ વાંચ્યું</span></div>
     </div>
+    <button id="adRow" hidden><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="2.5"/><path d="M10.500 8.600v4.800l4-2.400zM8 20.500h8"/></svg></i><span><b id="adRowT"></b><small id="adRowS"></small></span><svg class="ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
   </div>
 </main>
 
@@ -711,6 +712,10 @@ nav a[aria-current]::before{content:"";position:absolute;inset:0;border-radius:1
 .pop-top{position:relative;overflow:hidden;padding:26px 22px 20px;color:#fff;text-align:center;background:radial-gradient(circle at 88% -10%,rgba(255,255,255,.35),transparent 45%),linear-gradient(135deg,#5b21b6,#2f47e6 60%,#0891b2)}
 #pop[data-kind=update] .pop-top{background:radial-gradient(circle at 88% -10%,rgba(255,255,255,.35),transparent 45%),linear-gradient(135deg,#0f766e,#16a34a 60%,#84cc16)}
 #pop[data-kind=review] .pop-top{background:radial-gradient(circle at 88% -10%,rgba(255,255,255,.35),transparent 45%),linear-gradient(135deg,#9d174d,#7c3aed 60%,#2f47e6)}
+#pop[data-kind=ads] .pop-top{background:radial-gradient(circle at 88% -10%,rgba(255,255,255,.35),transparent 45%),linear-gradient(135deg,#1d2c9c,#2f47e6 60%,#0891b2)}
+#adRow,#adRow:active:not(:disabled),#adRow:disabled{display:grid;grid-template-columns:44px minmax(0,1fr) 22px;gap:12px;align-items:center;width:100%;margin-top:16px;padding:12px 14px;border-radius:20px;background:var(--card);border:1px solid var(--line);box-shadow:var(--sh);color:var(--ink);text-align:start;opacity:1}#adRow[hidden]{display:none}
+#adRow i{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,#4a68ff,#2236c9)}#adRow svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#adRow .ar{width:22px;height:22px;stroke:var(--mute)}
+#adRow b,#adRow small{display:block;line-height:1.35}#adRow b{font-size:17px}#adRow small{font-size:14px;font-weight:400;color:var(--mute)}#adRow.free i{background:linear-gradient(135deg,#16a34a,#0f766e)}#adRow.free .ar{display:none}
 .pop-top::before,.pop-top::after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.12)}
 .pop-top::before{width:120px;height:120px;left:-40px;bottom:-60px}.pop-top::after{width:70px;height:70px;right:24px;bottom:-30px}
 .pop-ic{position:relative;z-index:1;width:68px;height:68px;margin:0 auto 10px;border-radius:22px;display:grid;place-items:center;background:linear-gradient(135deg,#ffc533,#ff7a00);box-shadow:0 5px 0 #c85400,0 12px 22px rgba(0,0,0,.25);animation:pop-wig 1.6s .4s ease-in-out 2}

@@ -10,6 +10,8 @@ if (file('google-services.json').exists()) {
 // Without them the Play Store build shows no banner; the test build always uses Google's public test IDs.
 def admobAppId = System.getenv('ADMOB_APP_ID') ?: (project.findProperty('ADMOB_APP_ID') ?: '')
 def admobBannerId = System.getenv('ADMOB_BANNER_ID') ?: (project.findProperty('ADMOB_BANNER_ID') ?: '')
+// Full-screen ad the student may choose to watch for 24 hours without ads. Without this ID the app has only the banner.
+def admobRewardedId = System.getenv('ADMOB_REWARDED_ID') ?: (project.findProperty('ADMOB_REWARDED_ID') ?: '')
 def hasAdmob = admobAppId && admobBannerId
 // The ad library is part of the app only when real AdMob IDs are given, or with -PtestAds (Google's public test ads).
 // Otherwise the app is built with no advertising code, so it does not use the advertising ID.
@@ -40,6 +42,8 @@ android {
                 adsMetaValue: hasAdmob ? admobAppId : (testAds ? 'ca-app-pub-3940256099942544~3347511713' : 'off')   // test value = Google's sample app ID
         ]
         resValue 'string', 'banner_unit', hasAdmob ? admobBannerId : (testAds ? 'ca-app-pub-3940256099942544/9214589741' : '')   // test value = Google's test banner
+        resValue 'string', 'rewarded_unit', hasAdmob ? admobRewardedId : (testAds ? 'ca-app-pub-3940256099942544/5224354917' : '')   // test value = Google's test rewarded ad
+        resValue 'string', 'trial_site', ''
     }
     defaultConfig {
         resValue 'string', 'meta_app_id', withMeta ? metaAppId : ''
@@ -63,9 +67,12 @@ android {
     buildTypes {
         // Test builds never show real ads: tapping your own real ads can get the AdMob account closed.
         debug {
+            applicationIdSuffix '.test'   // the test app installs beside the Play Store app instead of clashing with it
+            resValue 'string', 'trial_site', project.findProperty('TRIAL_SITE') ?: ''   // e.g. https://branch.current-with-kishan-sir.pages.dev/
             if (withAds) {
                 manifestPlaceholders = [adsMetaValue: 'ca-app-pub-3940256099942544~3347511713']
                 resValue 'string', 'banner_unit', 'ca-app-pub-3940256099942544/9214589741'
+                resValue 'string', 'rewarded_unit', 'ca-app-pub-3940256099942544/5224354917'
             }
         }
         release {

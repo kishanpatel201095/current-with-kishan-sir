@@ -23,7 +23,9 @@ jobs:
         env:
           GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
         run: |
-          if [ -n "$GOOGLE_SERVICES_JSON" ]; then printf '%s' "$GOOGLE_SERVICES_JSON" > android/app/google-services.json; echo "with notifications"; else echo "without notifications"; fi
+          if [ -n "$GOOGLE_SERVICES_JSON" ]; then printf '%s' "$GOOGLE_SERVICES_JSON" > gs.json
+            jq '.client += [.client[0] | .client_info.android_client_info.package_name += ".test"]' gs.json > android/app/google-services.json; rm gs.json   # the test app has its own package name
+            echo "with notifications"; else echo "without notifications"; fi
       - name: Check that the release version compiles with ads and the Meta SDK (dummy Meta IDs)
         run: gradle -p android processReleaseManifest compileReleaseJavaWithJavac -PMETA_APP_ID=1234567890 -PMETA_CLIENT_TOKEN=dummy --no-daemon --stacktrace
       - name: Show the release manifest entries

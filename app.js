@@ -823,7 +823,7 @@ function finish(){
   $("rSubs").innerHTML=keys.map(k=>`<div class="sb"><span>${esc(k)}</span><div class="bar"><i style="width:${subs[k][0]/subs[k][1]*100}%"></i></div><b>${subs[k][0]}/${subs[k][1]}</b></div>`).join("");
   $("review").innerHTML=Q.qs.map((q,i)=>{const a=Q.ans[i],r=st[i]===1;return`<li><div>${esc(q.q)}</div><div class="a"><span class="${r?"ok-t":st[i]===-1?"bad-t":"small"}">${r?"સાચું":st[i]===0?"પ્રયત્ન નથી કર્યો":"તમારો જવાબ: "+esc(q.options[a])}</span>${r?"":" · સાચો જવાબ: <b>"+esc(q.options[q.answer])+"</b>"}${!r&&q.exp?`<div class="small">${esc(q.exp)}</div>`:""}</div>${errLink("MCQ ("+Q.title+", પ્રશ્ન "+(i+1)+")",q.q,"એપમાં સાચો જવાબ: "+q.options[q.answer])}</li>`}).join("");
   $("shareMsg").textContent="";
-  Q.done=true;Q.score=score;show("result");snap();if(Q.mode==="test")revDue=true;
+  Q.done=true;Q.score=score;show("result");snap();if(Q.mode==="test")revDue=adDue=true;
 }
 
 /* ---------- events ---------- */
@@ -932,10 +932,11 @@ document.addEventListener("click",async e=>{
    news  = shown once per id, to everyone.
    update = shown only inside the Android app whose version is lower than "version" (the app adds CWKS/<n> to its user agent); once a day, or every time when force is true. */
 const APPV=(()=>{const m=/\bCWKS\/(\d+)/.exec(navigator.userAgent||"");return m?+m[1]:0})();
-const POP_IC={news:'<svg viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8zM5 3l.6 1.4L7 5l-1.4.6L5 7l-.6-1.4L3 5l1.4-.6z"/></svg>',
+const POP_IC={ads:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="2.5"/><path d="M10.5 8.6v4.8l4-2.4zM8 20.500h8"/></svg>',
+  news:'<svg viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8zM5 3l.6 1.4L7 5l-1.4.6L5 7l-.6-1.4L3 5l1.4-.6z"/></svg>',
   update:'<svg viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5"/><path d="M5 19h14"/></svg>',
   review:'<svg viewBox="0 0 24 24"><path d="M12 3.2l2.7 5.6 6.1.8-4.500 4.200 1.100 6.100L12 16.900l-5.400 3 1.100-6.100L3.200 9.600l6.100-.8z"/></svg>'};
-const POP_K={news:"નવું",update:"અપડેટ",review:"અભિપ્રાય"};
+const POP_K={ads:"તમારી પસંદગી",news:"નવું",update:"અપડેટ",review:"અભિપ્રાય"};
 let popBack=null,popAct=null,popForce=false,popSeen=false;
 const lines=x=>(Array.isArray(x)?x:[]).map(str).filter(Boolean).slice(0,6);
 function openPop(o){
@@ -966,7 +967,7 @@ async function checkNotice(){
 /* ---------- asking for a Play Store review ----------
    Only inside the Android app, after use on 3 different days, and only at a natural pause: a finished test has been closed, or today's current affairs
    have been read to the end. "પછી" asks again after 15 days, 3 times at most; "Review આપો" never asks again. Removing "review" from notice.json turns it off. */
-let RV=null,revDue=false,revT=null;
+let RV=null,revDue=false,adDue=false,revT=null;
 function askReview(){
   const c=RV,r=S.rev&&typeof S.rev==="object"?S.rev:{},t=today();
   if(!revDue||!c||!APPV||popSeen||!$("pop").hidden||Q||document.hidden||navigator.onLine===false)return;
@@ -974,12 +975,41 @@ function askReview(){
   revDue=false;S.rev={n:(r.n||0)+1,at:t};save();
   openPop({kind:"review",title:str(c.title)||"એપ ઉપયોગી લાગી?",lines:lines(c.lines),btn:"Review આપો",act:()=>{S.rev.ok=true;save();window.open(c.link,"_blank","noopener")}});
 }
-const reviewSoon=ms=>{clearTimeout(revT);revT=setTimeout(askReview,ms)};
+const reviewSoon=ms=>{clearTimeout(revT);revT=setTimeout(()=>{askReview();askAds()},ms)};
 window.addEventListener("scroll",()=>{
-  if(revDue||Q||caSavedOnly||view()!=="ca"||caDate!==today()||!caShown.length||scrollY<200||$("caList").getBoundingClientRect().bottom>innerHeight+20)return;
-  revDue=true;reviewSoon(1500);
+  if((revDue&&(adDue||!adNew()))||Q||caSavedOnly||view()!=="ca"||caDate!==today()||!caShown.length||scrollY<200||$("caList").getBoundingClientRect().bottom>innerHeight+20)return;
+  revDue=true;adDue=adNew();reviewSoon(1500);
 },{passive:true});
-window.addEventListener("hashchange",()=>{if(revDue)reviewSoon(900)});
+window.addEventListener("hashchange",()=>{if(revDue||adDue)reviewSoon(900)});
+
+/* ---------- one ad, then 24 hours without ads ----------
+   Works only inside an Android app version that has window.TKAds (see Ads.java); everywhere else nothing here is ever shown.
+   The question comes at most once a day, at the same natural pause as the review question, never from the first day, and only when an ad is really available.
+   Google's rules: the text may only say what to do and what the student gets (never "support us"), and "no" must always be possible. */
+const ADW=window.TKAds&&window.TKAds.show?window.TKAds:null;
+let AD={},adTry=0;
+function adPrep(){if(!ADW||Date.now()-adTry<6e4)return;adTry=Date.now();ADW.prepare()}
+const adFree=()=>AD.until>Date.now(),adNew=()=>!!ADW&&!adFree()&&S.adAsk!==today();
+const adTill=()=>{const d=new Date(AD.until);return(dkey(d)===today()?"આજે ":"કાલે ")+d.toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"}).toUpperCase()+" સુધી"};
+function adRow(){
+  const on=!!ADW&&!!AD.on&&(adFree()||AD.ready);$("adRow").hidden=!on;if(!on)return;
+  const f=adFree();$("adRow").classList.toggle("free",f);$("adRow").disabled=f;
+  $("adRowT").textContent=f?"એપમાં ads બંધ છે":"24 કલાક ads વગર વાપરો";$("adRowS").textContent=f?adTill():"એક ad પૂરી જુઓ અને બધી ads બંધ";
+}
+window.tkAds=(s,ev)=>{
+  AD=s||{};adRow();
+  if(ev==="reward")toast("થઈ ગયું! હવે "+adTill()+" એપમાં એકેય ad નહીં આવે.");
+  if(ev==="closed")toast("ad પૂરી જોયા પછી જ 24 કલાક માટે ads બંધ થાય છે.");
+  if(ev==="failed")toast("અત્યારે ad મળી નથી. થોડી વાર પછી ફરી પ્રયત્ન કરો.");
+};
+function adOffer(){openPop({kind:"ads",title:"24 કલાક ads વગર વાપરો",lines:["એક ad પૂરી જુઓ","પછી 24 કલાક સુધી એપમાં એકેય ad નહીં"],btn:"ad જુઓ",later:"અત્યારે નહીં",act:()=>ADW.show()})}
+function askAds(){
+  if(!adDue||!ADW||!AD.on||!AD.ready||adFree()||!$("pop").hidden||Q||document.hidden||navigator.onLine===false)return;
+  if(!AD.test&&(popSeen||S.adAsk===today()||new Set(S.days).size<2))return;
+  adDue=false;S.adAsk=today();save();adOffer();
+}
+$("adRow").addEventListener("click",()=>{if(!adFree()&&AD.ready)adOffer()});
+if(ADW){setTimeout(adPrep,2500);window.addEventListener("hashchange",()=>{adRow();adPrep()});document.addEventListener("visibilitychange",()=>{if(!document.hidden)adPrep()})}
 
 onBtn("jList",b=>{if(b.dataset.more){jMore+=JOB_PAGE;renderBharti();return}
   const j=jShown[+b.dataset.n];if(!j||!b.classList.contains("wa"))return;
