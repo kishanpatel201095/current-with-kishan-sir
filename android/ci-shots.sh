@@ -30,25 +30,9 @@ online
 adb install -r android/app/build/outputs/apk/debug/app-debug.apk
 adb shell pm grant $APP android.permission.POST_NOTIFICATIONS
 # a tester who has already closed the "new in the app" pop-up
-start; sleep 14; adb shell input keyevent 111; sleep 9; shot 00-update-question; dump; tap 'અપડેટ કરો'; sleep 1; shot 00b-update; dump
-# at 1 min 40 s nothing yet; after 2 minutes the question comes by itself
-sleep 45; shot 01-before-2-minutes; sleep 50; shot 02-after-2-minutes; dump
-tap 'અત્યારે નહીં'; sleep 100; shot 03-after-no-same-session; act; prefs "after no"
-
-# closed and opened again: nothing at first, the question after 2 minutes
-adb shell am force-stop $APP; start; sleep 75; shot 04-opened-again-1-minute; sleep 60; shot 05-opened-again-after-2-minutes; dump
-tap '^Ad જુઓ'; sleep 40; dump; tap 'close' || adb shell input tap 1010 62
-sleep 3; shot 06-reward; act; prefs "after full ad"; adb shell date +%s >> shots/log.txt
-
-# while ads are off: no question even after 2 minutes; reading to the end asks for a review (test message in place of Google's card)
-adb shell am force-stop $APP; start; sleep 130; shot 07-ads-off-after-2-minutes
-adb shell "am start -n $ACT --es link '#ca'"; sleep 6
-for i in 1 2 3; do adb shell input keyevent 123; sleep 1; done; adb shell input swipe 540 900 540 700 400; sleep 2; shot 08-review; sleep 1; shot 08b-review
-
-# after 3 hours the banner is back
-adb root; sleep 5; adb wait-for-device; adb shell settings put global auto_time 0
-later(){ adb shell "date @$(( $(adb shell date +%s | tr -d '\r') + $1 ))"; adb shell am force-stop $APP; start; sleep 25; bottom; sleep 4; shot "$2"; }
-later 9600 09-after-2h45
-later 1500 10-after-3h10
+start; sleep 14; adb shell input keyevent 111; sleep 9; adb shell input keyevent 111; sleep 2
+adb shell "am start -n $ACT --es link '#ca'"; sleep 8
+adb shell input keyevent 123; sleep 1; for i in 1 2 3 4 5; do shot 08-review-$i; adb shell input keyevent 123; done
+sleep 118; shot 09-question-with-new-line; act
 adb logcat -d -s AndroidRuntime:E | tail -n 60 > shots/crash-log.txt
-rm -f shots/u.xml; ls -la shots; cat shots/log.txt
+rm -f shots/u.xml; cat shots/log.txt

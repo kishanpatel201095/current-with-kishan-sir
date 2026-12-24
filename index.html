@@ -722,6 +722,7 @@ nav a[aria-current]::before{content:"";position:absolute;inset:0;border-radius:1
 .pop-ic svg{width:36px;height:36px;fill:none;stroke:#3a1a00;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .pop-k{position:relative;z-index:1;display:inline-block;font-size:13px;font-weight:700;letter-spacing:.08em;background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.35);border-radius:99px;padding:2px 12px}
 .pop-top h3{position:relative;z-index:1;margin:8px 0 0;font-size:23px;line-height:1.25}
+#popS{position:relative;z-index:1;margin:8px 0 0;font-size:16px;font-weight:600;line-height:1.35;color:#ffe08a}#popS[hidden]{display:none}
 #popL{list-style:none;margin:0;padding:18px 20px 4px;display:grid;gap:12px}
 #popL li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:start;line-height:1.45}
 #popL li::before{content:"";width:26px;height:26px;border-radius:50%;margin-top:1px;box-shadow:0 2px 0 #0a5c33;background:center/cover url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='12' fill='%2316a34a'/%3E%3Cpath d='M7 12.5l3.2 3.2L17 9' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
@@ -742,7 +743,7 @@ nav a[aria-current]::before{content:"";position:absolute;inset:0;border-radius:1
 </style>
 <div id="pop" hidden><div class="pop-card" role="dialog" aria-modal="true" aria-labelledby="popT">
   <button class="pop-x" id="popX" aria-label="બંધ કરો">×</button>
-  <div class="pop-top"><div class="pop-ic" id="popIc"></div><div class="pop-k" id="popK"></div><h3 id="popT"></h3></div>
+  <div class="pop-top"><div class="pop-ic" id="popIc"></div><div class="pop-k" id="popK"></div><h3 id="popT"></h3><p id="popS" hidden></p></div>
   <ul id="popL"></ul>
   <div class="pop-b"><button class="go" id="popGo"></button><button class="ghost" id="popLater">પછી</button></div>
 </div></div>

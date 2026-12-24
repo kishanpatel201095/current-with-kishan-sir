@@ -941,7 +941,7 @@ let popBack=null,popAct=null,popForce=false,popSeen=false,popAt=0; // popAt = wh
 const lines=x=>(Array.isArray(x)?x:[]).map(str).filter(Boolean).slice(0,6);
 function openPop(o){
   $("pop").dataset.kind=o.kind;$("popIc").innerHTML=POP_IC[o.kind];$("popK").textContent=POP_K[o.kind];popSeen=popSeen||o.kind!=="ads";popAt=Date.now();
-  $("popT").textContent=o.title;$("popL").innerHTML=o.lines.map(l=>"<li><span>"+esc(l)+"</span></li>").join("");$("popL").hidden=!o.lines.length;
+  $("popT").textContent=o.title;$("popS").textContent=o.sub||"";$("popS").hidden=!o.sub;$("popL").innerHTML=o.lines.map(l=>"<li><span>"+esc(l)+"</span></li>").join("");$("popL").hidden=!o.lines.length;
   $("popGo").textContent=o.btn;popAct=o.act;popForce=!!o.force;$("popX").hidden=$("popLater").hidden=popForce;$("popLater").textContent=o.later||"પછી";
   popBack=document.activeElement;$("pop").hidden=false;$("popGo").focus();
 }
@@ -1021,7 +1021,7 @@ window.tkAds=(s,ev)=>{
   if(ev==="closed")toast("Ad પૂરી જોયા પછી જ "+adH()+" માટે Ads બંધ થાય છે.");
   if(ev==="failed")toast("અત્યારે Ad મળી નથી. થોડી વાર પછી ફરી પ્રયત્ન કરો.");
 };
-function adOffer(){adAsked=true;openPop({kind:"ads",title:adH()+" Ads વગર શાંતિથી વાંચો",lines:["એક Ad પૂરી જુઓ","પછી "+adH()+" સુધી એપમાં એકેય Ad નહીં"],btn:"Ad જુઓ",later:"અત્યારે નહીં",act:()=>ADW.show()})}
+function adOffer(){adAsked=true;openPop({kind:"ads",title:adH()+" Ads વગર શાંતિથી વાંચો",sub:"એપ આજીવન Free રહેશે",lines:["એક Ad પૂરી જુઓ","પછી "+adH()+" સુધી એપમાં એકેય Ad નહીં"],btn:"Ad જુઓ",later:"અત્યારે નહીં",act:()=>ADW.show()})}
 const AD_WAIT=120,AD_AWAY=18e5; // seconds of use before the question; half an hour in the background counts as opening the app anew
 let adSec=0,adAsked=false,adHid=0;
 const adBusy=()=>!!Q||!$("pop").hidden||!$("errF").hidden||(view()==="games"&&!$("gBack").hidden)||/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||"");
