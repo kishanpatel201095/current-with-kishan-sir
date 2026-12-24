@@ -157,7 +157,7 @@ function renderHome(){
   $("sQuiz").textContent=h.length;
   $("sAvg").textContent=h.length?Math.round(h.reduce((a,x)=>a+Math.max(0,x.score)/x.total,0)/h.length*100)+"%":"0%";
   $("sRead").textContent=S.days.length;
-  const nu=UPD.items.filter(u=>u.posted&&daysTo(u.posted)>=-2).length;$("updN").hidden=!nu;$("updN").textContent=nu+" નવા";
+
 }
 
 /* ---------- current affairs reading ---------- */
