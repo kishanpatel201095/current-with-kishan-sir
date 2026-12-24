@@ -11,9 +11,12 @@ plumbing, and Google's yearly target-API requirement.
 - Notifications work only when `app/google-services.json` (from the Firebase project) is present at build time.
 - For every Play Store upload raise `versionCode` in `app/build.gradle` and `APP_VERSION` in `MainActivity.java` together.
 
-## Review inside the app
+## Review and update inside the app
 
-`Review.java` shows Google Play's own review card (In-App Review) when the website calls `TKApp.review()`; version 1.0 has no `TKApp`, so there the
+`PlayStore.java` also tells the website when the Play Store has a newer version (`tkUpdate`), which then asks once a day and updates inside the app.
+Version 1.0 cannot do this: for it, put an `update` entry in `notice.json` once the new version is live on the Play Store.
+
+It shows Google Play's own review card (In-App Review) when the website calls `TKApp.review()`; version 1.0 has no `TKApp`, so there the
 website asks and opens the Play Store instead. Google's rules: no question or button before the card, and Google decides whether it really appears
 (it does not say). The card can only be seen in a copy installed from the Play Store (internal test track); test APKs show a short message in its place.
 

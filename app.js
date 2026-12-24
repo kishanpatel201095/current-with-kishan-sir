@@ -951,12 +951,27 @@ $("popX").addEventListener("click",closePop);$("popLater").addEventListener("cli
 $("pop").addEventListener("click",e=>{if(e.target===$("pop")&&!popForce)closePop()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!popForce)closePop()});
 const afterSplash=f=>window.tkSplashDone||!$("splash")?f():window.addEventListener("tk-splash-done",f,{once:true});
+/* App versions with TKApp.checkUpdate (1.1 on) learn from the Play Store itself that a newer version is out; "update" in notice.json is needed only for version 1.0
+   (and, for the later ones, only to change the words or to force an update). Asked once a day. */
+const APPJ=window.TKApp||null;
+const updGo=link=>APPJ&&APPJ.update?APPJ.update():window.open(link,"_blank","noopener");
+let updT=null;
+window.tkUpdate=v=>{
+  if(!(+v>APPV)||S.updAsk===addDays(0))return;
+  clearTimeout(updT);updT=setTimeout(function f(){
+    if(S.updAsk===addDays(0))return;
+    if(!$("pop").hidden||Q||document.hidden||Date.now()-popAt<4e3){updT=setTimeout(f,2500);return}
+    S.updAsk=addDays(0);save();
+    openPop({kind:"update",title:"એપની નવી અપડેટ આવી છે",lines:["નવી સુવિધા અને સુધારા મેળવો","તમારો સ્કોર અને સેવ કરેલું બધું સચવાઈ રહેશે"],btn:"અપડેટ કરો",act:()=>APPJ.update()});
+  },1500);
+};
+if(APPJ&&APPJ.checkUpdate)afterSplash(()=>APPJ.checkUpdate());
 async function checkNotice(){
   const d=await getJSON("notice.json");if(d&&d.review)RV=d.review;if(!d||(Q&&!Q.done))return;
   const u=d.update,n=d.news,today=addDays(0);
   if(u&&APPV&&+u.version>APPV&&/^https:\/\/play\.google\.com\//.test(u.link||"")&&(u.force||S.updAsk!==today)){
     S.updAsk=today;save();
-    return afterSplash(()=>openPop({kind:"update",title:str(u.title)||"એપની નવી અપડેટ આવી છે",lines:lines(u.lines),btn:"અપડેટ કરો",force:u.force===true,act:()=>window.open(u.link,"_blank","noopener")}));
+    return afterSplash(()=>openPop({kind:"update",title:str(u.title)||"એપની નવી અપડેટ આવી છે",lines:lines(u.lines),btn:"અપડેટ કરો",force:u.force===true,act:()=>updGo(u.link)}));
   }
   if(n&&str(n.id)&&str(n.title)&&S.seen!==str(n.id)&&(!isISO(n.until)||today<=n.until)){
     const to=VIEWS.includes(n.go)?n.go:"";
@@ -968,14 +983,13 @@ async function checkNotice(){
    Only inside the Android app, after use on 3 different days, and only at a natural pause: a finished test has been closed, or today's current affairs
    have been read to the end. "પછી" asks again after 15 days, 3 times at most; "Review આપો" never asks again. Removing "review" from notice.json turns it off.
    App versions with window.TKApp (1.1 on) show Google Play's own review card inside the app instead. Google's rules: no question or button of ours may come before it. */
-const APPJ=window.TKApp&&window.TKApp.review?window.TKApp:null;
 let RV=null,revDue=false,revT=null;
 function askReview(){
   const c=RV,r=S.rev&&typeof S.rev==="object"?S.rev:{},t=today();
   if(!revDue||!c||!APPV||popSeen||Date.now()-popAt<6e4||!$("pop").hidden||Q||document.hidden||navigator.onLine===false)return;
   if(!/^https:\/\/play\.google\.com\//.test(c.link||"")||r.ok||(r.n||0)>=(+c.max||3)||(!AD.test&&new Set(S.days).size<(+c.days||3))||(isISO(r.at)&&-daysTo(r.at)<(+c.gap||15)))return;
   revDue=false;S.rev={n:(r.n||0)+1,at:t};save();
-  if(APPJ){popSeen=true;popAt=Date.now();return APPJ.review()}
+  if(APPJ&&APPJ.review){popSeen=true;popAt=Date.now();return APPJ.review()}
   openPop({kind:"review",title:str(c.title)||"એપ ઉપયોગી લાગી?",lines:lines(c.lines),btn:"Review આપો",act:()=>{S.rev.ok=true;save();window.open(c.link,"_blank","noopener")}});
 }
 const reviewSoon=ms=>{clearTimeout(revT);revT=setTimeout(askReview,ms)};

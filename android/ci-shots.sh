@@ -30,9 +30,9 @@ online
 adb install -r android/app/build/outputs/apk/debug/app-debug.apk
 adb shell pm grant $APP android.permission.POST_NOTIFICATIONS
 # a tester who has already closed the "new in the app" pop-up
-start; sleep 14; adb shell input keyevent 111; sleep 2; dump
+start; sleep 14; adb shell input keyevent 111; sleep 9; shot 00-update-question; dump; tap 'અપડેટ કરો'; sleep 1; shot 00b-update; dump
 # at 1 min 40 s nothing yet; after 2 minutes the question comes by itself
-sleep 65; shot 01-before-2-minutes; sleep 45; shot 02-after-2-minutes; dump
+sleep 45; shot 01-before-2-minutes; sleep 50; shot 02-after-2-minutes; dump
 tap 'અત્યારે નહીં'; sleep 100; shot 03-after-no-same-session; act; prefs "after no"
 
 # closed and opened again: nothing at first, the question after 2 minutes

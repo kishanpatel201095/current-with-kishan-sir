@@ -159,7 +159,7 @@ public class MainActivity extends Activity {
         }
 
         web.requestFocus();
-        web.addJavascriptInterface(new Review(this), "TKApp");
+        web.addJavascriptInterface(new PlayStore(this, web), "TKApp");
         ads = new Ads(this, adBox, web);
         if (saved == null || web.restoreState(saved) == null) web.loadUrl(startUrl(getIntent()));
         web.postDelayed(this::setupNotifications, 4000);
