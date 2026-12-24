@@ -196,17 +196,25 @@ const artOf=cat=>ART[(ART_KEYS.find(([,re])=>re.test(cat||""))||["news"])[0]];
 const artHead=(it,label,save)=>{const a=artOf(it.cat);return`<header class="nart" style="--g1:${a[0]};--g2:${a[1]}">
     <div class="nh"><span class="pill">${esc(it.cat||"સમાચાર")}</span>${label}${save}</div>
     <div class="ntt"><h3>${esc(it.title)}</h3><svg viewBox="0 0 48 48" aria-hidden="true">${a[2]}</svg></div></header>`};
-/* Main news as separate sentences. A full stop after an abbreviation (ડૉ. / જી. / ડી.સી.) does not end a sentence. */
+/* Main news as separate sentences. A full stop after an abbreviation (ડૉ. / જી. / ડી.સી.) does not end a sentence, nor does one
+   inside a quoted name or theme ('Scale Indigenous. Soar Global.' છે). A quote that is never closed is ignored. */
+const QUOTE_END={"'":"'",'"':'"',"‘":"’","“":"”"},AFTER_QUOTE=/^(છે|હતી|હતો|હતું|હતા|હશે|રહેશે|રખાઈ|રખાયું|રખાયો|રાખવામાં|નક્કી|નામ|થીમ|અને|એવી|એવું|એવો|જેવી|ની|નો|નું|ના)(?![\u0A80-\u0AFF])/;
 const SHORT_END=/^(છે|છો|થઈ|ગઈ|લે|દે)$/,ABBR=/^(પ્રો|ડબ્લ્યુ|ડબલ્યુ|શ્રી|કિમી)$/;
-function sentences(t){
-  const out=[];let cur="";
-  for(const w of str(t).split(/\s+/)){
-    cur+=(cur?" ":"")+w;
+function sentences(t,noQuote){
+  const out=[],W=str(t).split(/\s+/);let cur="",q="";
+  for(let i=0;i<W.length;i++){
+    const w=W[i];let shut=false;cur+=(cur?" ":"")+w;
+    if(!noQuote){
+      if(q){if(w.includes(q)){q="";shut=true}}
+      else{const o=w.replace(/^\(+/,""),e=QUOTE_END[o[0]];if(e&&!o.slice(1).includes(e))q=e}
+      if(q||shut&&AFTER_QUOTE.test(W[i+1]||""))continue;
+    }
     const m=w.match(/^(.*?)[.?!]["'’”)]*$/);if(!m)continue;
     const b=m[1].replace(/^["'‘“(]+|["'’”)]+$/g,"");
     if(b.includes(".")&&!/\d$/.test(b)||ABBR.test(b)||/^[A-Za-z]{1,3}$/.test(b)||/^[\u0A80-\u0AFF]{1,2}$/.test(b)&&!SHORT_END.test(b))continue;
     out.push(cur);cur="";
   }
+  if(q)return sentences(t,true);
   if(cur)out.push(cur);
   return out;
 }
