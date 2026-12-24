@@ -10,3 +10,10 @@ plumbing, and Google's yearly target-API requirement.
 - Open this `android` folder in Android Studio, or let GitHub build it: Actions → "Android app" → the run → Artifacts.
 - Notifications work only when `app/google-services.json` (from the Firebase project) is present at build time.
 - For every Play Store upload raise `versionCode` in `app/build.gradle` and `APP_VERSION` in `MainActivity.java` together.
+
+## Ads
+
+`app/src/ads` is compiled only when the AdMob IDs are given. It holds the bottom banner and "watch one ad, then 4 hours without ads"
+(a rewarded ad, needs `ADMOB_REWARDED_ID`). The question itself is on the website (`app.js`, "one ad, then 4 hours without ads").
+Google's rule: its text may only say what to do and what the student gets, never "support us" or similar, and "no" must always be possible.
+Test APKs use Google's test ads, have their own package name (`.test`) and can carry a branch's page files (`TRIAL_PAGES=1` in gradle.properties).

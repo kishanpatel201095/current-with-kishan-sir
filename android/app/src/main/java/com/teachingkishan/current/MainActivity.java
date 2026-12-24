@@ -23,6 +23,7 @@ import android.webkit.CookieManager;
 import android.webkit.URLUtil;
 import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
@@ -52,7 +53,7 @@ public class MainActivity extends Activity {
     private boolean loadError;   // the page load in progress hit an error
     private ConnectivityManager.NetworkCallback networkCallback;
     private String testHost;     // test builds only
-    private Ads ads;             // bottom banner; does nothing in a build without ads
+    private Ads ads;             // banner and "4 hours without ads"; does nothing in a build without ads
 
     @Override
     protected void onCreate(Bundle saved) {
@@ -98,7 +99,13 @@ public class MainActivity extends Activity {
             // the app works without it
         }
 
+        Trial.setup(this);
         web.setWebViewClient(new WebViewClient() {
+            @Override
+            public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+                return Trial.page(MainActivity.this, request.getUrl()); // null (= the website) in every Play Store build
+            }
+
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 Uri u = request.getUrl();
@@ -152,7 +159,7 @@ public class MainActivity extends Activity {
         }
 
         web.requestFocus();
-        ads = new Ads(this, adBox);
+        ads = new Ads(this, adBox, web);
         if (saved == null || web.restoreState(saved) == null) web.loadUrl(startUrl(getIntent()));
         web.postDelayed(this::setupNotifications, 4000);
     }

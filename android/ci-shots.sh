@@ -1,39 +1,56 @@
 #!/usr/bin/env bash
-# Runs inside the cloud emulator: installs the test APK, opens it and saves screenshots to shots/.
+# Runs inside the cloud emulator: installs the test APK, tries "watch one ad, then 4 hours without ads" with Google's test ads,
+# and saves screenshots to shots/.
 set -x
 mkdir -p shots
-APP=com.teachingkishan.current
+APP=com.teachingkishan.current.test
+ACT=$APP/com.teachingkishan.current.MainActivity
 shot(){ adb exec-out screencap -p > "shots/$1.png"; }
 online(){ adb shell 'for i in $(seq 1 30); do ping -c1 -W2 8.8.8.8 >/dev/null 2>&1 && break; sleep 2; done'; }
+dump(){ adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb exec-out cat /sdcard/u.xml > shots/u.xml; }
+# tap the first element whose text or description matches; prints what was found
+tap(){ dump; python3 - "$1" > /tmp/xy <<'P'
+import re,sys
+t=open('shots/u.xml',encoding='utf-8',errors='replace').read()
+for n in re.findall(r'<node[^>]*>',t):
+    s=' '.join(re.findall(r'(?:text|content-desc|resource-id)="([^"]*)"',n))
+    b=re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',n)
+    if b and re.search(sys.argv[1],s,re.I):
+        a=list(map(int,b.groups()))
+        if a[2]>a[0] and a[3]>a[1]: print((a[0]+a[2])//2,(a[1]+a[3])//2); break
+P
+  if [ -s /tmp/xy ]; then echo "TAP $1 $(cat /tmp/xy)" | tee -a shots/log.txt; adb shell input tap $(cat /tmp/xy); return 0; fi
+  echo "NOT FOUND $1" | tee -a shots/log.txt; cp shots/u.xml "shots/miss-$(date +%s).xml"; return 1; }
+prefs(){ echo "$1: $(adb shell run-as $APP cat shared_prefs/ads.xml 2>&1 | tr -d '\n')" >> shots/log.txt; }
+act(){ adb shell dumpsys activity activities | grep -m1 topResumedActivity >> shots/log.txt; }
+start(){ adb shell am start -W -n $ACT; }
+bottom(){ for i in 1 2 3 4; do adb shell input swipe 540 1500 540 500 250; sleep 1; done; }
+
 online
 adb install -r android/app/build/outputs/apk/debug/app-debug.apk
+adb shell pm grant $APP android.permission.POST_NOTIFICATIONS
+start; sleep 25; dump; adb shell input keyevent 111; sleep 3; dump
 
-# 1. first open with no internet, then the connection comes back
-adb shell cmd connectivity airplane-mode enable; sleep 4
-adb shell am start -W -n $APP/.MainActivity; sleep 7; shot 1-no-internet
-adb shell cmd connectivity airplane-mode disable; online; sleep 30; shot 2-loads-by-itself-when-internet-returns
-adb shell input keyevent 111; sleep 3; shot 3-home-after-closing-popup      # Escape closes the pop-up
+# read today's current affairs to the end: the question comes by itself; "no" changes nothing
+adb shell "am start -n $ACT --es link '#ca'"; sleep 6; adb shell input keyevent 111; sleep 1
+for i in 1 2 3; do adb shell input keyevent 123; sleep 1; done; adb shell input swipe 540 900 540 700 400; sleep 4; shot 01-question-after-reading
+dump; tap 'અત્યારે નહીં'; sleep 2; shot 02-after-no; act; prefs "after no"
 
-# 2. opened from a notification, then Back
-adb shell "am start -n $APP/.MainActivity --es link '#bharti'"; sleep 6; shot 4-notification-opens-bharti
-adb shell input keyevent 4; sleep 4; shot 5-back-returns-home
-adb shell "am start -n $APP/.MainActivity --es link '#mcq'"; sleep 5
-adb shell input swipe 500 1500 500 900 300; sleep 3; shot 6-mcq-tab
-adb shell dumpsys activity activities | grep -E "topResumedActivity" > shots/state.txt
-adb shell dumpsys package com.google.android.webview | grep -m1 versionName >> shots/state.txt
+# app closed while the ad is still playing: nothing is given
+adb shell "am start -n $ACT --es link '#home'"; sleep 8; bottom; dump; sleep 1; dump
+tap '4 કલાક Ads વગર'; sleep 2; tap '^Ad જુઓ'; sleep 2; shot 03-test-ad
+adb shell am force-stop $APP; prefs "app closed during ad"
 
-# 3. closed, opened again with no internet: the saved copy should show
-adb shell am force-stop $APP; adb shell cmd connectivity airplane-mode enable; sleep 4
-adb shell am start -W -n $APP/.MainActivity; sleep 14; shot 7-opens-without-internet-from-saved-copy
-adb shell cmd connectivity airplane-mode disable; online
+# ad watched to the end
+start; sleep 25; adb shell input keyevent 111; sleep 2; dump; bottom; dump; shot 04-home-button
+tap '4 કલાક Ads વગર'; sleep 2; tap '^Ad જુઓ'; sleep 40; tap 'close' || adb shell input tap 1010 62
+sleep 2; shot 05-reward; act; prefs "after full ad"; adb shell date +%s >> shots/log.txt
+adb shell am force-stop $APP; start; sleep 20; adb shell input keyevent 111; sleep 2; bottom; sleep 3; shot 06-opened-again-no-banner
 
-# 3b. ads connection: Google's own test page inside the app's WebView (test builds only)
-adb shell am force-stop $APP
-adb shell "am start -W -n $APP/.MainActivity --es testUrl 'https://google.github.io/webview-ads/test/'"; sleep 20; shot 7b-ads-connection-test-page
-
-# 4. dark mode
-adb shell am force-stop $APP; adb shell cmd uimode night yes; sleep 2
-adb shell am start -W -n $APP/.MainActivity; sleep 18; shot 8-dark-mode-with-bottom-banner
-adb shell "am start -n $APP/.MainActivity --es link '#ca'"; sleep 5; adb shell input swipe 500 1600 500 600 400; sleep 3; shot 9-reading-with-bottom-banner
+# later: 3 h 30 min = still without ads, 4 h 10 min = the banner is back
+adb root; sleep 5; adb wait-for-device; adb shell settings put global auto_time 0
+later(){ adb shell "date @$(( $(adb shell date +%s | tr -d '\r') + $1 ))"; adb shell am force-stop $APP; start; sleep 25; adb shell input keyevent 111; sleep 2; bottom; sleep 6; shot "$2"; }
+later 12600 07-after-3h30
+later 2400 08-after-4h10
 adb logcat -d -s AndroidRuntime:E | tail -n 60 > shots/crash-log.txt
-ls -la shots
+rm -f shots/u.xml; ls -la shots; cat shots/log.txt

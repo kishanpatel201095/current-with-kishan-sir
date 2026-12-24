@@ -12,7 +12,7 @@ final class Ads {
     static void registerWebView(WebView web) {
     }
 
-    Ads(Activity activity, FrameLayout box) {
+    Ads(Activity activity, FrameLayout box, WebView web) {
     }
 
     void pause() {
