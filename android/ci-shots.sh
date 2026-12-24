@@ -33,8 +33,8 @@ start; sleep 25; dump; adb shell input keyevent 111; sleep 3; dump
 
 # read today's current affairs to the end: the question comes by itself
 adb shell "am start -n $ACT --es link '#ca'"; sleep 6; adb shell input keyevent 111; sleep 1
-for i in $(seq 1 70); do adb shell input swipe 540 1700 540 300 90; done; sleep 5; shot 01-question-after-reading
-tap 'અત્યારે નહીં'; sleep 2; shot 02-after-no; act; prefs "after no"
+shot 00-reading; for i in 1 2 3; do adb shell input keyevent 123; sleep 1; done; adb shell input swipe 540 900 540 700 400; sleep 4; shot 01-question-after-reading
+dump; tap 'અત્યારે નહીં'; sleep 2; shot 02-after-no; act; prefs "after no"
 
 # closing the ad early gives nothing
 adb shell "am start -n $ACT --es link '#home'"; sleep 8; bottom; dump; sleep 1; dump
