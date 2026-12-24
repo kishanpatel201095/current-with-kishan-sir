@@ -136,6 +136,7 @@ header .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
 .hero svg{width:100%;height:auto}
 #home #today{margin-bottom:6px;font-size:clamp(23px,7vw,31px);line-height:1.3;font-weight:700;color:#ffd666;opacity:1}
 .kick{font-size:15px;opacity:.85}
+.band .when{display:flex;align-items:center;gap:9px;margin:12px 0 0;padding:9px 12px;border-radius:14px;background:rgba(255,197,51,.18);border:1px solid rgba(255,197,51,.5);color:#fff;font-size:15.5px;font-weight:600;line-height:1.4;opacity:1}.band .when[hidden]{display:none}.band .when.ok{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.22);font-weight:500;font-size:14.5px}.when svg{flex:none;width:20px;height:20px;fill:none;stroke:#ffc533;stroke-width:2.200;stroke-linecap:round;stroke-linejoin:round}
 .hsc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
 .hsc div{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.2);border-radius:16px;padding:8px 12px;font-size:14px}
 .hsc b{display:block;font-size:28px;line-height:1.15;color:#ffd166}
@@ -178,6 +179,7 @@ header .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
       </svg>
     </div>
     <div class="hsc" id="hScopes" hidden></div>
+    <p class="when" id="hNew" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.200 2"/></svg><span></span></p>
     <button class="go" id="startBtn" style="margin-top:16px">આજનું Current Affairs વાંચો</button>
   </div></section>
   <div class="wrap">
@@ -273,7 +275,7 @@ header .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
 .glt,.glt:active:not(:disabled){width:100%;margin-top:16px;min-height:56px;padding-inline:8px;font-size:clamp(16px,4.9vw,20px);background:linear-gradient(135deg,#0f766e,#16a34a);color:#fff;box-shadow:0 5px 0 #0b4f49,0 12px 20px rgba(15,118,110,.25)}
 </style>
 <main id="ca" hidden>
-  <section class="band"><div class="wrap"><h1>કરંટ અફેર્સ</h1><p id="caTitle"></p></div></section>
+  <section class="band"><div class="wrap"><h1>કરંટ અફેર્સ</h1><p id="caTitle"></p><p class="when" id="caNew" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.200 2"/></svg><span></span></p></div></section>
   <div class="wrap">
     <div class="box" id="caEmpty" style="margin-top:16px" hidden><b>આજના કરંટ અફેર્સ</b><div class="note" id="caEmptyTxt"></div></div>
     <div id="caBody">
@@ -367,8 +369,8 @@ header .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
 <main id="updates" hidden>
   <section class="band"><div class="wrap"><h1>રિઝલ્ટ અને કોલ લેટર</h1><p>કોલ લેટર, પરીક્ષાની તારીખ, રિઝલ્ટ અને આન્સર કી. રોજ સવારે આપમેળે અપડેટ થાય છે.</p></div></section>
   <div class="wrap">
-    <div class="seg" id="uKind" role="group" aria-label="પ્રકાર"></div>
     <p class="gov"><b>આ એપ કોઈ સરકારી સંસ્થાની નથી.</b> તારીખ અને પરિણામ સંસ્થાની સત્તાવાર વેબસાઇટ પર ચકાસી લેવાં.</p>
+    <div class="seg" id="uKind" role="group" aria-label="પ્રકાર"></div>
     <div id="uList"></div>
     <p class="small" style="margin-top:14px"><span id="uUpd"></span>કોલ લેટર કે રિઝલ્ટ માટે જે તે સંસ્થાની વેબસાઇટ પર તમારો નંબર નાખવો.</p>
   </div>
@@ -400,8 +402,8 @@ header .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
 <main id="bharti" hidden>
   <section class="band"><div class="wrap"><h1>નવી ભરતી</h1><p>નવી સરકારી ભરતીની માહિતી રોજ આપમેળે અપડેટ થાય છે.</p></div></section>
   <div class="wrap">
+    <p class="gov"><b>આ એપ કોઈ સરકારી સંસ્થાની નથી</b> અને કોઈ સરકારી વિભાગ, બોર્ડ કે આયોગનું પ્રતિનિધિત્વ કરતી નથી. અરજી કરતાં પહેલાં સંસ્થાની સત્તાવાર જાહેરાત જરૂર જોઈ લો.</p>
     <div class="seg" id="jScope" role="group" aria-label="ભરતીનો પ્રકાર"></div>
-    <p class="gov"><b>આ એપ કોઈ સરકારી સંસ્થાની નથી.</b> તે કોઈ સરકારી વિભાગ, બોર્ડ કે આયોગનું પ્રતિનિધિત્વ કરતી નથી. ભરતીની માહિતી જે તે સંસ્થાની જાહેર કરેલી સત્તાવાર જાહેરાત પરથી લેવાય છે; દરેક ભરતીમાં "વિગત અને અરજી" બટન તે સંસ્થાની સત્તાવાર વેબસાઇટ ખોલે છે.</p>
     <h2 style="margin:18px 0 0;font-size:18px">મારી લાયકાત</h2>
     <div class="scroll" id="jEdu" role="group" aria-label="મારી લાયકાત" style="margin-top:8px"></div>
     <p class="small enote" id="jEduNote" hidden></p>

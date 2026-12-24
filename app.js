@@ -144,15 +144,22 @@ const JOB_CAP={gujarat:100,central:60},JOB_PAGE=20;
 const jobsOf=s=>JOBS.jobs.filter(j=>j.scope===s).sort((a,b)=>(b.posted||"").localeCompare(a.posted||"")).slice(0,JOB_CAP[s]||60);
 const jobOver=j=>!!(j.last&&daysTo(j.last)<0);
 const liveJobs=s=>jobsOf(s).filter(j=>!jobOver(j));
+/* When the new edition comes. The daily update starts at 5:43 and is online at about 6:00 to 6:25; between midnight and then the latest edition is yesterday's. */
+const NEW_AT="6:30",dShort=k=>pDate(k).toLocaleDateString("gu-IN",{day:"numeric",month:"long"});
+function whenNew(id,always){
+  const d=caDates()[0],late=ready&&d&&d<today()&&navigator.onLine!==false,n=new Date(),before=n.getHours()*60+n.getMinutes()<390,el=$(id);
+  el.hidden=!d||!(late||always);el.classList.toggle("ok",!late);
+  el.querySelector("span").textContent=late?dShort(today())+"નું નવું Current Affairs "+(before?"સવારે "+NEW_AT+" સુધીમાં આવશે":"થોડી વારમાં આવશે"):"નવું Current Affairs રોજ સવારે "+NEW_AT+" સુધીમાં આવે છે";
+}
 function renderHome(){
   $("today").textContent=new Date().toLocaleDateString("gu-IN",{weekday:"long",day:"numeric",month:"long"});
   $("streakN").textContent=streak();
   const d=caDates()[0],has=!!d;
-  $("hDate").textContent=has?(d===today()?"આજના કરંટ અફેર્સ":gDate(d)+" ના કરંટ અફેર્સ"):"કરંટ અફેર્સ";
-  $("hSub").textContent=has?CA[d].items.length+" મહત્વના સમાચાર, પરીક્ષાલક્ષી મુદ્દા અને GK સાથે":(ready?"આજની આવૃત્તિ હજુ આવી નથી. રોજ સવારે 6 વાગ્યા સુધીમાં નવા કરંટ અફેર્સ આવી જાય છે.":"લોડ થઈ રહ્યું છે…");
+  $("hDate").textContent=has?(d===today()?"આજના કરંટ અફેર્સ":dShort(d)+"ના કરંટ અફેર્સ"):"કરંટ અફેર્સ";
+  $("hSub").textContent=has?CA[d].items.length+" મહત્વના સમાચાર, પરીક્ષાલક્ષી મુદ્દા અને GK સાથે":(ready?"આજની આવૃત્તિ હજુ આવી નથી. રોજ સવારે 6:30 સુધીમાં નવા કરંટ અફેર્સ આવી જાય છે.":"લોડ થઈ રહ્યું છે…");
   $("hScopes").hidden=!has;
   if(has)$("hScopes").innerHTML=SCOPES.map(([k,n])=>`<div><b>${CA[d].items.filter(i=>inScope(i,k)).length}</b>${n}</div>`).join("");
-  $("startBtn").disabled=!has;
+  $("startBtn").disabled=!has;$("startBtn").textContent=has&&d!==today()?dShort(d)+"નું Current Affairs વાંચો":"આજનું Current Affairs વાંચો";whenNew("hNew");
   const h=S.history;
   $("sQuiz").textContent=h.length;
   $("sAvg").textContent=h.length?Math.round(h.reduce((a,x)=>a+Math.max(0,x.score)/x.total,0)/h.length*100)+"%":"0%";
@@ -257,7 +264,8 @@ function renderCA(){
   const dates=caDates();if(!dates.includes(caDate))caDate=dates[0]||"";
   $("caEmpty").hidden=!!caDate;$("caBody").hidden=!caDate;
   $("caTitle").textContent=caDate?gDate(caDate).replace(",",""):"";
-  if(!caDate){$("caEmptyTxt").textContent=ready?"હજુ કોઈ આવૃત્તિ આવી નથી. રોજ સવારે 6 વાગ્યા સુધીમાં નવા કરંટ અફેર્સ આપમેળે આવી જાય છે.":"લોડ થઈ રહ્યું છે…";return}
+  whenNew("caNew",true);
+  if(!caDate){$("caEmptyTxt").textContent=ready?"હજુ કોઈ આવૃત્તિ આવી નથી. રોજ સવારે 6:30 સુધીમાં નવા કરંટ અફેર્સ આપમેળે આવી જાય છે.":"લોડ થઈ રહ્યું છે…";return}
   $("caDates").innerHTML=dates.map(d=>`<button class="chip" data-d="${esc(d)}" aria-pressed="${!caSavedOnly&&d===caDate}">${esc(dLabel(d))}</button>`).join("")+`<button class="chip" data-d="saved" aria-pressed="${caSavedOnly}">સેવ કરેલા (${Object.keys(S.saved).length})</button>`;
   const all=CA[caDate].items;
   $("caScope").innerHTML=SCOPES.map(([k,n])=>`<button data-s="${k}" aria-pressed="${k===caScope}">${n}<b>${(caSavedOnly?Object.values(S.saved).map(x=>x.it):all).filter(i=>inScope(i,k)).length}</b></button>`).join("");
