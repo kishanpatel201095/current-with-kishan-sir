@@ -23,6 +23,7 @@ import android.webkit.CookieManager;
 import android.webkit.URLUtil;
 import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
@@ -47,7 +48,6 @@ public class MainActivity extends Activity {
     static final String[] TOPICS = {"ca", "bharti", "test"};
     private static final int BRAND = 0xFF101C80;
 
-    private String home = HOME;  // test builds may open a trial copy of the site instead
     private WebView web;
     private boolean failed;      // the "no internet" page is showing
     private boolean loadError;   // the page load in progress hit an error
@@ -58,11 +58,6 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle saved) {
         super.onCreate(saved);
-        String trial = getString(R.string.trial_site); // empty in every Play Store build
-        if (trial.startsWith("https://") && (getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0) {
-            home = trial;
-            testHost = Uri.parse(trial).getHost();
-        }
 
         // The page fills the screen; a banner ad, when one loads, sits in its own strip below the page.
         LinearLayout root = new LinearLayout(this);
@@ -104,7 +99,13 @@ public class MainActivity extends Activity {
             // the app works without it
         }
 
+        Trial.setup(this);
         web.setWebViewClient(new WebViewClient() {
+            @Override
+            public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+                return Trial.page(MainActivity.this, request.getUrl()); // null (= the website) in every Play Store build
+            }
+
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 Uri u = request.getUrl();
@@ -119,7 +120,7 @@ public class MainActivity extends Activity {
 
             @Override
             public void onPageStarted(WebView view, String url, android.graphics.Bitmap favicon) {
-                if (url != null && url.startsWith(home)) loadError = false;
+                if (url != null && url.startsWith(HOME)) loadError = false;
             }
 
             @Override
@@ -131,7 +132,7 @@ public class MainActivity extends Activity {
 
             @Override
             public void onPageFinished(WebView view, String url) {
-                if (url == null || !url.startsWith(home) || loadError) return;
+                if (url == null || !url.startsWith(HOME) || loadError) return;
                 if (failed) view.clearHistory(); // drop the "no internet" page so Back does not return to it
                 failed = false;
             }
@@ -229,7 +230,7 @@ public class MainActivity extends Activity {
             return test;
         }
         String link = linkOf(intent);
-        return link == null ? home : home + link;
+        return link == null ? HOME : HOME + link;
     }
 
     private boolean isOurs(Uri u) {
@@ -277,7 +278,7 @@ public class MainActivity extends Activity {
                 + "text-align:center;font:18px sans-serif;color:#fff;background:#101c80;padding:24px;box-sizing:border-box\">"
                 + "<div style='font-size:23px;font-weight:700'>ઇન્ટરનેટ જોડાણ નથી</div>"
                 + "<div>ઇન્ટરનેટ ચાલુ કરીને ફરી પ્રયત્ન કરો.</div>"
-                + "<a href='" + home + "' style='margin-top:10px;background:#ff8a00;color:#3a1a00;font-weight:700;"
+                + "<a href='" + HOME + "' style='margin-top:10px;background:#ff8a00;color:#3a1a00;font-weight:700;"
                 + "text-decoration:none;padding:14px 28px;border-radius:16px'>ફરી પ્રયત્ન કરો</a></body>";
         web.loadDataWithBaseURL(null, html, "text/html", "UTF-8", null);
     }

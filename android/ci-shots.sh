@@ -60,3 +60,4 @@ adb shell "date @$(( $(adb shell date +%s | tr -d '\r') + 90000 ))"
 adb shell am force-stop $APP; start; sleep 25; adb shell input keyevent 111; sleep 2; bottom; sleep 6; shot 11-25-hours-later
 adb logcat -d -s AndroidRuntime:E Ads:I chromium:E | tail -n 120 > shots/crash-log.txt
 rm -f shots/u.xml; ls -la shots; cat shots/log.txt
+# run 2

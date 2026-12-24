@@ -22,6 +22,14 @@ def metaAppId = System.getenv('META_APP_ID') ?: (project.findProperty('META_APP_
 def metaToken = System.getenv('META_CLIENT_TOKEN') ?: (project.findProperty('META_CLIENT_TOKEN') ?: '')
 def withMeta = metaAppId && metaToken
 
+// Test APK only: with TRIAL_PAGES=1 it carries this branch's page files, to try a change before it is live (see src/debug/.../Trial.java).
+def trialPages = project.findProperty('TRIAL_PAGES') == '1'
+def trialDir = file("$buildDir/trial-assets")
+if (trialPages) copy {
+    from('../..') { include 'index.html', 'app.js' }
+    into new File(trialDir, 'trial')
+}
+
 android {
     namespace 'com.teachingkishan.current'
     compileSdk 36
@@ -43,7 +51,6 @@ android {
         ]
         resValue 'string', 'banner_unit', hasAdmob ? admobBannerId : (testAds ? 'ca-app-pub-3940256099942544/9214589741' : '')   // test value = Google's test banner
         resValue 'string', 'rewarded_unit', hasAdmob ? admobRewardedId : (testAds ? 'ca-app-pub-3940256099942544/5224354917' : '')   // test value = Google's test rewarded ad
-        resValue 'string', 'trial_site', ''
     }
     defaultConfig {
         resValue 'string', 'meta_app_id', withMeta ? metaAppId : ''
@@ -51,6 +58,7 @@ android {
     }
     sourceSets {
         main.java.srcDirs += withAds ? 'src/ads/java' : 'src/noads/java'
+        if (trialPages) debug.assets.srcDirs += trialDir
     }
     // The upload key comes from the build environment (GitHub secrets); it is never stored in this repository.
     def keystoreFile = System.getenv('UPLOAD_KEYSTORE_FILE')
@@ -68,7 +76,6 @@ android {
         // Test builds never show real ads: tapping your own real ads can get the AdMob account closed.
         debug {
             applicationIdSuffix '.test'   // the test app installs beside the Play Store app instead of clashing with it
-            resValue 'string', 'trial_site', project.findProperty('TRIAL_SITE') ?: ''   // e.g. https://branch.current-with-kishan-sir.pages.dev/
             if (withAds) {
                 manifestPlaceholders = [adsMetaValue: 'ca-app-pub-3940256099942544~3347511713']
                 resValue 'string', 'banner_unit', 'ca-app-pub-3940256099942544/9214589741'

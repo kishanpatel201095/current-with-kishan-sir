@@ -34,7 +34,7 @@ jobs:
           grep -oE 'android:name="(com.facebook.sdk[^"]*|com.google.android.gms.ads.APPLICATION_ID|[a-zA-Z.]*permission[^"]*)"' "$M" | sort -u
           grep -o 'ca-app-pub[^"]*' "$M"
       - name: Build test APK (Google test ads, no Meta SDK)
-        run: gradle -p android clean assembleDebug --no-daemon --stacktrace
+        run: gradle -p android assembleDebug --no-daemon --stacktrace
       - uses: actions/upload-artifact@v4
         with:
           name: current-with-kishan-sir-test-apk
