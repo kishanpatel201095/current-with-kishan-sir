@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Runs inside the cloud emulator: installs the test APK, tries "watch one ad, then 4 hours without ads" with Google's test ads,
+# Runs inside the cloud emulator: installs the test APK, tries "watch one ad, then 3 hours without ads" with Google's test ads,
 # and saves screenshots to shots/.
 set -x
 mkdir -p shots
@@ -29,28 +29,26 @@ bottom(){ for i in 1 2 3 4; do adb shell input swipe 540 1500 540 500 250; sleep
 online
 adb install -r android/app/build/outputs/apk/debug/app-debug.apk
 adb shell pm grant $APP android.permission.POST_NOTIFICATIONS
-start; sleep 25; dump; adb shell input keyevent 111; sleep 3; dump
+# a tester who has already closed the "new in the app" pop-up
+start; sleep 14; adb shell input keyevent 111; sleep 12; shot 00-update-question; dump; tap 'અપડેટ કરો'; sleep 1; shot 00b-update; dump
+# at 1 min 40 s nothing yet; after 2 minutes the question comes by itself
+sleep 45; shot 01-before-2-minutes; sleep 50; shot 02-after-2-minutes; dump
+tap 'અત્યારે નહીં'; sleep 100; shot 03-after-no-same-session; act; prefs "after no"
 
-# read today's current affairs to the end: the question comes by itself; "no" changes nothing
-adb shell "am start -n $ACT --es link '#ca'"; sleep 6; adb shell input keyevent 111; sleep 1
-for i in 1 2 3; do adb shell input keyevent 123; sleep 1; done; adb shell input swipe 540 900 540 700 400; sleep 4; shot 01-question-after-reading
-dump; tap 'અત્યારે નહીં'; sleep 2; shot 02-after-no; act; prefs "after no"
+# closed and opened again: nothing at first, the question after 2 minutes
+adb shell am force-stop $APP; start; sleep 75; shot 04-opened-again-1-minute; sleep 60; shot 05-opened-again-after-2-minutes; dump
+tap '^Ad જુઓ'; sleep 40; dump; tap 'close' || adb shell input tap 1010 62
+sleep 3; shot 06-reward; act; prefs "after full ad"; adb shell date +%s >> shots/log.txt
 
-# app closed while the ad is still playing: nothing is given
-adb shell "am start -n $ACT --es link '#home'"; sleep 8; bottom; dump; sleep 1; dump
-tap '4 કલાક Ads વગર'; sleep 2; tap '^Ad જુઓ'; sleep 2; shot 03-test-ad
-adb shell am force-stop $APP; prefs "app closed during ad"
+# while ads are off: no question even after 2 minutes; reading to the end asks for a review (test message in place of Google's card)
+adb shell am force-stop $APP; start; sleep 130; shot 07-ads-off-after-2-minutes
+adb shell "am start -n $ACT --es link '#ca'"; sleep 6
+adb shell input keyevent 123; sleep 1; for i in 1 2 3 4 5; do shot 08-review-$i; adb shell input keyevent 123; done
 
-# ad watched to the end
-start; sleep 25; adb shell input keyevent 111; sleep 2; dump; bottom; dump; shot 04-home-button
-tap '4 કલાક Ads વગર'; sleep 2; tap '^Ad જુઓ'; sleep 40; tap 'close' || adb shell input tap 1010 62
-sleep 2; shot 05-reward; act; prefs "after full ad"; adb shell date +%s >> shots/log.txt
-adb shell am force-stop $APP; start; sleep 20; adb shell input keyevent 111; sleep 2; bottom; sleep 3; shot 06-opened-again-no-banner
-
-# later: 3 h 30 min = still without ads, 4 h 10 min = the banner is back
+# after 3 hours the banner is back
 adb root; sleep 5; adb wait-for-device; adb shell settings put global auto_time 0
-later(){ adb shell "date @$(( $(adb shell date +%s | tr -d '\r') + $1 ))"; adb shell am force-stop $APP; start; sleep 25; adb shell input keyevent 111; sleep 2; bottom; sleep 6; shot "$2"; }
-later 12600 07-after-3h30
-later 2400 08-after-4h10
+later(){ adb shell "date @$(( $(adb shell date +%s | tr -d '\r') + $1 ))"; adb shell am force-stop $APP; start; sleep 25; bottom; sleep 4; shot "$2"; }
+later 9600 09-after-2h45
+later 1500 10-after-3h10
 adb logcat -d -s AndroidRuntime:E | tail -n 60 > shots/crash-log.txt
 rm -f shots/u.xml; ls -la shots; cat shots/log.txt

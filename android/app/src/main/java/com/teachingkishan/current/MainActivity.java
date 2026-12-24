@@ -53,7 +53,7 @@ public class MainActivity extends Activity {
     private boolean loadError;   // the page load in progress hit an error
     private ConnectivityManager.NetworkCallback networkCallback;
     private String testHost;     // test builds only
-    private Ads ads;             // banner and "4 hours without ads"; does nothing in a build without ads
+    private Ads ads;             // banner and "3 hours without ads"; does nothing in a build without ads
 
     @Override
     protected void onCreate(Bundle saved) {
@@ -159,6 +159,7 @@ public class MainActivity extends Activity {
         }
 
         web.requestFocus();
+        web.addJavascriptInterface(new PlayStore(this, web), "TKApp");
         ads = new Ads(this, adBox, web);
         if (saved == null || web.restoreState(saved) == null) web.loadUrl(startUrl(getIntent()));
         web.postDelayed(this::setupNotifications, 4000);

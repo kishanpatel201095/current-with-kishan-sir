@@ -823,7 +823,7 @@ function finish(){
   $("rSubs").innerHTML=keys.map(k=>`<div class="sb"><span>${esc(k)}</span><div class="bar"><i style="width:${subs[k][0]/subs[k][1]*100}%"></i></div><b>${subs[k][0]}/${subs[k][1]}</b></div>`).join("");
   $("review").innerHTML=Q.qs.map((q,i)=>{const a=Q.ans[i],r=st[i]===1;return`<li><div>${esc(q.q)}</div><div class="a"><span class="${r?"ok-t":st[i]===-1?"bad-t":"small"}">${r?"સાચું":st[i]===0?"પ્રયત્ન નથી કર્યો":"તમારો જવાબ: "+esc(q.options[a])}</span>${r?"":" · સાચો જવાબ: <b>"+esc(q.options[q.answer])+"</b>"}${!r&&q.exp?`<div class="small">${esc(q.exp)}</div>`:""}</div>${errLink("MCQ ("+Q.title+", પ્રશ્ન "+(i+1)+")",q.q,"એપમાં સાચો જવાબ: "+q.options[q.answer])}</li>`}).join("");
   $("shareMsg").textContent="";
-  Q.done=true;Q.score=score;show("result");snap();if(Q.mode==="test")revDue=adDue=true;
+  Q.done=true;Q.score=score;show("result");snap();if(Q.mode==="test")revDue=true;
 }
 
 /* ---------- events ---------- */
@@ -937,26 +937,41 @@ const POP_IC={ads:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height=
   update:'<svg viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5"/><path d="M5 19h14"/></svg>',
   review:'<svg viewBox="0 0 24 24"><path d="M12 3.2l2.7 5.6 6.1.8-4.500 4.200 1.100 6.100L12 16.900l-5.400 3 1.100-6.100L3.200 9.600l6.100-.8z"/></svg>'};
 const POP_K={ads:"તમારી પસંદગી",news:"નવું",update:"અપડેટ",review:"અભિપ્રાય"};
-let popBack=null,popAct=null,popForce=false,popSeen=false;
+let popBack=null,popAct=null,popForce=false,popSeen=false,popAt=0; // popAt = when the last pop-up was opened or closed
 const lines=x=>(Array.isArray(x)?x:[]).map(str).filter(Boolean).slice(0,6);
 function openPop(o){
-  $("pop").dataset.kind=o.kind;$("popIc").innerHTML=POP_IC[o.kind];$("popK").textContent=POP_K[o.kind];popSeen=true;
+  $("pop").dataset.kind=o.kind;$("popIc").innerHTML=POP_IC[o.kind];$("popK").textContent=POP_K[o.kind];popSeen=popSeen||o.kind!=="ads";popAt=Date.now();
   $("popT").textContent=o.title;$("popL").innerHTML=o.lines.map(l=>"<li><span>"+esc(l)+"</span></li>").join("");$("popL").hidden=!o.lines.length;
   $("popGo").textContent=o.btn;popAct=o.act;popForce=!!o.force;$("popX").hidden=$("popLater").hidden=popForce;$("popLater").textContent=o.later||"પછી";
   popBack=document.activeElement;$("pop").hidden=false;$("popGo").focus();
 }
-function closePop(){if($("pop").hidden)return;$("pop").hidden=true;if(popBack&&popBack.focus)try{popBack.focus()}catch(e){}}
+function closePop(){if($("pop").hidden)return;$("pop").hidden=true;popAt=Date.now();if(popBack&&popBack.focus)try{popBack.focus()}catch(e){}}
 $("popGo").addEventListener("click",()=>{const a=popAct;if(!popForce)closePop();if(a)a()});
 $("popX").addEventListener("click",closePop);$("popLater").addEventListener("click",closePop);
 $("pop").addEventListener("click",e=>{if(e.target===$("pop")&&!popForce)closePop()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!popForce)closePop()});
 const afterSplash=f=>window.tkSplashDone||!$("splash")?f():window.addEventListener("tk-splash-done",f,{once:true});
+/* App versions with TKApp.checkUpdate (1.1 on) learn from the Play Store itself that a newer version is out; "update" in notice.json is needed only for version 1.0
+   (and, for the later ones, only to change the words or to force an update). Asked once a day. */
+const APPJ=window.TKApp||null;
+const updGo=link=>APPJ&&APPJ.update?APPJ.update():window.open(link,"_blank","noopener");
+let updT=null;
+window.tkUpdate=v=>{
+  if(!(+v>APPV)||S.updAsk===addDays(0))return;
+  clearTimeout(updT);updT=setTimeout(function f(){
+    if(S.updAsk===addDays(0))return;
+    if(!$("pop").hidden||Q||document.hidden||Date.now()-popAt<4e3){updT=setTimeout(f,2500);return}
+    S.updAsk=addDays(0);save();
+    openPop({kind:"update",title:"એપની નવી અપડેટ આવી છે",lines:["નવી સુવિધા અને સુધારા મેળવો","તમારો સ્કોર અને સેવ કરેલું બધું સચવાઈ રહેશે"],btn:"અપડેટ કરો",act:()=>APPJ.update()});
+  },1500);
+};
+if(APPJ&&APPJ.checkUpdate)afterSplash(()=>APPJ.checkUpdate());
 async function checkNotice(){
   const d=await getJSON("notice.json");if(d&&d.review)RV=d.review;if(!d||(Q&&!Q.done))return;
   const u=d.update,n=d.news,today=addDays(0);
   if(u&&APPV&&+u.version>APPV&&/^https:\/\/play\.google\.com\//.test(u.link||"")&&(u.force||S.updAsk!==today)){
     S.updAsk=today;save();
-    return afterSplash(()=>openPop({kind:"update",title:str(u.title)||"એપની નવી અપડેટ આવી છે",lines:lines(u.lines),btn:"અપડેટ કરો",force:u.force===true,act:()=>window.open(u.link,"_blank","noopener")}));
+    return afterSplash(()=>openPop({kind:"update",title:str(u.title)||"એપની નવી અપડેટ આવી છે",lines:lines(u.lines),btn:"અપડેટ કરો",force:u.force===true,act:()=>updGo(u.link)}));
   }
   if(n&&str(n.id)&&str(n.title)&&S.seen!==str(n.id)&&(!isISO(n.until)||today<=n.until)){
     const to=VIEWS.includes(n.go)?n.go:"";
@@ -966,31 +981,34 @@ async function checkNotice(){
 
 /* ---------- asking for a Play Store review ----------
    Only inside the Android app, after use on 3 different days, and only at a natural pause: a finished test has been closed, or today's current affairs
-   have been read to the end. "પછી" asks again after 15 days, 3 times at most; "Review આપો" never asks again. Removing "review" from notice.json turns it off. */
-let RV=null,revDue=false,adDue=false,revT=null;
+   have been read to the end. "પછી" asks again after 15 days, 3 times at most; "Review આપો" never asks again. Removing "review" from notice.json turns it off.
+   App versions with window.TKApp (1.1 on) show Google Play's own review card inside the app instead. Google's rules: no question or button of ours may come before it. */
+let RV=null,revDue=false,revT=null;
 function askReview(){
   const c=RV,r=S.rev&&typeof S.rev==="object"?S.rev:{},t=today();
-  if(!revDue||!c||!APPV||popSeen||!$("pop").hidden||Q||document.hidden||navigator.onLine===false)return;
-  if(!/^https:\/\/play\.google\.com\//.test(c.link||"")||r.ok||(r.n||0)>=(+c.max||3)||new Set(S.days).size<(+c.days||3)||(isISO(r.at)&&-daysTo(r.at)<(+c.gap||15)))return;
+  if(!revDue||!c||!APPV||popSeen||Date.now()-popAt<6e4||!$("pop").hidden||Q||document.hidden||navigator.onLine===false)return;
+  if(!/^https:\/\/play\.google\.com\//.test(c.link||"")||r.ok||(r.n||0)>=(+c.max||3)||(!AD.test&&new Set(S.days).size<(+c.days||3))||(isISO(r.at)&&-daysTo(r.at)<(+c.gap||15)))return;
   revDue=false;S.rev={n:(r.n||0)+1,at:t};save();
+  if(APPJ&&APPJ.review){popSeen=true;popAt=Date.now();return APPJ.review()}
   openPop({kind:"review",title:str(c.title)||"એપ ઉપયોગી લાગી?",lines:lines(c.lines),btn:"Review આપો",act:()=>{S.rev.ok=true;save();window.open(c.link,"_blank","noopener")}});
 }
-const reviewSoon=ms=>{clearTimeout(revT);revT=setTimeout(()=>{askReview();askAds()},ms)};
+const reviewSoon=ms=>{clearTimeout(revT);revT=setTimeout(askReview,ms)};
 window.addEventListener("scroll",()=>{
-  if((revDue&&(adDue||!adNew()))||Q||caSavedOnly||view()!=="ca"||caDate!==today()||!caShown.length||scrollY<200||$("caList").getBoundingClientRect().bottom>innerHeight+20)return;
-  revDue=true;adDue=adNew();reviewSoon(1500);
+  if(revDue||Q||caSavedOnly||view()!=="ca"||caDate!==today()||!caShown.length||scrollY<200||$("caList").getBoundingClientRect().bottom>innerHeight+20)return;
+  revDue=true;reviewSoon(1500);
 },{passive:true});
-window.addEventListener("hashchange",()=>{if(revDue||adDue)reviewSoon(900)});
+window.addEventListener("hashchange",()=>{if(revDue)reviewSoon(900)});
 
 /* ---------- one ad, then some hours without ads ----------
    Works only inside an Android app version that has window.TKAds (see Ads.java); everywhere else nothing here is ever shown.
-   The question comes at most once a day, at the same natural pause as the review question, never from the first day, and only when an ad is really available.
+   The question comes once each time the app is opened, after it has been in use for 2 minutes (AD_WAIT), and never while ads are off. It waits while a test
+   or a game is going on or something is being typed, and is left out when no ad is available. "અત્યારે નહીં" = not again until the app is opened anew.
    Google's rules: the text may only say what to do and what the student gets (never "support us"), and "no" must always be possible. */
 const ADW=window.TKAds&&window.TKAds.show?window.TKAds:null;
 let AD={},adTry=0;
 function adPrep(){if(!ADW||Date.now()-adTry<6e4)return;adTry=Date.now();ADW.prepare()}
-const adH=()=>(+AD.hours||4)+" કલાક"; // set in the Android app
-const adFree=()=>AD.until>Date.now(),adNew=()=>!!ADW&&!adFree()&&S.adAsk!==today();
+const adH=()=>(+AD.hours||3)+" કલાક"; // set in the Android app
+const adFree=()=>AD.until>Date.now();
 const adTill=()=>{const d=new Date(AD.until);return(dkey(d)===today()?"આજે ":"કાલે ")+d.toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"}).toUpperCase()+" સુધી"};
 function adRow(){
   const on=!!ADW&&!!AD.on&&(adFree()||AD.ready);$("adRow").hidden=!on;if(!on)return;
@@ -1003,14 +1021,20 @@ window.tkAds=(s,ev)=>{
   if(ev==="closed")toast("Ad પૂરી જોયા પછી જ "+adH()+" માટે Ads બંધ થાય છે.");
   if(ev==="failed")toast("અત્યારે Ad મળી નથી. થોડી વાર પછી ફરી પ્રયત્ન કરો.");
 };
-function adOffer(){openPop({kind:"ads",title:adH()+" Ads વગર વાપરો",lines:["એક Ad પૂરી જુઓ","પછી "+adH()+" સુધી એપમાં એકેય Ad નહીં"],btn:"Ad જુઓ",later:"અત્યારે નહીં",act:()=>ADW.show()})}
-function askAds(){
-  if(!adDue||!ADW||!AD.on||!AD.ready||adFree()||!$("pop").hidden||Q||document.hidden||navigator.onLine===false)return;
-  if(!AD.test&&(popSeen||S.adAsk===today()||new Set(S.days).size<2))return;
-  adDue=false;S.adAsk=today();save();adOffer();
+function adOffer(){adAsked=true;openPop({kind:"ads",title:adH()+" Ads વગર શાંતિથી વાંચો",lines:["એક Ad પૂરી જુઓ","પછી "+adH()+" સુધી એપમાં એકેય Ad નહીં"],btn:"Ad જુઓ",later:"અત્યારે નહીં",act:()=>ADW.show()})}
+const AD_WAIT=120,AD_AWAY=18e5; // seconds of use before the question; half an hour in the background counts as opening the app anew
+let adSec=0,adAsked=false,adHid=0;
+const adBusy=()=>!!Q||!$("pop").hidden||!$("errF").hidden||(view()==="games"&&!$("gBack").hidden)||/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||"");
+function adTick(){
+  if(adFree()){adSec=0;adAsked=false;return}
+  if(document.hidden||!AD.on)return;
+  adSec++;
+  if(!AD.ready&&!adAsked&&adSec>AD_WAIT-40)adPrep(); // e.g. the hours without ads have just ended
+  if(adSec<AD_WAIT||adAsked||!AD.ready||navigator.onLine===false||Date.now()-popAt<2e4||adBusy())return;
+  adOffer();
 }
 $("adRow").addEventListener("click",()=>{if(!adFree()&&AD.ready)adOffer()});
-if(ADW){setTimeout(adPrep,2500);window.addEventListener("hashchange",()=>{adRow();adPrep()});document.addEventListener("visibilitychange",()=>{if(!document.hidden)adPrep()})}
+if(ADW){setTimeout(adPrep,2500);setInterval(adTick,1000);window.addEventListener("hashchange",()=>{adRow();adPrep()});document.addEventListener("visibilitychange",()=>{if(document.hidden){adHid=Date.now();return}if(adHid&&Date.now()-adHid>AD_AWAY){adSec=0;adAsked=false}adPrep()})}
 
 onBtn("jList",b=>{if(b.dataset.more){jMore+=JOB_PAGE;renderBharti();return}
   const j=jShown[+b.dataset.n];if(!j||!b.classList.contains("wa"))return;
