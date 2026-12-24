@@ -462,10 +462,10 @@ function gPanel(p){for(const id of["gMenu","gTlBox","gRfBox","gMmBox","gTpBox","
 /* 3 stars per game, from the best score saved so far */
 const G_ST={g_wh:["wh",[80,150,210]],g_mp:["mp",[4,7,10]],g_in:["in",[4,7,10]],g_od:["od",[4,7,10]],gTp:["tp",[3,6,10]],gSm:["sm",[8,15,25]],gTl:["tl",[1,5,15]],gRf:["rf",[8,15,25]],g_so:["so",[4,7,10]],g_ch:["ch",[1,5,15]]};
 const gStar=id=>{if(id==="gMm"){const m=S.game.mm;return!m?0:m<=9?3:m<=13?2:1}const[k,t]=G_ST[id];return t.filter(x=>(S.game[k]||0)>=x).length};
-const G_RANK=[[0,"નવો ખેલાડી"],[4,"ઉત્સાહી ખેલાડી"],[10,"પાક્કો ખેલાડી"],[18,"ચેમ્પિયન"],[26,"માસ્ટર"],[33,"ગેમ ઝોનનો કિંગ"]];
+const G_RANK=[[0,"નવો ખેલાડી"],[4,"ઉત્સાહી ખેલાડી"],[10,"પાક્કો ખેલાડી"],[18,"ચેમ્પિયન"],[26,"માસ્ટર"],[33,"ગ્રાન્ડ માસ્ટર"]];
 function renderGames(){
   clearInterval(rfT);
-  const g=S.game,no="▶ રમો",put=(id,v,t)=>{const e=$(id);e.textContent=v?t:no;e.className=v?"":"pl"};
+  const g=S.game,no="રમો",put=(id,v,t)=>{const e=$(id);e.textContent=v?t:no;e.className=v?"":"pl"};
   put("gTlBest",g.tl,g.tl+" રાઉન્ડ સાચા");put("gRfBest",g.rf,"શ્રેષ્ઠ "+g.rf);put("gMmBest",g.mm,"રેકોર્ડ "+g.mm+" ચાલ");put("gTpBest",g.tp,"લેવલ "+g.tp+" / 10");put("gSmBest",g.sm,"શ્રેષ્ઠ "+g.sm);
   put("gChBest",g.ch,g.ch+" ચેલેન્જ રમ્યા");put("gWhBest",g.wh,"શ્રેષ્ઠ "+g.wh+" / 250");
   for(const[id,k]of[["gMpBest","mp"],["gInBest","in"],["gOdBest","od"],["gSoBest","so"]])put(id,g[k],"શ્રેષ્ઠ "+g[k]+" / 10");
