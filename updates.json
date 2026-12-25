@@ -1,6 +1,21 @@
 {
- "updated": "2026-12-24",
+ "updated": "2026-12-25",
  "items": [
+  {
+   "id": "2026/12/tet-3-2026-notification-gujarat-state-examination-board",
+   "kind": "call",
+   "scope": "gujarat",
+   "org": "રાજ્ય પરીક્ષા બોર્ડ (SEB)",
+   "title": "TET-3 · શારીરિક શિક્ષણ સહાયક માટે યોગ્યતા કસોટી",
+   "tag": "પરીક્ષા તારીખ",
+   "adv": "",
+   "exam": "28 ફેબ્રુઆરી 2027 (સંભવિત)",
+   "info": "ઓનલાઇન અરજી 8 થી 18 જાન્યુઆરી 2027 દરમ્યાન થશે.",
+   "date": "2027-02-28",
+   "dateLbl": "સંભવિત પરીક્ષા",
+   "posted": "2026-12-24",
+   "official": "https://www.sebexam.org"
+  },
   {
    "id": "2026/12/gpssb-mukhya-sevika-call-letter-2027",
    "kind": "call",
