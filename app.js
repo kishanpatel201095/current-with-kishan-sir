@@ -202,7 +202,7 @@ function renderHome(){
   $("streakN").textContent=streak();
   const d=caDates()[0],has=!!d;
   $("today").textContent=(has?pDate(d):new Date()).toLocaleDateString("gu-IN",{day:"numeric",month:"long",year:"numeric"}).replace(",","");
-  $("hDate").textContent=has&&d===today()?"આજનું Current Affairs":"Current Affairs";
+  $("hDate").innerHTML=has&&d===today()?"આજનું<br>Current Affairs":"Current Affairs";
   $("hSub").hidden=has;$("hSub").textContent=ready?"આજની આવૃત્તિ હજુ આવી નથી. રોજ સવારે 6:30 સુધીમાં નવા કરંટ અફેર્સ આવી જાય છે.":"લોડ થઈ રહ્યું છે…";
   $("hScopes").hidden=!has;
   if(has)$("hScopes").innerHTML=SCOPES.map(([k,n])=>`<div><b>${CA[d].items.filter(i=>inScope(i,k)).length}</b>${n}</div>`).join("");
@@ -1161,7 +1161,7 @@ async function dinLoad(m){
   for(const k in d.days)if(/^\d\d-\d\d$/.test(k)&&Array.isArray(d.days[k])){const l=d.days[k].slice(0,3).filter(x=>x&&DT[x.t]&&str(x.n)&&Array.isArray(x.p)).map(x=>({t:x.t,y:+x.y||0,n:str(x.n),p:x.p.map(str).filter(Boolean).slice(0,5)}));if(l.length)o[k]=l}
   Object.assign(DIN,o);if(m===today().slice(5,7))cache("_din",o);
 }
-const dinRow=(x,i)=>`<button data-i="${i}"><i style="--c:${DT[x.t][1]}">${dinIc(x.t)}</i><span><b>${esc(x.n)}</b><small>${dinSub(x)}</small></span><svg class="ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>`;
+const dinRow=(x,i)=>`<button data-i="${i}" aria-label="${esc(x.n)}, ${dinSub(x)}"><i style="--c:${DT[x.t][1]}">${dinIc(x.t)}</i><span><b>${esc(x.n)}</b>${x.y&&x.t!=="D"?`<small>&nbsp;· ${x.y}</small>`:""}</span><svg class="ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>`;
 function dinCard(){
   const k=today().slice(5),l=DIN[k]||[];$("dCard").hidden=!l.length;if(!l.length)return;
   $("dDay").textContent=+k.slice(3);$("dMon").textContent=pDate(today()).toLocaleDateString("gu-IN",{month:"short"});
