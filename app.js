@@ -860,7 +860,7 @@ function runTimer(){
   t();if(Q&&!Q.done)timer=setInterval(t,1000);
 }
 const answered=i=>Q.ans[i]!==undefined&&Q.ans[i]!==null;
-const state=(q,a)=>a===q.answer?1:(a>=0&&a<NA?-1:0);
+const state=(q,a)=>a===q.answer?1:(typeof a==="number"&&a>=0&&a<NA?-1:0); // a cleared answer is null: not attempted, no negative mark
 function renderQ(){
   const q=Q.qs[Q.i],n=Q.qs.length,test=Q.mode==="test";
   $("qn").textContent=Q.title+" · પ્રશ્ન "+(Q.i+1)+" / "+n;
@@ -905,7 +905,7 @@ function finish(){
   save();
   $("rScore").textContent=fmt(score)+"/"+n;
   const p=score/n;
-  $("rMsg").textContent=p>=.9?"શાનદાર પરિણામ!":p>=.7?"ખૂબ સરસ! આમ જ ચાલુ રાખો.":p>=.4?"સારું છે. ખોટા પડેલા પ્રશ્નોની સમજૂતી નીચે વાંચો.":"મહેનત ચાલુ રાખો, રોજ એક ટેસ્ટ આપો.";
+  $("rMsg").textContent=p>=.9?"શાનદાર પરિણામ!":p>=.7?"ખૂબ સરસ! આમ જ ચાલુ રાખો.":p>=.4?"સારું છે. બધા પ્રશ્નોની સમજૂતી નીચે વાંચો.":"મહેનત ચાલુ રાખો, રોજ એક ટેસ્ટ આપો.";
   $("bOk").style.width=ok/n*100+"%";$("bBad").style.width=bad/n*100+"%";$("bSkip").style.width=skip/n*100+"%";
   $("kOk").textContent="સાચા "+ok+" (+"+ok+")";$("kBad").textContent="ખોટા "+bad+(neg?" (−"+fmt(bad*neg)+")":"");$("kSkip").textContent="પ્રયત્ન નથી કર્યા "+skip;
   $("rNeg").textContent=neg?"ગુણ: "+ok+" − ("+bad+" × "+neg+") = "+fmt(score):"નેગેટિવ માર્ક બંધ હતા. ગુણ: "+fmt(score);
@@ -913,7 +913,7 @@ function finish(){
   const keys=Object.keys(subs);
   $("rSubsH").hidden=$("rSubs").hidden=keys.length<2;
   $("rSubs").innerHTML=keys.map(k=>`<div class="sb"><span>${esc(k)}</span><div class="bar"><i style="width:${subs[k][0]/subs[k][1]*100}%"></i></div><b>${subs[k][0]}/${subs[k][1]}</b></div>`).join("");
-  $("review").innerHTML=Q.qs.map((q,i)=>{const a=Q.ans[i],r=st[i]===1;return`<li><div>${esc(q.q)}</div><div class="a"><span class="${r?"ok-t":st[i]===-1?"bad-t":"small"}">${r?"સાચું":st[i]===0?"પ્રયત્ન નથી કર્યો":"તમારો જવાબ: "+esc(q.options[a])}</span>${r?"":" · સાચો જવાબ: <b>"+esc(q.options[q.answer])+"</b>"}${!r&&q.exp?`<div class="small">${esc(q.exp)}</div>`:""}</div></li>`}).join("");
+  $("review").innerHTML=Q.qs.map((q,i)=>{const a=Q.ans[i],s=st[i],right=`<b>${esc(q.options[q.answer])}</b>`;return`<li class="${s===1?"rok":s===-1?"rno":"rsk"}"><div class="rq">${esc(q.q)}</div><div class="a">${s===1?`<div class="ok-t">✓ સાચું · તમારો જવાબ: ${right}</div>`:`<div class="${s===-1?"bad-t":"small"}">${s===-1?"✗ ખોટું · તમારો જવાબ: "+esc(q.options[a]):"પ્રયત્ન નથી કર્યો"}</div><div class="ok-t">સાચો જવાબ: ${right}</div>`}${q.exp?`<div class="rx">${esc(q.exp)}</div>`:""}${q.gk?`<div class="rx"><b>Static GK:</b> ${esc(q.gk)}</div>`:""}</div></li>`}).join("");
   $("shareMsg").textContent="";
   Q.done=true;Q.score=score;show("result");snap();if(Q.mode==="test")revDue=true;
 }
