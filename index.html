@@ -11,6 +11,7 @@
 <meta name="theme-color" content="#101c80">
 <link rel="preload" as="image" href="logo-360.jpg">
 <script>try{if(sessionStorage.getItem("tk_sp"))document.documentElement.classList.add("nosp");else sessionStorage.setItem("tk_sp","1")}catch(e){}</script>
+<script>try{var th=localStorage.getItem("tk_theme");if(th==="dark"||th==="light")document.documentElement.dataset.theme=th}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Hind+Vadodara:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -124,10 +125,14 @@ header .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
 .brand img{width:42px;height:42px;border-radius:50%;object-fit:cover;background:#fff;border:2px solid #ff8a00;box-shadow:0 3px 0 #c85400;flex:none}
 .stk{display:flex;align-items:center;gap:6px;background:var(--card);border:1.5px solid var(--line);box-shadow:var(--sh);border-radius:99px;padding:5px 14px 5px 8px;font-weight:700}
 .stk svg{width:22px;height:22px}.stk span{font-weight:400;font-size:14px;color:var(--mute)}
+.hr{display:flex;align-items:center;gap:8px;flex:none}
+.thm{width:44px;height:44px;min-height:0;padding:0;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--card);border:1.5px solid var(--line);box-shadow:var(--sh);color:light-dark(#3a46a8,#ffc533);cursor:pointer}.thm svg{width:22px;height:22px;display:block}.thm:active{transform:scale(.93)}
+.thm .sun,.dk .thm .moon{display:none}.dk .thm .sun{display:block}
+@media (max-width:430px){.stk span{display:none}.stk{padding-right:12px}.brand{gap:8px;text-wrap:balance}header .wrap{gap:8px}}
 </style>
 <header><div class="wrap">
   <div class="brand"><img src="logo-192.png" alt="" width="42" height="42">Current With Kishan Sir</div>
-  <div class="stk" title="સ્ટ્રીક"><svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="fl" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ff4d00"/><stop offset="1" stop-color="#ffc533"/></linearGradient></defs><path d="M12 2c1.5 4.5 7 6.5 7 12.5a7 7 0 0 1-14 0c0-3 1.5-5 3-6.5 0 2.3 1.2 3.5 2.3 3.9C9.6 7.8 11.2 4.6 12 2z" fill="url(#fl)"/></svg><b id="streakN">0</b><span>દિવસ</span></div>
+  <div class="hr"><div class="stk" title="સ્ટ્રીક"><svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="fl" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ff4d00"/><stop offset="1" stop-color="#ffc533"/></linearGradient></defs><path d="M12 2c1.5 4.5 7 6.5 7 12.5a7 7 0 0 1-14 0c0-3 1.5-5 3-6.5 0 2.3 1.2 3.5 2.3 3.9C9.6 7.8 11.2 4.6 12 2z" fill="url(#fl)"/></svg><b id="streakN">0</b><span>દિવસ</span></div><button class="thm" id="thmBtn" type="button"><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.500 14.200A8.600 8.600 0 0 1 9.800 3.500a.6.600 0 0 0-.8-.7 9.700 9.700 0 1 0 12.200 12.200.6.600 0 0 0-.7-.8z" fill="currentColor"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.600" fill="currentColor"/><path d="M12 2.200v2.400M12 19.400v2.400M2.200 12h2.400M19.400 12h2.400M5.100 5.100l1.700 1.700M17.200 17.200l1.700 1.700M5.100 18.900l1.700-1.700M17.200 6.800l1.700-1.700" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"/></svg></button></div>
 </div></header>
 
 <!-- HOME -->
@@ -705,7 +710,7 @@ header .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
 nav{position:fixed;inset:auto 0 0 0;z-index:5;padding:0 10px calc(10px + env(safe-area-inset-bottom,0px));pointer-events:none}
 nav div{pointer-events:auto;isolation:isolate;max-width:660px;margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--card);border:1px solid var(--line);border-radius:24px;padding:6px;box-shadow:0 12px 32px rgba(16,26,68,.2)}
 nav a{position:relative;display:grid;justify-items:center;gap:1px;padding:8px 2px 6px;font-size:13px;color:var(--mute);text-decoration:none;min-height:56px;border-radius:18px}
-nav a:nth-child(1){--c:#2f47e6}nav a:nth-child(2){--c:#ea580c}nav a:nth-child(3){--c:#16a34a}nav a:nth-child(4){--c:#8b5cf6}nav a:nth-child(5){--c:#e11d48}
+nav a:nth-child(1){--c:light-dark(#2f47e6,#8fa3ff)}nav a:nth-child(2){--c:light-dark(#ea580c,#ff9a52)}nav a:nth-child(3){--c:light-dark(#16a34a,#4fd18b)}nav a:nth-child(4){--c:light-dark(#8b5cf6,#b79bff)}nav a:nth-child(5){--c:light-dark(#e11d48,#ff7d97)}
 nav a svg{width:26px;height:26px;stroke:var(--c);fill:color-mix(in srgb,var(--c) 24%,transparent)}
 nav a[aria-current]{color:#fff;font-weight:700;--c:#fff}
 nav a[aria-current]::before{content:"";position:absolute;inset:0;border-radius:18px;background:linear-gradient(135deg,#4a68ff,#2236c9);box-shadow:0 3px 0 #16248f;z-index:-1}
