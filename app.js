@@ -548,7 +548,7 @@ function renderGames(){
   clearInterval(rfT);
   const g=S.game,no="રમો",put=(id,v,t)=>{const e=$(id);e.textContent=v?t:no;e.className=v?"":"pl"};
   put("gTlBest",g.tl,g.tl+" રાઉન્ડ સાચા");put("gRfBest",g.rf,"શ્રેષ્ઠ "+g.rf);put("gMmBest",g.mm,"રેકોર્ડ "+g.mm+" ચાલ");put("gTpBest",g.tp,"લેવલ "+g.tp+" / 10");put("gSmBest",g.sm,"શ્રેષ્ઠ "+g.sm);
-  put("gChBest",g.ch,g.ch+" ચેલેન્જ રમ્યા");put("gWhBest",g.wh,"શ્રેષ્ઠ "+g.wh+" / 250");
+  put("gChBest",g.ch,g.ch+" ચેલેન્જ રમ્યા");put("gKpBest",g.kp,g.kp+" મેચ રમ્યા");put("gWhBest",g.wh,"શ્રેષ્ઠ "+g.wh+" / 250");
   for(const[id,k]of[["gMpBest","mp"],["gInBest","in"],["gOdBest","od"],["gSoBest","so"]])put(id,g[k],"શ્રેષ્ઠ "+g[k]+" / 10");
   let tot=0;for(const e of document.querySelectorAll(".gst")){const n=gStar(e.dataset.g);tot+=n;e.innerHTML=[0,1,2].map(i=>`<svg viewBox="0 0 24 24" aria-hidden="true" class="${i<n?"on":""}"><path d="M12 2.800l2.800 5.900 6.400.800-4.700 4.400 1.200 6.400L12 17.200l-5.700 3.100 1.200-6.400-4.700-4.400 6.400-.800z"/></svg>`).join("")}
   const r=G_RANK.filter(x=>x[0]<=tot).length-1,nx=G_RANK[r+1];$("gRank").textContent=G_RANK[r][1];$("gStars").textContent="★ "+tot+" / 33";$("gXp").style.width=Math.round(tot/33*100)+"%";
@@ -652,6 +652,31 @@ async function chPlay(seed,friend){
 }
 
 const GAMES={
+/* કોણ પહેલું?: two students on one phone. #kp covers the screen: player 0 has the lower half, player 1 the upper half, turned round when they sit face to face.
+   One clock (kpTick) moves the round on: count 3-2-1, read (options still hidden, so both start level), open (first right tap wins, a wrong tap passes the turn), shown. */
+kp:{
+  start(){Object.assign(g6,{st:"menu",sub:"મિશ્ર",n:10,face:true,nm:Array.isArray(S.game.kn)?S.game.kn.slice(0,2):["",""]});loadPacks()},
+  subs(){return["મિશ્ર","કરંટ અફેર્સ",...TK.subjects.filter(s=>s!=="ગણિત"&&s!=="રીઝનિંગ")]},
+  keep(){const i=$("kpA");if(i){g6.nm=[i.value.trim().slice(0,14),$("kpB").value.trim().slice(0,14)];S.game.kn=g6.nm;save()}},
+  draw(){const g=g6;
+    if(g.st==="menu")return gHead("કોણ પહેલું?","બે મિત્રો, એક જ ફોન. જે પહેલાં સાચો જવાબ આપે તેને પોઇન્ટ.")
+      +`<ul class="khow"><li>ફોન વચ્ચે મૂકો અને સામસામે બેસો.</li><li>પહેલાં પ્રશ્ન દેખાશે, પછી બંનેને એકસાથે 4 વિકલ્પ.</li><li>ખોટો જવાબ આપો તો સામેવાળાને તક મળે.</li></ul>
+      <div class="kset"><label>ખેલાડી 1 (નીચે)<input id="kpA" maxlength="14" autocomplete="off" placeholder="નામ લખો" value="${esc(g.nm[0]||"")}"></label><label>ખેલાડી 2 (ઉપર)<input id="kpB" maxlength="14" autocomplete="off" placeholder="નામ લખો" value="${esc(g.nm[1]||"")}"></label></div>
+      <p class="klb"><b>વિષય</b></p><div class="gcats">${this.subs().map(s=>`<button data-a="sub" data-k="${esc(s)}" aria-pressed="${s===g.sub}">${esc(s)}</button>`).join("")}</div>
+      <p class="klb"><b>કેટલા પ્રશ્ન?</b></p><div class="seg kseg">${[5,10,15].map(n=>`<button data-a="n" data-k="${n}" data-s="world" aria-pressed="${n===g.n}">${n}</button>`).join("")}</div>
+      <p class="klb"><b>કેવી રીતે બેઠા છો?</b></p><div class="seg kseg">${[["1","સામસામે"],["","એક જ બાજુ"]].map(([k,t])=>`<button data-a="face" data-k="${k}" data-s="world" aria-pressed="${!!k===g.face}">${t}</button>`).join("")}</div>
+      <button class="go" data-a="play" style="margin-top:18px">રમત શરૂ કરો</button>`;
+    const[a,b]=g.sc,N=g.names;
+    return gHead("કોણ પહેલું?")+`<div class="gvs"><div><b>${a}</b>${esc(N[0])}</div><i>VS</i><div><b>${b}</b>${esc(N[1])}</div></div><div class="gend"><p>${a===b?"બરાબરી! ફરી એક મેચ થઈ જાય.":`<b style="font-size:26px">${esc(N[a>b?0:1])} જીત્યા! 🏆</b>`}</p></div>`+gBtns("ફરી રમો",true)
+      +`<h2 class="gh">પ્રશ્નો અને જવાબ</h2><div class="review"><ol>${g.log.map(x=>`<li class="${x.w==null?"rsk":"rok"}"><div class="rq">${esc(x.q.q)}</div><div class="a"><div class="ok-t">સાચો જવાબ: <b>${esc(x.q.options[x.q.answer])}</b></div><div class="small">${x.w==null?"કોઈને ન આવડ્યો":"પોઇન્ટ: "+esc(N[x.w])}</div>${x.q.exp?`<div class="rx">${esc(x.q.exp)}</div>`:""}</div></li>`).join("")}</ol></div>`},
+  tap(a,b){const g=g6;this.keep();
+    if(a==="sub"){const x=$("g6").querySelector(".gcats").scrollLeft;g.sub=b.dataset.k;gDraw();$("g6").querySelector(".gcats").scrollLeft=x}
+    if(a==="n"){g.n=+b.dataset.k;gDraw()}
+    if(a==="face"){g.face=!!b.dataset.k;gDraw()}
+    if(a==="play")return kpPlay();
+    if(a==="again"){g.st="menu";gDraw(1)}
+    if(a==="share")waShare("🎮 *કોણ પહેલું?* ગેમ\n"+g.names[0]+" *"+g.sc[0]+"* – *"+g.sc[1]+"* "+g.names[1]+"\nતમે પણ મિત્ર સાથે એક જ ફોન પર રમો. ગેમ ઝોન, Current With Kishan Sir app માં:")}
+},
 /* The puzzle of the afternoon notification: the same question, then the way into the whole game. */
 nq:{
   start(){Object.assign(g6,PLAN.puzzle,{pick:null,k:"nq"})},
@@ -963,7 +988,63 @@ $("rfAgain").addEventListener("click",rfStart);
 $("gMm").addEventListener("click",()=>{gPanel("gMmBox");mmNew()});
 $("gTp").addEventListener("click",()=>{gPanel("gTpBox");tpNew()});
 $("gSm").addEventListener("click",()=>{gPanel("gSmBox");smStart()});
-for(const k of["ch","wh","mp","in","od","so"])$("g_"+k).addEventListener("click",()=>gOpen(k));
+let kpT=null,kpH=false;
+const kpHalf=p=>document.querySelector('.kh[data-p="'+p+'"]');
+async function kpPlay(){
+  const g=g6,ok=q=>q.q.length<=96&&q.options.every(o=>o.length<=30);
+  let P=gpool().filter(q=>ok(q)&&(g.sub==="મિશ્ર"||q.sub===g.sub));
+  if(P.length<g.n&&packBusy){toast("પ્રશ્નો લોડ થઈ રહ્યા છે…");for(let i=0;i<40&&packBusy;i++)await new Promise(r=>setTimeout(r,250));if(g6!==g)return;P=gpool().filter(q=>ok(q)&&(g.sub==="મિશ્ર"||q.sub===g.sub))}
+  if(P.length<g.n)return toast(P.length<5?"આ વિષયના પ્રશ્નો હજુ લોડ થયા નથી. ઇન્ટરનેટ ચાલુ કરીને ફરી પ્રયાસ કરો.":"આ વિષયમાં અત્યારે "+P.length+" પ્રશ્ન છે. ઓછા પ્રશ્ન પસંદ કરો.");
+  const k="kp_"+g.sub,qs=gPick(k,P,g.n);S.game.r[k]=S.game.r[k].slice(-500);save();
+  Object.assign(g,{names:[g.nm[0]||"ખેલાડી 1",g.nm[1]||"ખેલાડી 2"],qs,i:0,sc:[0,0],log:[],ph:"count",left:3000,lock:[false,false],off:false});
+  $("kp").classList.toggle("face",g.face);$("kp").hidden=false;$("kpP").hidden=true;document.body.style.overflow="hidden";
+  try{history.pushState({kp:1},"");kpH=true}catch(e){kpH=false}
+  kpCount();clearInterval(kpT);kpT=setInterval(kpTick,100);
+}
+function kpBig(f){for(const p of[0,1]){const e=kpHalf(p);e.className="kh";e.innerHTML='<div class="kn"><span>'+esc(g6.names[p])+"</span><i>"+g6.sc[p]+'</i></div><div class="kbig">'+f(p)+"</div>"}}
+function kpCount(){const s=Math.ceil(g6.left/1000);kpBig(()=>"<p>તૈયાર રહો</p><strong>"+Math.max(1,s)+"</strong>");kpNo()}
+function kpNo(){const g=g6;document.querySelector(".kc b").textContent=Math.min(g.i+1,g.n)+" / "+g.n;$("kpBar").style.width=g.ph==="open"?Math.max(0,g.left/150)+"%":"100%"}
+const kpSay=(p,t)=>{kpHalf(p).querySelector(".km").textContent=t};
+/* the largest text that fits in the half */
+function kpFit(e){let f=23;const q=e.querySelector(".kq"),bs=[...e.querySelectorAll(".ko button")],big=()=>q.scrollHeight>q.clientHeight+1||e.scrollHeight>e.clientHeight+1||bs.some(b=>b.scrollWidth>b.clientWidth+1);
+  for(e.style.setProperty("--f",f+"px");f>11&&big();)e.style.setProperty("--f",--f+"px")}
+function kpAsk(){
+  const g=g6,q=g.qs[g.i];g.lock=[false,false];g.ph="read";g.left=Math.min(4200,1300+q.q.length*30);
+  for(const p of[0,1]){const e=kpHalf(p);e.className="kh wait";e.innerHTML=`<div class="kn"><span>${esc(g.names[p])}</span><i>${g.sc[p]}</i></div><div class="kq">${esc(q.q)}</div><div class="ko">${q.options.map((o,k)=>`<button data-k="${k}">${esc(o)}</button>`).join("")}</div><p class="km" role="status">પ્રશ્ન વાંચો…</p>`;kpFit(e)}
+  kpNo();
+}
+function kpPick(p,k){
+  const g=g6;if(!g||g.ph!=="open"||g.off||g.lock[p])return;const q=g.qs[g.i],o=1-p;
+  if(k===q.answer){g.sc[p]++;return kpShow(p)}
+  g.lock[p]=true;kpHalf(p).classList.add("lock");kpHalf(p).querySelector('[data-k="'+k+'"]').classList.add("bad");
+  if(g.lock[o])return kpShow(null);
+  g.left=Math.max(g.left,6000);kpSay(p,"ખોટું! હવે "+g.names[o]+" ને તક");kpSay(o,"હવે ફક્ત તમારી તક!");
+}
+function kpShow(w){
+  const g=g6,q=g.qs[g.i];g.log.push({q,w});g.ph="shown";g.left=2800;
+  for(const p of[0,1]){const e=kpHalf(p);e.classList.remove("wait");e.classList.add("lock");e.querySelector('[data-k="'+q.answer+'"]').classList.add("ok");e.querySelector(".kn i").textContent=g.sc[p];kpSay(p,w==null?"સાચો જવાબ લીલા રંગમાં છે":w===p?"સાચું! +1 પોઇન્ટ":g.names[w]+" પહેલાં!")}
+}
+function kpTick(){
+  const g=g6;if(!g||g.k!=="kp"||$("kp").hidden)return kpEnd();if(g.off)return;
+  g.left-=100;
+  if(g.ph==="count"){if(g.left>0){if(g.left%1000===0)kpCount();return}return kpAsk()}
+  if(g.ph==="read"&&g.left<=0){g.ph="open";g.left=15000;for(const p of[0,1]){kpHalf(p).classList.remove("wait");kpSay(p,"જવાબ આપો!")}}
+  if(g.ph==="open"){kpNo();if(g.left<=0)kpShow(null);return}
+  if(g.ph==="shown"&&g.left<=0){g.i++;if(g.i<g.n)return kpAsk();
+    g.ph="end";g.left=3600;const[a,b]=g.sc;S.game.kp=(S.game.kp||0)+1;save();
+    return kpBig(p=>a===b?"<b>બરાબરી!</b><p>"+a+" – "+b+"</p>":(p===0)===(a>b)?"<b>તમે જીત્યા! 🏆</b><p>"+g.sc[p]+" – "+g.sc[1-p]+"</p>":"<b>"+esc(g.names[1-p])+" જીત્યા</b><p>"+g.sc[p]+" – "+g.sc[1-p]+"</p><p>આગલી મેચ તમારી!</p>")}
+  if(g.ph==="end"&&g.left<=0){g.st="end";kpEnd();gDraw(1)}
+}
+/* leaves the play screen; the step that was added to the browser's history goes too, so "back" works as usual */
+function kpEnd(){clearInterval(kpT);kpT=null;if($("kp").hidden)return;$("kp").hidden=true;$("kpP").hidden=true;document.body.style.overflow="";if(kpH){kpH=false;try{history.back()}catch(e){}}}
+function kpHold(v){const g=g6;if(!g||$("kp").hidden||g.ph==="end")return;g.off=v;$("kpP").hidden=!v}
+$("kp").addEventListener("pointerdown",e=>{const b=e.target.closest(".ko button");if(b){e.preventDefault();kpPick(+b.closest(".kh").dataset.p,+b.dataset.k)}});
+$("kpStop").addEventListener("click",()=>kpHold(true));$("kpOn").addEventListener("click",()=>kpHold(false));
+$("kpOff").addEventListener("click",()=>{kpEnd();g6.st="menu";gDraw(1)});
+window.addEventListener("popstate",()=>{if($("kp").hidden)return;kpH=false;kpEnd();if(g6&&g6.k==="kp"&&view()==="games"){g6.st="menu";gDraw(1)}});
+document.addEventListener("visibilitychange",()=>{if(document.hidden)kpHold(true)});
+window.addEventListener("hashchange",()=>{kpH=false;kpEnd()});
+for(const k of["ch","wh","mp","in","od","so","kp"])$("g_"+k).addEventListener("click",()=>gOpen(k));
 $("g6").addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b||b.disabled||!g6)return;if(b.dataset.a==="menu")return renderGames();GAMES[g6.k].tap(b.dataset.a,b)});
 $("g6").addEventListener("keydown",e=>{if(e.target.id==="chIn"&&e.key==="Enter"){e.preventDefault();GAMES.ch.tap("code")}else if(e.target.tagName==="path"&&(e.key==="Enter"||e.key===" ")){e.preventDefault();GAMES.mp.tap("d",e.target)}});
 onBtn("mmGrid",b=>mmPick(+b.dataset.i));
