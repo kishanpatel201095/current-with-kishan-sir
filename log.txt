@@ -1,0 +1,11 @@
+TAP અપડેટ કરો 542 1407
+TAP અત્યારે નહીં 542 1582
+    topResumedActivity=ActivityRecord{3db2316 u0 com.teachingkishan.current.test/com.teachingkishan.current.MainActivity t8}
+after no: cat: shared_prefs/ads.xml: No such file or directory
+TAP ^Ad જુઓ 542 1407
+TAP close 1019 62
+    topResumedActivity=ActivityRecord{e1d20f1 u0 com.teachingkishan.current.test/com.teachingkishan.current.MainActivity t9}
+after full ad: <?xml version='1.0' encoding='utf-8' standalone='yes' ?><map>    <long name="freeUntil" value="1798196058438" /></map>
+1798185298
+TAP GK કોયડો 587 732
+    topResumedActivity=ActivityRecord{bf26e65 u0 com.teachingkishan.current.test/com.teachingkishan.current.MainActivity t13}
