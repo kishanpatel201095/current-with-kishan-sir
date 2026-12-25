@@ -30,25 +30,14 @@ online
 adb install -r android/app/build/outputs/apk/debug/app-debug.apk
 adb shell pm grant $APP android.permission.POST_NOTIFICATIONS
 # a tester who has already closed the "new in the app" pop-up
-start; sleep 14; adb shell input keyevent 111; sleep 12; shot 00-update-question; dump; tap 'અપડેટ કરો'; sleep 1; shot 00b-update; dump
-# at 1 min 40 s nothing yet; after 2 minutes the question comes by itself
-sleep 45; shot 01-before-2-minutes; sleep 50; shot 02-after-2-minutes; dump
-tap 'અત્યારે નહીં'; sleep 100; shot 03-after-no-same-session; act; prefs "after no"
-
-# closed and opened again: nothing at first, the question after 2 minutes
-adb shell am force-stop $APP; start; sleep 75; shot 04-opened-again-1-minute; sleep 60; shot 05-opened-again-after-2-minutes; dump
-tap '^Ad જુઓ'; sleep 40; dump; tap 'close' || adb shell input tap 1010 62
-sleep 3; shot 06-reward; act; prefs "after full ad"; adb shell date +%s >> shots/log.txt
-
-# while ads are off: no question even after 2 minutes; reading to the end asks for a review (test message in place of Google's card)
-adb shell am force-stop $APP; start; sleep 130; shot 07-ads-off-after-2-minutes
-adb shell "am start -n $ACT --es link '#ca'"; sleep 6
-adb shell input keyevent 123; sleep 1; for i in 1 2 3 4 5; do shot 08-review-$i; adb shell input keyevent 123; done
-
-# after 3 hours the banner is back
-adb root; sleep 5; adb wait-for-device; adb shell settings put global auto_time 0
-later(){ adb shell "date @$(( $(adb shell date +%s | tr -d '\r') + $1 ))"; adb shell am force-stop $APP; start; sleep 25; bottom; sleep 4; shot "$2"; }
-later 9600 09-after-2h45
-later 1500 10-after-3h10
+start; sleep 20; adb shell input keyevent 111; sleep 14; adb shell input keyevent 111; sleep 2
+push(){ adb shell am force-stop $APP; adb shell "am start -W -n $ACT --es tryTitle '$1' --es tryBody '$2' --es tryLink '$3' --es tryImage '$4'"; sleep 22; adb shell cmd statusbar expand-notifications; sleep 3; shot "$5"; dump; adb shell cmd statusbar collapse; sleep 1; }
+RAW=https://raw.githubusercontent.com/kishanpatel201095/current-with-kishan-sir/notify2/n
+push '🧩 આજનો GK કોયડો આવી ગયો' 'સંકેત વાંચો અને ઓળખો. ફક્ત 2 મિનિટ.' '#puzzle' "$RAW/2026-12-25-a.jpg" 01-puzzle
+push '📊 આજની Test માં કેટલા ગુણ આવશે?' '11 પ્રશ્નો, આશરે 9 મિનિટ.' '#daytest' "$RAW/2026-12-25-e.jpg" 02-test
+push '☀️ આજનું Current Affairs જોયું?' '16 નવા સમાચાર તૈયાર છે.' '#ca' "$RAW/2026-12-25-m.jpg" 03-morning
+push 'ફોટો ન મળે ત્યારે' 'ફક્ત લખાણ આવે છે.' '#bharti' "$RAW/none.jpg" 04-no-picture
+# a tap opens the right screen
+adb shell cmd statusbar expand-notifications; sleep 2; dump; tap 'કોયડો'; sleep 9; shot 05-after-tap; act
 adb logcat -d -s AndroidRuntime:E | tail -n 60 > shots/crash-log.txt
-rm -f shots/u.xml; ls -la shots; cat shots/log.txt
+rm -f shots/u.xml; cat shots/log.txt

@@ -69,6 +69,7 @@ function guessEdu(j){ // for a recruitment without the "edu" list
 }
 let CA=cache("_ca")||{},JOBS=normJobs(cache("_jobs"))||{updated:"",jobs:[]},PDFX=cache("_pdf")||{daily:[],monthly:[]};
 let caDate="",caScope="world",caSavedOnly=false,ready=false,caShown=[];
+let PLAN=null,caWeek=null; // PLAN: n/plan.json, the day's notifications (made by tools/notify.py). caWeek: the 5 stories of a Sunday notification, while they are shown
 const CA_DAYS=5; // days of current affairs kept in the app; older ones are in the PDFs
 function normCA(d){
   if(!d||!Array.isArray(d.items))return null;
@@ -120,7 +121,9 @@ const dayName=d=>(d===today()?"આજની":pDate(d).toLocaleDateString("gu-IN"
 const dayInfo=d=>dayTest(d).length+" પ્રશ્ન · "+Math.ceil(dayTest(d).length*DAY_SEC/60)+" મિનિટ";
 function startDay(d,back){
   const t=dayTest(d);if(!t.length)return;
-  start({id:dayId(d),title:dayName(d),qs:shuffle(t.map(q=>({q:q.q,options:q.o,answer:q.a,exp:q.e,gk:"",sub:""}))),mode:"test",total:t.length*DAY_SEC,back});
+  const first=PLAN&&PLAN.date===d&&t[PLAN.testq]?t[PLAN.testq].q:"",qs=shuffle(t.map(q=>({q:q.q,options:q.o,answer:q.a,exp:q.e,gk:"",sub:""})));
+  if(first)qs.sort((a,b)=>(b.q===first)-(a.q===first)); // the question of the evening notification comes first
+  start({id:dayId(d),title:dayName(d),qs,mode:"test",total:t.length*DAY_SEC,back});
 }
 /* ---------- navigation ---------- */
 const view=()=>{const h=location.hash.slice(1);return VIEWS.includes(h)?h:"home"};
@@ -135,6 +138,20 @@ function show(v){
 function go(v){clearInterval(timer);Q=null;snap();if(view()===v)show(v);else location.hash=v}
 addEventListener("hashchange",()=>{clearInterval(timer);Q=null;snap();show(view())});
 function snap(){window.claude?.hot?.snapshot?.(()=>({Q}))}
+
+/* ---------- opened from a notification ----------
+   #puzzle: the afternoon's puzzle · #daytest: today's test · #week: Sunday's 5 stories. App version 1.0 passes on only links made of letters.
+   When the thing is not there (no network, an old notification), the nearest screen opens instead. */
+const okPuzzle=p=>!!p&&["map","who","odd","sort"].includes(p.type)&&!!str(p.q)&&Array.isArray(p.o)&&p.o.length>1&&p.o.every(x=>typeof x==="string")&&Number.isInteger(p.a)&&p.a>=0&&p.a<p.o.length;
+async function loadPlan(){const p=await getJSON("n/plan.json");if(p&&isISO(p.date))PLAN=p;return PLAN}
+const until=async f=>{for(let i=0;i<48&&!f();i++)await new Promise(r=>setTimeout(r,250));return f()};
+const DEEP={
+  puzzle:["games",async()=>{await loadPlan();if(PLAN&&okPuzzle(PLAN.puzzle)&&view()==="games")gOpen("nq")}],
+  daytest:["ca",async()=>{await Promise.all([loadPlan(),until(()=>ready)]);const d=caDates()[0];if(view()!=="ca"||Q)return;if(d&&dayTest(d).length)afterSplash(()=>startDay(d,"ca"))}],
+  week:["ca",async()=>{await loadPlan();const w=PLAN&&Array.isArray(PLAN.week)?PLAN.week.filter(x=>x&&isISO(x.d)).flatMap(x=>{const n=normCA({items:[x.it]});return n?[{d:x.d,it:n.items[0]}]:[]}):[];if(w.length&&view()==="ca"){caWeek=w;caSavedOnly=false;caScope="world";await until(()=>ready);renderCA()}}]
+};
+function deepLink(){const h=location.hash.slice(1),d=DEEP[h];if(!d)return;history.replaceState(null,"","#"+d[0]);show(d[0]);d[1]()}
+addEventListener("hashchange",()=>{if(view()!=="ca")caWeek=null;deepLink()});
 
 /* ---------- home ---------- */
 /* The newest 100 Gujarat and 60 central recruitments are kept; the daily update trims the file the same way.
@@ -271,15 +288,15 @@ const caKey=x=>x.d+"|"+x.it.title;
 function renderCA(){
   const dates=caDates();if(!dates.includes(caDate))caDate=dates[0]||"";
   $("caEmpty").hidden=!!caDate;$("caBody").hidden=!caDate;
-  $("caTitle").textContent=caDate?gDate(caDate).replace(",",""):"";
+  $("caTitle").textContent=caWeek?"આ અઠવાડિયાના 5 મહત્વના સમાચાર":caDate?gDate(caDate).replace(",",""):"";
   whenNew("caNew",true);
   if(!caDate){$("caEmptyTxt").textContent=ready?"હજુ કોઈ આવૃત્તિ આવી નથી. રોજ સવારે 6:30 સુધીમાં નવા કરંટ અફેર્સ આપમેળે આવી જાય છે.":"લોડ થઈ રહ્યું છે…";return}
-  $("caDates").innerHTML=dates.map(d=>`<button class="chip" data-d="${esc(d)}" aria-pressed="${!caSavedOnly&&d===caDate}">${esc(dLabel(d))}</button>`).join("")+`<button class="chip" data-d="saved" aria-pressed="${caSavedOnly}">સેવ કરેલા (${Object.keys(S.saved).length})</button>`;
+  $("caDates").innerHTML=(caWeek?`<button class="chip" data-d="week" aria-pressed="true">અઠવાડિયાના 5</button>`:"")+dates.map(d=>`<button class="chip" data-d="${esc(d)}" aria-pressed="${!caWeek&&!caSavedOnly&&d===caDate}">${esc(dLabel(d))}</button>`).join("")+`<button class="chip" data-d="saved" aria-pressed="${caSavedOnly}">સેવ કરેલા (${Object.keys(S.saved).length})</button>`;
   const all=CA[caDate].items;
-  $("caScope").innerHTML=SCOPES.map(([k,n])=>`<button data-s="${k}" aria-pressed="${k===caScope}">${n}<b>${(caSavedOnly?Object.values(S.saved).map(x=>x.it):all).filter(i=>inScope(i,k)).length}</b></button>`).join("");
-  caShown=(caSavedOnly?Object.values(S.saved):all.map(it=>({d:caDate,it}))).filter(x=>inScope(x.it,caScope));
+  $("caScope").innerHTML=SCOPES.map(([k,n])=>`<button data-s="${k}" aria-pressed="${k===caScope}">${n}<b>${(caWeek?caWeek.map(x=>x.it):caSavedOnly?Object.values(S.saved).map(x=>x.it):all).filter(i=>inScope(i,k)).length}</b></button>`).join("");
+  caShown=(caWeek||(caSavedOnly?Object.values(S.saved):all.map(it=>({d:caDate,it})))).filter(x=>inScope(x.it,caScope));
   $("caList").innerHTML=caShown.map((x,n)=>{const it=x.it,k=caKey(x),qa=it.qa||[],m=t=>markKeys(t,it.hl),cnt=[it.points.length?"માહિતી "+it.points.length:"",it.gk.length?"GK "+it.gk.length:"",qa.length?"One Liner "+qa.length:""].filter(Boolean);return`<article class="news" id="n${n}">
-    ${artHead(it,`<span class="pill">${SNAME[it.scope]}</span>${it.top?`<span class="pill imp">${STAR}અતિ મહત્વનું</span>`:""}${caSavedOnly?`<span class="pill">${esc(dLabel(x.d))}</span>`:""}`,`<button class="bm" data-n="${n}" aria-pressed="${!!S.saved[k]}" aria-label="સેવ કરો">${BM}</button>`)}
+    ${artHead(it,`<span class="pill">${SNAME[it.scope]}</span>${it.top?`<span class="pill imp">${STAR}અતિ મહત્વનું</span>`:""}${caSavedOnly||caWeek?`<span class="pill">${esc(dLabel(x.d))}</span>`:""}`,`<button class="bm" data-n="${n}" aria-pressed="${!!S.saved[k]}" aria-label="સેવ કરો">${BM}</button>`)}
     <ul class="lead">${sentences(it.news).map(p=>`<li>${m(p)}</li>`).join("")}</ul>
     ${cnt.length?`<details class="more" data-k="${esc(k)}"${caOpen.has(k)?" open":""}><summary><b></b><span>${cnt.join(" · ")}</span></summary>
     ${it.points.length?`<h4>મહત્વની માહિતી</h4><ul class="pts">${it.points.map(p=>`<li>${m(p)}</li>`).join("")}</ul>`:""}
@@ -287,14 +304,14 @@ function renderCA(){
     ${qa.length?`<div class="olbox"><h4>One Liner</h4><ol>${qa.map(q=>`<li><span>${esc(q[0])}</span><b>${esc(q[1])}</b></li>`).join("")}</ol></div>`:""}</details>`:""}
     <div class="nf"><button class="wa sm" data-n="${n}">${SH}મિત્રોને Share કરો</button>${errLink("સમાચાર ("+gDate(x.d)+")",it.title)}</div></article>`}).join("")
     ||`<p class="box">${caSavedOnly?"હજુ કોઈ સમાચાર સેવ કર્યા નથી. સમાચારના ખૂણામાં આપેલા નિશાનથી સેવ કરો.":"આ વિભાગમાં આ દિવસે કોઈ સમાચાર નથી."}</p>`;
-  const dt=!caSavedOnly&&dayTest(caDate).length>0,dn=dt?dayDone(caDate):[];$("caTest").hidden=!dt;
+  const dt=!caSavedOnly&&!caWeek&&dayTest(caDate).length>0,dn=dt?dayDone(caDate):[];$("caTest").hidden=!dt;
   $("caTop").hidden=!dt;
   if(dt){$("caTop").textContent=dayName(caDate)+" આપો";$("ctName").textContent=dayName(caDate);$("ctInfo").textContent=dn.length?"તમારા શ્રેષ્ઠ ગુણ "+fmt(Math.max(...dn.map(x=>x.score)))+"/"+dayTest(caDate).length:"ઉપર વાંચેલા સમાચારમાંથી પ્રશ્નો";$("ctBtn").textContent=dn.length?"ફરી આપો":"ટેસ્ટ શરૂ કરો"}
   const pdf=PDFX.daily.find(p=>p.date===caDate);
-  const yt=/^https:\/\/(www\.)?youtube\.com\//.test(TK.YT_URL||"");$("caYt").hidden=caSavedOnly||!yt||caDate!==dates[0];if(yt)$("caYt").href=TK.YT_URL;
-  $("caPdf").hidden=caSavedOnly||!pdf;if(pdf)$("caPdfA").href=BASE()+pdf.file;
-  if(!caSavedOnly&&caDate===today()&&S.read!==caDate){S.read=caDate;save()}
-  if(!caSavedOnly&&caDate===today()&&!S.days.includes(caDate)){S.days.push(caDate);save()}
+  const yt=/^https:\/\/(www\.)?youtube\.com\//.test(TK.YT_URL||"");$("caYt").hidden=caSavedOnly||!!caWeek||!yt||caDate!==dates[0];if(yt)$("caYt").href=TK.YT_URL;
+  $("caPdf").hidden=caSavedOnly||!!caWeek||!pdf;if(pdf)$("caPdfA").href=BASE()+pdf.file;
+  if(!caSavedOnly&&!caWeek&&caDate===today()&&S.read!==caDate){S.read=caDate;save()}
+  if(!caSavedOnly&&!caWeek&&caDate===today()&&!S.days.includes(caDate)){S.days.push(caDate);save()}
 }
 
 /* ---------- new recruitment ---------- */
@@ -587,6 +604,15 @@ async function chPlay(seed,friend){
 }
 
 const GAMES={
+/* The puzzle of the afternoon notification: the same question, then the way into the whole game. */
+nq:{
+  start(){Object.assign(g6,PLAN.puzzle,{pick:null,k:"nq"})},
+  draw(){const g=g6,p=g.pick,M=g.type==="map"&&(g.g==="in"?TK.india&&TK.india.map:GM().map),H=M&&(g.g==="in"?TK.india.h:GM().mapH);
+    return gHead(esc(g.q),esc(g.sub||""))+(M?`<div class="gmap one"><svg viewBox="-3 -3 606 ${H+6}" role="img" aria-label="નકશો">${M.map((d,i)=>`<path d="${d[3]}" class="${i===g.hot?p==null?"no":"ok":""}"/>`).join("")}</svg></div>`:"")
+      +(g.list?`<ol class="gcl">${g.list.map(c=>`<li>${esc(c)}</li>`).join("")}</ol>`:"")+gOpts(g.o,g.a,p)
+      +(p==null?"":`<p class="note ${p===g.a?"ok-t":"bad-t"}" role="status"><b>${p===g.a?"સાચું! ":"ખોટું. સાચો જવાબ: "}${esc(g.o[g.a])}.</b> ${esc(g.e)}</p><button class="go" data-a="next">આખી ગેમ રમો</button>`)},
+  tap(a,b){const g=g6;if(a==="o"){g.pick=+b.dataset.k;gDraw()}if(a==="next"&&GAMES[g.g]&&g.g!=="nq")gOpen(g.g)}
+},
 ch:{
   start(){g6.st="menu";loadPacks()},
   draw(){const g=g6;
@@ -845,7 +871,7 @@ function finish(){
 /* ---------- events ---------- */
 const onBtn=(id,fn)=>$(id).addEventListener("click",e=>{const b=e.target.closest("button");if(b&&!b.disabled)fn(b)});
 $("startBtn").addEventListener("click",()=>go("ca"));
-onBtn("caDates",b=>{if(b.dataset.d==="saved")caSavedOnly=!caSavedOnly;else{caSavedOnly=false;caDate=b.dataset.d}renderCA()});
+onBtn("caDates",b=>{if(b.dataset.d==="week")return;caWeek=null;if(b.dataset.d==="saved")caSavedOnly=!caSavedOnly;else{caSavedOnly=false;caDate=b.dataset.d}renderCA()});
 onBtn("caScope",b=>{caScope=b.dataset.s;renderCA()});
 for(const b of ["ctBtn","caTop"])$(b).addEventListener("click",()=>startDay(caDate,"ca"));
 onBtn("mDay",b=>startDay(b.dataset.d,"mcq"));
@@ -1075,6 +1101,7 @@ const RENDER={home:renderHome,ca:renderCA,bharti:renderBharti,updates:renderUpd,
 
 function boot(d){
   if(d&&d.Q&&!d.Q.done&&d.Q.qs){Q=d.Q;show("run");runTimer();if(Q&&!Q.done)renderQ()}else show(view());
+  if(!Q)deepLink();
   const gc=chRead(new URLSearchParams(location.search).get("g"));
   if(gc&&!Q){try{history.replaceState(null,"",location.pathname+"#games")}catch(e){}show("games");gPanel("g6Box");g6={k:"ch",st:"wait"};gDraw();chPlay(gc.seed,gc.score)}
   loadOnline();checkNotice();

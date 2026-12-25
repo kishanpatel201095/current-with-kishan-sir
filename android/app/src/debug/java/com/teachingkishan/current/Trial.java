@@ -25,6 +25,7 @@ final class Trial {
 
     /** The site's offline helper would bring back the live files, so it is not installed in a trial. */
     static void setup(Context c) {
+        actOutPush(c);
         if (!has(c)) return;
         ServiceWorkerController.getInstance().setServiceWorkerClient(new ServiceWorkerClient() {
             @Override
@@ -32,6 +33,15 @@ final class Trial {
                 return new WebResourceResponse("text/plain", "UTF-8", 404, "Not in a trial", null, null);
             }
         });
+    }
+
+    /** Emulator tests: extras tryTitle, tryBody, tryLink and tryImage show a notification the way PushService does. */
+    private static void actOutPush(Context c) {
+        android.content.Intent i = c instanceof android.app.Activity ? ((android.app.Activity) c).getIntent() : null;
+        String title = i == null ? null : i.getStringExtra("tryTitle");
+        if (title == null) return;
+        new Thread(() -> PushService.show(c.getApplicationContext(), title, i.getStringExtra("tryBody"), i.getStringExtra("tryLink"),
+                PushService.picture(i.getStringExtra("tryImage")))).start();
     }
 
     static WebResourceResponse page(Context c, Uri u) {
