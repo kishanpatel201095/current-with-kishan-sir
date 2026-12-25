@@ -224,7 +224,7 @@ header .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
 .wa,.wa:active:not(:disabled){background:linear-gradient(135deg,#34d399,#0f9d58);color:#fff;box-shadow:0 4px 0 #0a6b3c,0 10px 18px rgba(15,157,88,.25);gap:8px}
 .wa:active:not(:disabled){box-shadow:0 1px 0 #0a6b3c}
 .wa svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
-.nf{margin-top:14px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:8px;align-items:stretch}.nf .wa,.nf .err{width:100%;white-space:nowrap;font-size:clamp(13px,4vw,16px)}.nf .wa{padding-inline:6px;gap:6px}.nf .err{min-height:48px;margin:0;padding:4px 6px;font-weight:600;border:1.5px solid var(--line);border-radius:16px;background:var(--soft);color:var(--ink);text-align:center}
+.nf{margin-top:14px}.nf .wa{width:100%;white-space:nowrap}
 .wa.ic{width:46px;min-height:46px;padding:0;border-radius:50%;flex:none}.wa.ic svg{width:27px;height:27px}
 .gov{margin:14px 0 0;padding:12px 14px;border-radius:16px;background:var(--tint);border:1px solid color-mix(in srgb,var(--saf) 45%,transparent);font-size:14.5px;line-height:1.45}
 .jb{display:flex;align-items:center;gap:10px;flex:none}
@@ -366,9 +366,6 @@ header .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
 <!-- RESULTS, CALL LETTERS, ANSWER KEYS -->
 <style>
 .uorg{font-size:14.5px;line-height:1.35;color:var(--mute);margin-top:-2px}
-.err{display:flex;align-items:center;justify-content:center;gap:6px;width:max-content;min-height:44px;margin:8px auto -8px;padding:4px 12px;font-size:14px;color:var(--mute);text-decoration:none}
-.err svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.review .err{margin:2px 0 -6px;padding-inline-start:0}
 .enote{margin:10px 2px 0}
 #uKind button{font-size:15.5px;white-space:nowrap;padding:6px 2px;gap:4px}#uKind b{padding:0 6px}
 .nb{position:absolute;z-index:2;top:12px;right:12px;font-style:normal;font-size:13px;font-weight:700;line-height:1.5;color:#7c2d12;background:#fde047;border-radius:99px;padding:1px 10px;box-shadow:0 2px 0 rgba(0,0,0,.2)}
@@ -817,15 +814,6 @@ nav a[aria-current]::before{content:"";position:absolute;inset:0;border-radius:1
 #popL li::before{content:"";width:26px;height:26px;border-radius:50%;margin-top:1px;box-shadow:0 2px 0 #0a5c33;background:center/cover url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='12' fill='%2316a34a'/%3E%3Cpath d='M7 12.5l3.2 3.2L17 9' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
 .pop-b{display:grid;gap:12px;padding:16px 20px 22px}
 .pop-x,.pop-x:active:not(:disabled){position:absolute;z-index:2;top:10px;right:10px;width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.35);color:#fff;font-size:24px;line-height:1;box-shadow:none}
-#errF{position:fixed;inset:0;z-index:31;display:grid;place-items:center;padding:16px;background:rgba(8,13,38,.62);animation:pop-bg .2s ease-out}#errF[hidden]{display:none}
-.er-c{position:relative;width:100%;max-width:420px;max-height:calc(100dvh - 32px);overflow:auto;background:var(--card);color:var(--ink);border-radius:24px;padding:20px;display:grid;gap:12px;box-shadow:0 24px 60px rgba(0,0,0,.45)}
-.er-c h3{margin:0;padding-right:48px;font-size:21px}.er-c label,.er-c .er-l{font-weight:700;font-size:15px}
-#erX,#erX:active:not(:disabled){position:absolute;top:10px;right:10px;width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;background:transparent;border:1px solid var(--line);color:inherit;font-size:24px;line-height:1;box-shadow:none}
-#erI{margin:0;padding:10px 12px;border-radius:12px;border:1px solid var(--line);font-size:14px;line-height:1.45;color:var(--mute);white-space:pre-line;max-height:92px;overflow:auto}
-#erK{display:flex;flex-wrap:wrap;gap:8px}#erK button{min-height:44px;padding:6px 14px;border-radius:99px;font-size:15px;font-weight:600;background:transparent;border:1px solid var(--line);color:inherit;box-shadow:none}
-#erK button[aria-pressed=true]{background:#2f47e6;border-color:#2f47e6;color:#fff}
-#erT{width:100%;box-sizing:border-box;min-height:88px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:transparent;color:inherit;font:inherit;font-size:16px;resize:vertical}
-#erM{margin:0;font-weight:600;font-size:15px;line-height:1.45;color:light-dark(#b83a0a,#fdba74)}#erM:empty{display:none}#erGo{display:flex;align-items:center;justify-content:center;border-radius:16px;text-decoration:none;box-sizing:border-box}
 @keyframes pop-bg{from{opacity:0}}
 @keyframes pop-in{from{opacity:0;transform:translateY(30px) scale(.9)}}
 @keyframes pop-wig{0%,100%{transform:none}25%{transform:rotate(-9deg)}75%{transform:rotate(9deg)}}
@@ -849,15 +837,6 @@ nav a[aria-current]::before{content:"";position:absolute;inset:0;border-radius:1
   <div class="pop-top"><div class="pop-ic" id="popIc"></div><div class="pop-k" id="popK"></div><h3 id="popT"></h3></div>
   <ul id="popL"></ul>
   <div class="pop-b"><button class="go" id="popGo"></button><button class="ghost" id="popLater">પછી</button></div>
-</div></div>
-<div id="errF" hidden><div class="er-c" role="dialog" aria-modal="true" aria-labelledby="erH">
-  <button id="erX" aria-label="બંધ કરો">×</button>
-  <h3 id="erH">ભૂલ જણાવો</h3>
-  <p id="erI"></p>
-  <div class="er-l">શું ખોટું છે?</div><div id="erK" role="group" aria-label="ભૂલનો પ્રકાર"></div>
-  <label for="erT">સાચું શું હોવું જોઈએ?</label><textarea id="erT" maxlength="600" placeholder="દા.ત. સાચો જવાબ B છે, કારણ કે..."></textarea>
-  <p id="erM" role="alert"></p>
-  <a class="go" id="erGo" href="#">મેલથી મોકલો</a>
 </div></div>
 <div id="toast" role="status" hidden></div>
 <nav id="nav" aria-label="મુખ્ય મેનુ"><div>
