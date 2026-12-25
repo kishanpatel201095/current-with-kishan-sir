@@ -10,7 +10,7 @@ const gDate=k=>isISO(k)?pDate(k).toLocaleDateString("gu-IN",{day:"numeric",month
 const dLabel=d=>d===today()?"આજ":d===addDays(-1)?"ગઈકાલ":pDate(d).toLocaleDateString("gu-IN",{day:"numeric",month:"short"});
 const daysTo=k=>Math.round((pDate(k)-pDate(today()))/864e5);
 const KEY="tk_ca_quiz_v1",L="ABCDE",NEG=0.25,NA=4;
-const VIEWS=["home","ca","bharti","updates","mcq","pdf","test","planner","games","social","settings","din"];
+const VIEWS=["home","ca","bharti","updates","mcq","pdf","test","planner","games","social","settings","din","exams"];
 const SCOPES=[["world","વિશ્વ"],["india","ભારત"],["gujarat","ગુજરાત"]];
 const SNAME={world:"વિશ્વ",india:"ભારત",gujarat:"ગુજરાત"};
 const fmt=n=>String(Math.round(n*100)/100);
@@ -199,11 +199,11 @@ function examCard(){
   $("hExamN").textContent=n||"આજે";$("hExamT").textContent=(n?"દિવસ બાકી · ":"")+(S.plan.exam||"મારી પરીક્ષા");$("hExamD").textContent=n?gDate(S.plan.date):"All the best! શાંતિથી પેપર આપજો.";
 }
 function renderHome(){
-  $("today").textContent=new Date().toLocaleDateString("gu-IN",{weekday:"long",day:"numeric",month:"long"});
   $("streakN").textContent=streak();
   const d=caDates()[0],has=!!d;
-  $("hDate").textContent=has?(d===today()?"આજના કરંટ અફેર્સ":dShort(d)+"ના કરંટ અફેર્સ"):"કરંટ અફેર્સ";
-  $("hSub").textContent=has?CA[d].items.length+" મહત્વના સમાચાર, પરીક્ષાલક્ષી મુદ્દા અને GK સાથે":(ready?"આજની આવૃત્તિ હજુ આવી નથી. રોજ સવારે 6:30 સુધીમાં નવા કરંટ અફેર્સ આવી જાય છે.":"લોડ થઈ રહ્યું છે…");
+  $("today").textContent=(has?pDate(d):new Date()).toLocaleDateString("gu-IN",{day:"numeric",month:"long",year:"numeric"}).replace(",","");
+  $("hDate").textContent=has&&d===today()?"આજનું Current Affairs":"Current Affairs";
+  $("hSub").hidden=has;$("hSub").textContent=ready?"આજની આવૃત્તિ હજુ આવી નથી. રોજ સવારે 6:30 સુધીમાં નવા કરંટ અફેર્સ આવી જાય છે.":"લોડ થઈ રહ્યું છે…";
   $("hScopes").hidden=!has;
   if(has)$("hScopes").innerHTML=SCOPES.map(([k,n])=>`<div><b>${CA[d].items.filter(i=>inScope(i,k)).length}</b>${n}</div>`).join("");
   $("startBtn").disabled=!has;$("startBtn").textContent=has&&d!==today()?dShort(d)+"નું Current Affairs વાંચો":"આજનું Current Affairs વાંચો";whenNew("hNew");
@@ -376,9 +376,8 @@ function renderBharti(){
 let uKind="call",uShown=[],uMore=JOB_PAGE;
 const updOver=u=>u.kind==="call"&&!!u.date&&daysTo(u.date)<0;
 function renderUpd(){
-  const exl=EX.exams.filter(e=>!xOver(e)),nK=k=>UPD.items.filter(u=>u.kind===k).length,cal=uKind==="exam";
-  $("uKind").innerHTML=[["call","કોલ લેટર","world",nK("call")],["exam","પરીક્ષા કેલેન્ડર","exam",exl.length],["result","રિઝલ્ટ","gujarat",nK("result")],["key","આન્સર કી","india",nK("key")]].map(([k,n,c,z])=>`<button data-s="${c}" data-k="${k}" aria-pressed="${k===uKind}">${n}<b>${z}</b></button>`).join("");
-  $("xBox").hidden=!cal;$("uList").hidden=$("uFoot").hidden=cal;if(cal)return renderExams();
+  const nX=EX.exams.filter(e=>!xOver(e)).length,nK=k=>UPD.items.filter(u=>u.kind===k).length;$("xN").textContent=nX?nX+" પરીક્ષાની તારીખો":"";
+  $("uKind").innerHTML=[["call","કોલ લેટર","world",nK("call")],["result","રિઝલ્ટ","gujarat",nK("result")],["key","આન્સર કી","india",nK("key")]].map(([k,n,c,z])=>`<button data-s="${c}" data-k="${k}" aria-pressed="${k===uKind}">${n}<b>${z}</b></button>`).join("");
   const all=UPD.items.filter(u=>u.kind===uKind).slice(0,40),open=all.filter(u=>!updOver(u)),list=open.concat(all.filter(updOver)),left=list.length-uMore,c=UPD_KIND[uKind][1];
   const row=(k,v)=>v?`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`:"";
   uShown=[];
@@ -1145,7 +1144,6 @@ onBtn("xList",b=>{const e=EX.exams.find(x=>x.id===b.dataset.id);if(!e)return;
   if(xMine(e)){S.plan.exam=S.plan.date="";delete S.plan.xid;delete S.plan.xd;save();toast("હોમ પરથી કાઢી નાખ્યું.")}else examSet(e);
   renderExams()});
 
-$("sCal").addEventListener("click",()=>{uKind="exam"});
 
 /* ---------- આજનો દિવસ ----------
    din/MM.json, one file a month: {"month","days":{"MM-DD":[{t,y,n,p}]}}. t: D a day that is observed (y = since), B birthday, P death anniversary, E something that happened (y = year). No daily work: the same files serve every year. */
@@ -1160,14 +1158,14 @@ const dinDate=k=>pDate("2028-"+k).toLocaleDateString("gu-IN",{day:"numeric",mont
 const dinStep=(k,n)=>{const d=pDate("2028-"+k);d.setDate(d.getDate()+n);return dkey(d).slice(5)};
 async function dinLoad(m){
   const d=await getJSON("din/"+m+".json"),o={};if(!d||!d.days||typeof d.days!=="object")return;
-  for(const k in d.days)if(/^\d\d-\d\d$/.test(k)&&Array.isArray(d.days[k])){const l=d.days[k].filter(x=>x&&DT[x.t]&&str(x.n)&&Array.isArray(x.p)).map(x=>({t:x.t,y:+x.y||0,n:str(x.n),p:x.p.map(str).filter(Boolean).slice(0,5)}));if(l.length)o[k]=l}
+  for(const k in d.days)if(/^\d\d-\d\d$/.test(k)&&Array.isArray(d.days[k])){const l=d.days[k].slice(0,3).filter(x=>x&&DT[x.t]&&str(x.n)&&Array.isArray(x.p)).map(x=>({t:x.t,y:+x.y||0,n:str(x.n),p:x.p.map(str).filter(Boolean).slice(0,5)}));if(l.length)o[k]=l}
   Object.assign(DIN,o);if(m===today().slice(5,7))cache("_din",o);
 }
 const dinRow=(x,i)=>`<button data-i="${i}"><i style="--c:${DT[x.t][1]}">${dinIc(x.t)}</i><span><b>${esc(x.n)}</b><small>${dinSub(x)}</small></span><svg class="ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>`;
 function dinCard(){
   const k=today().slice(5),l=DIN[k]||[];$("dCard").hidden=!l.length;if(!l.length)return;
   $("dDay").textContent=+k.slice(3);$("dMon").textContent=pDate(today()).toLocaleDateString("gu-IN",{month:"short"});
-  $("dRows").innerHTML=l.slice(0,3).map(dinRow).join("")+(l.length>3?`<button class="more" data-i="3">વધુ ${l.length-3} જુઓ</button>`:"");
+  $("dRows").innerHTML=l.map(dinRow).join("");
 }
 function renderDin(){
   if(!dinK){dinK=today().slice(5);const m=dinStep(dinK,8).slice(0,2);if(m!==dinK.slice(0,2)&&!Object.keys(DIN).some(k=>k.startsWith(m)))dinLoad(m).then(()=>{if(view()==="din")renderDin()})}
@@ -1250,7 +1248,7 @@ function renderSocial(){
     return`<a class="soc" style="--g1:${k[0]};--g2:${k[1]};--edge:${k[2]}" href="${esc(s.url)}" target="_blank" rel="noopener"><i><svg viewBox="0 0 24 24" aria-hidden="true">${k[3]}</svg></i><div><b>${esc(s.name)}</b><span>${esc(s.sub||"")}</span></div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>`}).join("");
 }
 
-const RENDER={home:renderHome,ca:renderCA,bharti:renderBharti,updates:renderUpd,mcq:renderMcq,pdf:renderPdf,test:renderTest,planner:renderPlanner,games:renderGames,social:renderSocial,settings:renderSettings,din:renderDin};
+const RENDER={home:renderHome,ca:renderCA,bharti:renderBharti,updates:renderUpd,mcq:renderMcq,pdf:renderPdf,test:renderTest,planner:renderPlanner,games:renderGames,social:renderSocial,settings:renderSettings,din:renderDin,exams:renderExams};
 
 function boot(d){
   if(d&&d.Q&&!d.Q.done&&d.Q.qs){Q=d.Q;show("run");runTimer();if(Q&&!Q.done)renderQ()}else show(view());

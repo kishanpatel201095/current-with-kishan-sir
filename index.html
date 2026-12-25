@@ -18,7 +18,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#f3f5ff,#080d26);--card:light-dark(#fff,#111a45);--soft:light-dark(#e9edfc,#18235a);--line:light-dark(#dce2f6,#2a3672);--ink:light-dark(#101a44,#eef1ff);--mute:light-dark(#5b6489,#a9b2dc);--sec:#2f47e6;--saf:#ff8a00;--tint:light-dark(#fff1dc,#3a2708);--acc:light-dark(#b85c00,#ffb454);--blue:light-dark(#2236c9,#9db0ff);--ok:light-dark(#0f8a4b,#4fd18b);--bad:light-dark(#cf2e2e,#ff7a7a);--g1:#101c80;--g2:#3b5bff;--sh:0 2px 4px rgba(16,26,68,.05),0 10px 26px rgba(16,26,68,.09)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 #mcq,.c-mcq{--g1:#5b21b6;--g2:#8b5cf6}#test,.c-test{--g1:#be123c;--g2:#f43f5e}#papers,.c-papers{--g1:#0f766e;--g2:#0d9488}#pdf,.c-pdf{--g1:#c2410c;--g2:#ea580c}
-#bharti,.c-bharti{--g1:#15803d;--g2:#16a34a}#updates,.c-upd{--g1:#0369a1;--g2:#0ea5e9}#planner,.c-planner{--g1:#a21caf;--g2:#d946ef}#games,.c-games{--g1:#0e7490;--g2:#0891b2}#social,.c-social{--g1:#1d4ed8;--g2:#ec4899}#din{--g1:#7c2d12;--g2:#ea580c}
+#bharti,.c-bharti{--g1:#15803d;--g2:#16a34a}#updates,.c-upd{--g1:#0369a1;--g2:#0ea5e9}#planner,.c-planner{--g1:#a21caf;--g2:#d946ef}#games,.c-games{--g1:#0e7490;--g2:#0891b2}#social,.c-social{--g1:#1d4ed8;--g2:#ec4899}#exams,.c-exams{--g1:#3730a3;--g2:#6366f1}#din{--g1:#7c2d12;--g2:#ea580c}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Hind Vadodara","Noto Sans Gujarati",system-ui,sans-serif;overflow-x:clip}
@@ -137,14 +137,15 @@ header .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
 
 <!-- HOME -->
 <style>
-.hero{display:grid;grid-template-columns:minmax(0,1fr) clamp(100px,29vw,160px);gap:6px;align-items:center}
-.hero svg{width:100%;height:auto}
-#home #today{margin-bottom:6px;font-size:clamp(23px,7vw,31px);line-height:1.3;font-weight:700;color:#ffd666;opacity:1}
+.hero{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.hero svg{width:62px;height:58px;flex:none;margin:-8px 0}
+#home .band .wrap{padding-top:16px;padding-bottom:18px}#home h1{margin:2px 0 0;font-size:clamp(23px,7.3vw,36px);line-height:1.3}#home #hSub{margin:8px 0 0}
+#home #today{font-size:clamp(21px,6.2vw,29px);line-height:1.3;font-weight:700;color:#ffd666;opacity:1}
 .kick{font-size:15px;opacity:.85}
 .band .when{display:flex;align-items:center;gap:9px;margin:12px 0 0;padding:9px 12px;border-radius:14px;background:rgba(255,197,51,.18);border:1px solid rgba(255,197,51,.5);color:#fff;font-size:15.5px;font-weight:600;line-height:1.4;opacity:1}.band .when[hidden]{display:none}.band .when.ok{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.22);font-weight:500;font-size:14.5px}.when svg{flex:none;width:20px;height:20px;fill:none;stroke:#ffc533;stroke-width:2.200;stroke-linecap:round;stroke-linejoin:round}
-.hsc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
-.hsc div{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.2);border-radius:16px;padding:8px 12px;font-size:14px}
-.hsc b{display:block;font-size:28px;line-height:1.15;color:#ffd166}
+.hsc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.hsc div{display:flex;align-items:center;justify-content:center;gap:6px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:4px;font-size:15px;white-space:nowrap}
+.hsc b{font-size:20px;line-height:1.3;color:#ffd166}@media (max-width:345px){.hsc div{font-size:13.500px;gap:4px}.hsc b{font-size:17px}}
 .hbtn{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:10px;margin-top:16px}
 .hbtn .go{font-size:18px}.hbtn .alt{min-height:58px}
 .hbtn:has(.alt[hidden]){grid-template-columns:minmax(0,1fr)}
@@ -172,9 +173,7 @@ header .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
 </style>
 <main id="home">
   <section class="band"><div class="wrap">
-    <div class="kick" id="today"></div>
-    <div class="hero">
-      <div><h1 id="hDate">કરંટ અફેર્સ</h1><p id="hSub"></p></div>
+    <div class="hero"><div class="kick" id="today"></div>
       <svg viewBox="0 0 150 140" aria-hidden="true">
         <circle cx="86" cy="62" r="50" fill="#fff" opacity=".14"/>
         <g fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="2"><circle cx="86" cy="62" r="50"/><ellipse cx="86" cy="62" rx="22" ry="50"/><path d="M36 62h100M43 37h86M43 87h86"/></g>
@@ -183,9 +182,10 @@ header .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
         <g transform="rotate(-7 48 104)"><rect x="12" y="76" width="74" height="56" rx="10" fill="#060c3a" opacity=".3" transform="translate(4 6)"/><rect x="12" y="76" width="74" height="56" rx="10" fill="#fff"/><rect x="21" y="86" width="34" height="7" rx="3.5" fill="#101c80"/><rect x="21" y="100" width="56" height="5" rx="2.5" fill="#c7cde0"/><rect x="21" y="110" width="56" height="5" rx="2.5" fill="#c7cde0"/><rect x="21" y="120" width="36" height="5" rx="2.5" fill="#c7cde0"/><circle cx="72" cy="89" r="8" fill="#ff7a00"/><path d="M68.5 89l2.5 2.5 4.5-5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>
       </svg>
     </div>
+    <h1 id="hDate">Current Affairs</h1><p id="hSub" hidden></p>
     <div class="hsc" id="hScopes" hidden></div>
     <p class="when" id="hNew" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.200 2"/></svg><span></span></p>
-    <button class="go" id="startBtn" style="margin-top:16px">આજનું Current Affairs વાંચો</button>
+    <button class="go" id="startBtn" style="margin-top:14px">આજનું Current Affairs વાંચો</button>
   </div></section>
   <div class="wrap">
     <a class="exm" id="hExam" href="#settings" hidden><b id="hExamN"></b><span><strong id="hExamT"></strong><small id="hExamD"></small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
@@ -374,14 +374,21 @@ header .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
 .nb{position:absolute;z-index:2;top:12px;right:12px;font-style:normal;font-size:13px;font-weight:700;line-height:1.5;color:#7c2d12;background:#fde047;border-radius:99px;padding:1px 10px;box-shadow:0 2px 0 rgba(0,0,0,.2)}
 </style>
 <main id="updates" hidden>
-  <section class="band"><div class="wrap"><h1>રિઝલ્ટ અને કોલ લેટર</h1><p>કોલ લેટર, પરીક્ષા કેલેન્ડર, રિઝલ્ટ અને આન્સર કી. રોજ સવારે આપમેળે અપડેટ થાય છે.</p></div></section>
+  <section class="band"><div class="wrap"><h1>રિઝલ્ટ અને કોલ લેટર</h1><p>કોલ લેટર, રિઝલ્ટ અને આન્સર કી. રોજ સવારે આપમેળે અપડેટ થાય છે.</p></div></section>
   <div class="wrap">
+    <div class="tools" style="margin-top:14px"><a class="c-exams wide" href="#exams"><i class="fx"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="8" width="38" height="35" rx="7" fill="#eef2ff" stroke="#818cf8" stroke-width="1.600"/><path d="M5 15a7 7 0 0 1 7-7h24a7 7 0 0 1 7 7v4H5z" fill="#4f46e5"/><path d="M15 4v8M33 4v8" stroke="#312e81" stroke-width="3.400" stroke-linecap="round"/><path d="M12 26h5M21.500 26h5M31 26h5M12 34h5" stroke="#a5b4fc" stroke-width="4" stroke-linecap="round"/><circle cx="31" cy="34" r="7.500" fill="#f59e0b"/><path d="M31 30v4.300l2.800 1.700" stroke="#fff" stroke-width="2.200" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></i><b>પરીક્ષા કેલેન્ડર<small id="xN"></small></b></a></div>
     <p class="gov"><b>આ એપ કોઈ સરકારી સંસ્થાની નથી.</b> તારીખ અને પરિણામ સંસ્થાની સત્તાવાર વેબસાઇટ પર ચકાસી લેવાં.</p>
     <div class="seg" id="uKind" role="group" aria-label="પ્રકાર"></div>
     <div id="uList"></div>
-    <div id="xBox" hidden><div class="scroll" id="xTabs" role="group" aria-label="બોર્ડ પસંદ કરો" style="margin-top:14px"></div><div id="xList"></div>
-      <p class="small" style="margin-top:14px"><span id="xUpd"></span>બોર્ડ તારીખ બદલી શકે છે, એટલે પરીક્ષા પહેલાં સત્તાવાર વેબસાઇટ જરૂર જોઈ લો.</p></div>
     <p class="small" id="uFoot" style="margin-top:14px"><span id="uUpd"></span>કોલ લેટર કે રિઝલ્ટ માટે જે તે સંસ્થાની વેબસાઇટ પર તમારો નંબર નાખવો.</p>
+  </div>
+</main>
+<main id="exams" hidden>
+  <section class="band"><div class="wrap"><h1>પરીક્ષા કેલેન્ડર</h1><p>GPSC, GSSSB, પોલીસ અને TET / TAT ની આવનારી પરીક્ષાની તારીખો.</p></div></section>
+  <div class="wrap">
+    <div class="scroll" id="xTabs" role="group" aria-label="બોર્ડ પસંદ કરો" style="margin-top:14px"></div>
+    <div id="xList"></div>
+    <p class="gov"><span id="xUpd"></span>બોર્ડ તારીખ બદલી શકે છે. પરીક્ષા પહેલાં સત્તાવાર વેબસાઇટ જરૂર જોઈ લો. આ એપ કોઈ સરકારી સંસ્થાની નથી.</p>
   </div>
 </main>
 
@@ -494,13 +501,13 @@ header .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
 <style>
 .dcard{margin-top:14px;padding:14px;border-radius:24px;color:#fff;background:radial-gradient(circle at 100% 0,rgba(255,255,255,.26),transparent 46%),linear-gradient(130deg,#7c2d12,#c2410c 60%,#ea7a1e);box-shadow:0 5px 0 #5a1f0c,var(--sh)}.dcard[hidden]{display:none}
 .dtop{display:flex;align-items:center;gap:12px}.dtop h2{margin:0;font-size:22px}.dleaf{width:54px;border-radius:13px;overflow:hidden;background:#fff;color:#7c2d12;text-align:center;box-shadow:0 3px 6px #0004;flex:none}.dleaf small{display:block;background:#dc2626;color:#fff;font-size:12.500px;font-weight:700;line-height:1.5}.dleaf b{display:block;font-size:24px;line-height:1.35}
-#dRows{display:grid;gap:8px;margin-top:12px}#dRows button,#dRows button:active:not(:disabled){display:grid;grid-template-columns:44px minmax(0,1fr) 22px;gap:12px;align-items:center;width:100%;padding:8px 10px;border-radius:16px;background:rgba(255,255,255,.15);color:#fff;text-align:start;box-shadow:none;transform:none}#dRows button:active{background:rgba(255,255,255,.28)}#dRows .more{display:block;text-align:center;font-weight:600;min-height:44px}
+#dRows{display:grid;gap:8px;margin-top:12px}#dRows button,#dRows button:active:not(:disabled){display:grid;grid-template-columns:44px minmax(0,1fr) 22px;gap:12px;align-items:center;width:100%;padding:8px 10px;border-radius:16px;background:rgba(255,255,255,.15);color:#fff;text-align:start;box-shadow:none;transform:none}#dRows button:active{background:rgba(255,255,255,.28)}
 #dRows i,.dh i{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;background:var(--c);box-shadow:inset 0 0 0 1.500px #fff5}#dRows i svg,.dh i svg{width:30px;height:30px}#dRows b,#dRows small{display:block;line-height:1.3}#dRows b{font-size:17px}#dRows small{font-size:14px;font-weight:500;opacity:.95}
 .ar{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.200;stroke-linecap:round;stroke-linejoin:round}
 .dnav{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;margin-top:14px}.dnav button,.dnav button:active:not(:disabled){min-height:48px;padding:6px 10px;border-radius:14px;background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:var(--sh);font-size:15px}.dnav button:disabled{opacity:.45}
 .dc{margin-top:12px;border-radius:22px;background:var(--card);border:1px solid var(--line);box-shadow:var(--sh);overflow:hidden}.dh,.dh:active:not(:disabled){display:grid;grid-template-columns:44px minmax(0,1fr) 22px;gap:14px;align-items:center;width:100%;padding:14px;background:none;color:var(--ink);text-align:start;box-shadow:none;border-radius:0;transform:none}.dh b,.dh small{display:block;line-height:1.3}.dh b{font-size:19px}.dh small{font-size:14px;font-weight:600;color:color-mix(in srgb,var(--c) 70%,var(--ink))}.dh .ar{color:var(--mute);transition:transform .2s}.dc.open .dh .ar{transform:rotate(180deg)}
 .dt{padding:0 16px 14px}.dt ul{margin:0;padding:0;list-style:none;display:grid;gap:10px}.dt li{position:relative;padding-inline-start:22px;line-height:1.5}.dt li::before{content:"";position:absolute;left:2px;top:.55em;width:9px;height:9px;border-radius:50%;background:var(--c)}.dt .wa{width:100%;margin-top:14px}
-#uKind{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr))}#uKind [data-s=exam][aria-pressed=true]{background:linear-gradient(135deg,#7c6cff,#4338ca);color:#fff}@media (min-width:700px){#uKind{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.c-exams b small{display:block;font-size:15px;font-weight:500;margin-top:2px}.c-exams.wide{justify-content:flex-start;padding-inline:20px}.c-exams.wide b{text-align:start}
 .xmo{margin:22px 0 0;font-size:19px}.xc{background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:var(--sh);margin-top:12px;padding:14px}
 .xc{display:grid;grid-template-columns:66px minmax(0,1fr);gap:12px}.xd{display:grid;align-content:center;justify-items:center;height:max-content;padding:8px 2px;border-radius:16px;color:#fff;background:linear-gradient(160deg,color-mix(in srgb,var(--c) 82%,#fff),var(--c));line-height:1.2}.xd b{font-size:28px;line-height:1.1}.xd span{font-size:14px;font-weight:600}.xd small{font-size:12.500px;opacity:.9}
 .xb h3{margin:6px 0 2px;font-size:18px;line-height:1.35}.xb p .small{display:block}.xb p{margin:2px 0 0;line-height:1.45}.pill.xg{background:var(--c);color:#fff}.xl{margin-inline-start:auto;font-size:13.500px;font-weight:700;color:var(--ok)}.xl.hot{color:var(--bad)}
@@ -545,7 +552,7 @@ main{zoom:var(--z,1)}:root[data-text=s]{--z:.92}:root[data-text=l]{--z:1.17}@med
       <label class="lb" id="sOther" hidden>પરીક્ષાનું નામ<input type="text" id="sName" maxlength="40" autocomplete="off" placeholder="પરીક્ષાનું નામ લખો"></label>
       <label class="lb">પરીક્ષાની તારીખ<input type="date" id="sDate"></label>
       <p class="small" id="sLeft" style="margin:8px 0 0"></p>
-      <p style="margin:8px 0 0"><a id="sCal" href="#updates">પરીક્ષા કેલેન્ડરમાંથી તારીખ પસંદ કરો ›</a></p>
+      <p style="margin:8px 0 0"><a id="sCal" href="#exams">પરીક્ષા કેલેન્ડરમાંથી તારીખ પસંદ કરો ›</a></p>
       <button class="ghost" id="sClear" style="margin-top:10px" hidden>પરીક્ષા કાઢી નાખો</button>
     </section>
     <section class="sbox"><h2>MCQ ટેસ્ટ</h2>
