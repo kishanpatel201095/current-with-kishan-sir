@@ -168,6 +168,18 @@ function whenNew(id,always){
   el.hidden=!d||!(late||always);el.classList.toggle("ok",!late);
   el.querySelector("span").textContent=late?dShort(today())+"નું નવું Current Affairs "+(before?"સવારે "+NEW_AT+" સુધીમાં આવશે":"થોડી વારમાં આવશે"):"નવું Current Affairs રોજ સવારે "+NEW_AT+" સુધીમાં આવે છે";
 }
+/* Light / dark button in the header. Without a choice the app follows the phone; a choice that equals the phone's own setting is not stored.
+   index.html reads tk_theme before the first paint. */
+const sysDark=matchMedia("(prefers-color-scheme: dark)"),rootEl=document.documentElement;
+const isDark=()=>rootEl.dataset.theme?rootEl.dataset.theme==="dark":sysDark.matches;
+function themeShow(){const d=isDark();rootEl.classList.toggle("dk",d);$("thmBtn").setAttribute("aria-label",d?"Light mode ચાલુ કરો":"Dark mode ચાલુ કરો");$("thmBtn").title=d?"Light mode":"Dark mode"}
+$("thmBtn").onclick=()=>{
+  const d=!isDark(),own=d!==sysDark.matches;
+  if(own)rootEl.dataset.theme=d?"dark":"light";else delete rootEl.dataset.theme;
+  try{own?localStorage.setItem("tk_theme",d?"dark":"light"):localStorage.removeItem("tk_theme")}catch(e){}
+  themeShow();
+};
+sysDark.addEventListener("change",themeShow);themeShow();
 function renderHome(){
   $("today").textContent=new Date().toLocaleDateString("gu-IN",{weekday:"long",day:"numeric",month:"long"});
   $("streakN").textContent=streak();
