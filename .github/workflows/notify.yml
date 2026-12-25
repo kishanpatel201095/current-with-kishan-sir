@@ -1,31 +1,30 @@
 name: Notifications
-# Morning: current affairs · Afternoon: recruitment · Evening: test reminder (times in IST; cron is in UTC).
+# 08:00 current affairs · 13:30 GK puzzle · 19:00 the day's test (IST). See tools/notify.py.
+# GitHub starts scheduled work up to an hour late, so each run starts about 1 h 40 min early and tools/notify.py waits for the exact minute.
 on:
   schedule:
-    - cron: "35 2 * * *"   # 08:05 IST  morning
-    - cron: "30 7 * * *"   # 13:00 IST  afternoon
-    - cron: "30 13 * * *"  # 19:00 IST  evening
+    - cron: "47 0 * * *"    # 06:17 IST, sends at 08:00
+    - cron: "17 6 * * *"    # 11:47 IST, sends at 13:30
+    - cron: "47 11 * * *"   # 17:17 IST, sends at 19:00
   workflow_dispatch:
     inputs:
       slot:
-        description: "Which notification"
+        description: "check = build today's pictures and let Google check the messages, nothing is delivered. The others send for real (within 3 hours after their time)."
         type: choice
-        options: [morning, afternoon, evening]
-        default: morning
-      dry:
-        description: "Only show the message, do not send"
-        type: boolean
-        default: true
+        options: [check, morning, afternoon, evening]
+        default: check
 permissions:
-  contents: read
+  contents: write
+concurrency:
+  group: notify-${{ github.event.schedule || inputs.slot }}
 jobs:
   notify:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 170
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 15
+          fetch-depth: 60
       - name: Pick the slot
         id: slot
         env:
@@ -33,16 +32,27 @@ jobs:
           MANUAL: ${{ inputs.slot }}
         run: |
           case "$SCHEDULE" in
-            "35 2 * * *") s=morning ;;
-            "30 7 * * *") s=afternoon ;;
-            "30 13 * * *") s=evening ;;
-            *) s="${MANUAL:-morning}" ;;
+            "47 0 * * *") s=morning ;;
+            "17 6 * * *") s=afternoon ;;
+            "47 11 * * *") s=evening ;;
+            *) s="${MANUAL:-check}" ;;
           esac
           echo "slot=$s" >> "$GITHUB_OUTPUT"
-      - run: pip install --quiet google-auth requests
+      - run: pip install --quiet google-auth requests pillow
+      - name: Check only
+        if: steps.slot.outputs.slot == 'check'
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: python3 tools/notify.py plan && python3 tools/notify.py check
+      - uses: actions/upload-artifact@v4
+        if: steps.slot.outputs.slot == 'check'
+        with:
+          name: pictures
+          path: n
+          retention-days: 3
       - name: Send
+        if: steps.slot.outputs.slot != 'check'
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
           SLOT: ${{ steps.slot.outputs.slot }}
-          DRY: ${{ inputs.dry && '--dry' || '' }}
-        run: python3 tools/notify.py "$SLOT" $DRY
+        run: python3 tools/notify.py run "$SLOT"
