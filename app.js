@@ -541,17 +541,17 @@ const rnd=a=>a[Math.floor(Math.random()*a.length)];
 function gPanel(p){for(const id of["gMenu","gTlBox","gRfBox","gMmBox","gTpBox","gSmBox","g6Box"])$(id).hidden=id!==p;const m=p==="gMenu",n={gTlBox:"કાલક્રમ ગેમ",gRfBox:"રેપિડ ફાયર: સાચું કે ખોટું",gMmBox:"જોડી મેળવો",gTpBox:"ટોપર ચેલેન્જ",gSmBox:"સ્પીડ મેથ"}[p];
   $("games").classList.toggle("ing",!m);$("gBack").hidden=m;$("gName").hidden=!n;$("gName").textContent=n||"";window.scrollTo(0,0)}
 /* 3 stars per game, from the best score saved so far */
-const G_ST={g_wh:["wh",[80,150,210]],g_mp:["mp",[4,7,10]],g_in:["in",[4,7,10]],g_od:["od",[4,7,10]],gTp:["tp",[3,6,10]],gSm:["sm",[8,15,25]],gTl:["tl",[1,5,15]],gRf:["rf",[8,15,25]],g_so:["so",[4,7,10]],g_ch:["ch",[1,5,15]]};
+const G_ST={g_vr:["vr",[4,7,10]],g_wh:["wh",[80,150,210]],g_mp:["mp",[4,7,10]],g_in:["in",[4,7,10]],g_od:["od",[4,7,10]],gTp:["tp",[3,6,10]],gSm:["sm",[8,15,25]],gTl:["tl",[1,5,15]],gRf:["rf",[8,15,25]],g_so:["so",[4,7,10]],g_ch:["ch",[1,5,15]]};
 const gStar=id=>{if(id==="gMm"){const m=S.game.mm;return!m?0:m<=9?3:m<=13?2:1}const[k,t]=G_ST[id];return t.filter(x=>(S.game[k]||0)>=x).length};
-const G_RANK=[[0,"નવો ખેલાડી"],[4,"ઉત્સાહી ખેલાડી"],[10,"પાક્કો ખેલાડી"],[18,"ચેમ્પિયન"],[26,"માસ્ટર"],[33,"ગ્રાન્ડ માસ્ટર"]];
+const G_RANK=[[0,"નવો ખેલાડી"],[4,"ઉત્સાહી ખેલાડી"],[10,"પાક્કો ખેલાડી"],[18,"ચેમ્પિયન"],[26,"માસ્ટર"],[36,"ગ્રાન્ડ માસ્ટર"]];
 function renderGames(){
   clearInterval(rfT);
   const g=S.game,no="રમો",put=(id,v,t)=>{const e=$(id);e.textContent=v?t:no;e.className=v?"":"pl"};
   put("gTlBest",g.tl,g.tl+" રાઉન્ડ સાચા");put("gRfBest",g.rf,"શ્રેષ્ઠ "+g.rf);put("gMmBest",g.mm,"રેકોર્ડ "+g.mm+" ચાલ");put("gTpBest",g.tp,"લેવલ "+g.tp+" / 10");put("gSmBest",g.sm,"શ્રેષ્ઠ "+g.sm);
   put("gChBest",g.ch,g.ch+" ચેલેન્જ રમ્યા");put("gKpBest",g.kp,g.kp+" મેચ રમ્યા");put("gWhBest",g.wh,"શ્રેષ્ઠ "+g.wh+" / 250");
-  for(const[id,k]of[["gMpBest","mp"],["gInBest","in"],["gOdBest","od"],["gSoBest","so"]])put(id,g[k],"શ્રેષ્ઠ "+g[k]+" / 10");
+  for(const[id,k]of[["gMpBest","mp"],["gInBest","in"],["gOdBest","od"],["gSoBest","so"],["gVrBest","vr"]])put(id,g[k],"શ્રેષ્ઠ "+g[k]+" / 10");
   let tot=0;for(const e of document.querySelectorAll(".gst")){const n=gStar(e.dataset.g);tot+=n;e.innerHTML=[0,1,2].map(i=>`<svg viewBox="0 0 24 24" aria-hidden="true" class="${i<n?"on":""}"><path d="M12 2.800l2.800 5.900 6.400.800-4.700 4.400 1.200 6.400L12 17.200l-5.700 3.100 1.200-6.400-4.700-4.400 6.400-.800z"/></svg>`).join("")}
-  const r=G_RANK.filter(x=>x[0]<=tot).length-1,nx=G_RANK[r+1];$("gRank").textContent=G_RANK[r][1];$("gStars").textContent="★ "+tot+" / 33";$("gXp").style.width=Math.round(tot/33*100)+"%";
+  const r=G_RANK.filter(x=>x[0]<=tot).length-1,nx=G_RANK[r+1];$("gRank").textContent=G_RANK[r][1];$("gStars").textContent="★ "+tot+" / 36";$("gXp").style.width=Math.round(tot/36*100)+"%";
   $("gNext").textContent=nx?`વધુ ${nx[0]-tot} સ્ટાર મેળવો અને "${nx[1]}" બનો.`:"બધા સ્ટાર મળી ગયા. જોરદાર!";
   for(const e of document.querySelectorAll(".gnew"))e.hidden=today()>e.dataset.until;
   g6=null;loadPacks();gPanel("gMenu");
@@ -629,8 +629,8 @@ const gHead=(t,s)=>`<h2 class="gh">${t}</h2>${s?`<p class="small">${s}</p>`:""}`
 const gOpts=(o,ans,pick)=>`<div class="opts gopts">${o.map((v,k)=>`<button data-a="o" data-k="${k}" class="${pick==null?"":k===ans?"ok":k===pick?"bad":""}" ${pick==null?"":"disabled"}><span>${L[k]}</span>${esc(v)}</button>`).join("")}</div>`;
 const gWord=(n,t)=>n>=t*.8?"જોરદાર! ખૂબ સરસ તૈયારી.":n>=t*.5?"સારું! થોડી વધુ પ્રેક્ટિસ કરો.":"હિંમત રાખો, ફરી રમશો તો યાદ રહી જશે.";
 const gShareScore=(name,sc)=>waShare("🎮 "+name+" ગેમમાં મારો સ્કોર: *"+sc+"*\nતમે પણ રમો. ગેમ ઝોન, Current With Kishan Sir app માં:");
-function gOpen(k){g6={k};const g=GAMES[k];if(k==="in"?!TK.india:!Object.keys(GM()).length)return toast("ગેમ લોડ થઈ નથી. ઇન્ટરનેટ ચાલુ કરીને app ફરી ખોલો.");gPanel("g6Box");g.start();gDraw()}
-function gDraw(top){$("g6").innerHTML=GAMES[g6.k].draw();if(top)return window.scrollTo(0,0);const n=$("g6").querySelector(".go[data-a=next]");if(n)n.scrollIntoView({block:"nearest"})}
+function gOpen(k){g6={k};const g=GAMES[k];if(k==="vr"?!TK.visual:k==="in"?!TK.india:!Object.keys(GM()).length)return toast("ગેમ લોડ થઈ નથી. ઇન્ટરનેટ ચાલુ કરીને app ફરી ખોલો.");gPanel("g6Box");g.start();gDraw()}
+function gDraw(top){const G=GAMES[g6.k];$("g6").innerHTML=G.draw();if(G.after)G.after();if(top)return window.scrollTo(0,0);const n=$("g6").querySelector(".go[data-a=next]");if(n)n.scrollIntoView({block:"nearest"})}
 
 /* મિત્રને ચેલેન્જ: a 5-letter code. The first 4 letters pick the same 10 questions on every phone, the 5th carries the sender's score. */
 const CH_A="23456789ABCDEFGHJKMNPQRSTUVWXYZ",CH_S=["બંધારણ","ભારતનો ઇતિહાસ","ભારતનો વારસો","વિજ્ઞાન અને ટેકનોલોજી"],CH_N=250;
@@ -652,6 +652,31 @@ async function chPlay(seed,friend){
 }
 
 const GAMES={
+/* વિઝ્યુઅલ રીઝનિંગ (questions are made by visual.js). A round is 10 questions: 3 easy, 4 medium, 3 hard. */
+vr:{
+  start(){Object.assign(g6,{st:"menu"})},
+  best(k){return(S.game.vt||{})[k]||0},
+  tiles(){const T=TK.visual.topics;return`<div class="vtp vz">${T.slice(1).map(([k,n])=>`<button data-a="top" data-k="${k}">${TK.visual.icon(k)}<span><b>${n}</b>${this.best(k)?`<small>શ્રેષ્ઠ ${this.best(k)} / 10</small>`:""}</span></button>`).join("")}<button class="vx" data-a="top" data-k="x"><span><b>મિશ્ર ટેસ્ટ</b><small>${this.best("x")?"શ્રેષ્ઠ "+this.best("x")+" / 10":"દરેક ટોપિકમાંથી 1 પ્રશ્ન"}</small></span></button></div>`},
+  play(k){const V=TK.visual,ks=k==="x"?shuffle(V.topics.slice(1).map(t=>t[0])):Array(10).fill(k),old=S.game.vk=Array.isArray(S.game.vk)?S.game.vk:[],h=s=>{let x=7;for(const c of s)x=(x*31+c.charCodeAt(0))|0;return x},list=[];
+    ks.forEach((t,i)=>{const lv=i<3?1:i<7?2:3;let q,n=0;do q=V.make(t,lv);while(q&&++n<60&&(list.some(z=>z.key===q.key)||n<30&&old.includes(h(q.key))));if(q){q.lv=lv;list.push(q);old.push(h(q.key))}});
+    S.game.vk=old.slice(-300);save();Object.assign(g6,{st:"play",top:k,list,i:0,res:[],pick:null,best:false})},
+  draw(){const g=g6,N="વિઝ્યુઅલ રીઝનિંગ";if(g.st==="menu")return gHead(N,"ટોપિક પસંદ કરો. દરેક વખતે નવા પ્રશ્નો આવશે.")+this.tiles();
+    const n=g.res.filter(Boolean).length;
+    const chips=`<div class="gcats">${TK.visual.topics.map(([k,t])=>`<button data-a="top" data-k="${k}" aria-pressed="${k===g.top}">${t}</button>`).join("")}</div>`;
+    if(g.i>=g.list.length)return gHead(N)+chips+gEnd(n+" / "+g.list.length,gWord(n,10),g.best)+gHead("બીજો ટોપિક પસંદ કરો")+this.tiles();
+    const q=g.list[g.i],p=g.pick;
+    return gHead(N)+chips+gDots(g.list.length,g.i,g.res)+`<div class="vqn"><span>પ્રશ્ન ${g.i+1} / ${g.list.length}</span><span>${["સહેલો","મધ્યમ","અઘરો"][q.lv-1]}</span></div><p class="vqt">${esc(q.t)}</p>${q.f?`<div class="vfg vz">${q.f}</div>`:""}
+    <div class="vop vz ${q.txt||q.wide?"":"v4"}">${q.o.map((o,k)=>`<button data-a="o" data-k="${k}" aria-label="વિકલ્પ ${L[k]}${q.txt?": "+o:""}" class="${p==null?"":k===q.ans?"ok":k===p?"bad":""}" ${p==null?"":"disabled"}><i>${L[k]}</i>${o}</button>`).join("")}</div>
+    ${p==null?"":`<p class="note ${p===q.ans?"ok-t":"bad-t"}" role="status"><b>${p===q.ans?"સાચું!":"ખોટું. સાચો જવાબ "+L[q.ans]+"."}</b> ${esc(q.why)}</p><button class="go" data-a="next">${g.i<g.list.length-1?"આગળ":"પરિણામ જુઓ"}</button>`}`},
+  after(){const c=$("g6").querySelector(".gcats"),b=c&&c.querySelector("[aria-pressed=true]");if(b)c.scrollLeft=b.offsetLeft-c.offsetLeft-(c.clientWidth-b.offsetWidth)/2},
+  tap(a,b){const g=g6;
+    if(a==="top"){this.play(b.dataset.k);return gDraw(1)}
+    if(a==="o"){g.pick=+b.dataset.k;g.res[g.i]=g.pick===g.list[g.i].ans}
+    if(a==="next"){g.i++;g.pick=null;if(g.i>=g.list.length){const n=g.res.filter(Boolean).length,T=S.game.vt=S.game.vt||{};g.best=!!T[g.top]&&n>T[g.top];T[g.top]=Math.max(n,T[g.top]||0);S.game.vr=Math.max(n,S.game.vr||0);save()}return gDraw(1)}
+    if(a==="again"){this.play(g.top);return gDraw(1)}
+    if(a==="share")return gShareScore("વિઝ્યુઅલ રીઝનિંગ ("+TK.visual.topics.find(t=>t[0]===g.top)[1]+")",g.res.filter(Boolean).length+"/"+g.list.length);
+    gDraw()}
+},
 /* કોણ પહેલું?: two students on one phone. #kp covers the screen: player 0 has the lower half, player 1 the upper half, turned round when they sit face to face.
    One clock (kpTick) moves the round on: count 3-2-1, read (options still hidden, so both start level), open (first right tap wins, a wrong tap passes the turn), shown. */
 kp:{
@@ -1044,7 +1069,7 @@ $("kpOff").addEventListener("click",()=>{kpEnd();g6.st="menu";gDraw(1)});
 window.addEventListener("popstate",()=>{if($("kp").hidden)return;kpH=false;kpEnd();if(g6&&g6.k==="kp"&&view()==="games"){g6.st="menu";gDraw(1)}});
 document.addEventListener("visibilitychange",()=>{if(document.hidden)kpHold(true)});
 window.addEventListener("hashchange",()=>{kpH=false;kpEnd()});
-for(const k of["ch","wh","mp","in","od","so","kp"])$("g_"+k).addEventListener("click",()=>gOpen(k));
+for(const k of["ch","wh","mp","in","od","so","kp","vr"])$("g_"+k).addEventListener("click",()=>gOpen(k));
 $("g6").addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b||b.disabled||!g6)return;if(b.dataset.a==="menu")return renderGames();GAMES[g6.k].tap(b.dataset.a,b)});
 $("g6").addEventListener("keydown",e=>{if(e.target.id==="chIn"&&e.key==="Enter"){e.preventDefault();GAMES.ch.tap("code")}else if(e.target.tagName==="path"&&(e.key==="Enter"||e.key===" ")){e.preventDefault();GAMES.mp.tap("d",e.target)}});
 onBtn("mmGrid",b=>mmPick(+b.dataset.i));
