@@ -132,6 +132,7 @@ function show(v){
   for(const m of document.querySelectorAll("main"))m.hidden=m.id!==v;
   $("nav").hidden=v==="run";
   for(const a of document.querySelectorAll("nav a"))a.toggleAttribute("aria-current",a.getAttribute("href")==="#"+v);
+  $("setBtn").toggleAttribute("aria-current",v==="settings");$("setBtn").hidden=v==="run";
   clearInterval(rfT);
   window.scrollTo(0,0);
   if(RENDER[v])RENDER[v]();
@@ -1122,6 +1123,7 @@ function renderSettings(){
   $("sClear").hidden=!P.exam&&!P.date;
   $("swT").setAttribute("aria-checked",S.set.timer!==false);$("swN").setAttribute("aria-checked",S.set.neg!==false);
 }
+$("setBtn").addEventListener("click",e=>{if(view()==="settings"){e.preventDefault();go("home")}}); // a second tap goes back home
 const keepLocal=(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}};
 onBtn("sTheme",b=>{const v=b.dataset.v;keepLocal("tk_theme",v);if(v)rootEl.dataset.theme=v;else delete rootEl.dataset.theme;themeShow();renderSettings()});
 onBtn("sText",b=>{const v=b.dataset.v;keepLocal("tk_text",v);if(v)rootEl.dataset.text=v;else delete rootEl.dataset.text;renderSettings()});
