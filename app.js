@@ -10,7 +10,7 @@ const gDate=k=>isISO(k)?pDate(k).toLocaleDateString("gu-IN",{day:"numeric",month
 const dLabel=d=>d===today()?"આજ":d===addDays(-1)?"ગઈકાલ":pDate(d).toLocaleDateString("gu-IN",{day:"numeric",month:"short"});
 const daysTo=k=>Math.round((pDate(k)-pDate(today()))/864e5);
 const KEY="tk_ca_quiz_v1",L="ABCDE",NEG=0.25,NA=4;
-const VIEWS=["home","ca","bharti","updates","mcq","pdf","test","planner","games","social"];
+const VIEWS=["home","ca","bharti","updates","mcq","pdf","test","planner","games","social","settings"];
 const SCOPES=[["world","વિશ્વ"],["india","ભારત"],["gujarat","ગુજરાત"]];
 const SNAME={world:"વિશ્વ",india:"ભારત",gujarat:"ગુજરાત"};
 const fmt=n=>String(Math.round(n*100)/100);
@@ -28,6 +28,7 @@ function defaults(){
   const cut=addDays(-60);for(const k of["done","log"])for(const d of Object.keys(P[k]))if(d<cut)delete P[k][d];
   S.game=Object.assign({tl:0,rf:0,mm:0,tp:0,sm:0,ch:0,wh:0,mp:0,in:0,od:0,so:0},S.game);
   for(const k of["papers","wrong","okq","saved"])S[k]=S[k]||{};
+  if(!S.set||typeof S.set!=="object"||Array.isArray(S.set))S.set={};
   for(const k of["pdfs","history","days"])if(!Array.isArray(S[k]))S[k]=[];
 }
 defaults();
@@ -177,9 +178,15 @@ $("thmBtn").onclick=()=>{
   const d=!isDark(),own=d!==sysDark.matches;
   if(own)rootEl.dataset.theme=d?"dark":"light";else delete rootEl.dataset.theme;
   try{own?localStorage.setItem("tk_theme",d?"dark":"light"):localStorage.removeItem("tk_theme")}catch(e){}
-  themeShow();
+  themeShow();if(view()==="settings")renderSettings();
 };
 sysDark.addEventListener("change",themeShow);themeShow();
+/* the student's exam (shared with the study planner) on the home page */
+const examLeft=()=>isISO(S.plan.date)?daysTo(S.plan.date):null;
+function examCard(){
+  const n=examLeft(),on=n!==null&&n>=0;$("hExam").hidden=!on;if(!on)return;
+  $("hExamN").textContent=n||"આજે";$("hExamT").textContent=(n?"દિવસ બાકી · ":"")+(S.plan.exam||"મારી પરીક્ષા");$("hExamD").textContent=n?gDate(S.plan.date):"All the best! શાંતિથી પેપર આપજો.";
+}
 function renderHome(){
   $("today").textContent=new Date().toLocaleDateString("gu-IN",{weekday:"long",day:"numeric",month:"long"});
   $("streakN").textContent=streak();
@@ -193,6 +200,7 @@ function renderHome(){
   $("sQuiz").textContent=h.length;
   $("sAvg").textContent=h.length?Math.round(h.reduce((a,x)=>a+Math.max(0,x.score)/x.total,0)/h.length*100)+"%":"0%";
   $("sRead").textContent=S.days.length;
+  examCard();
 
 }
 
@@ -813,12 +821,13 @@ function start(c){
   clearInterval(timer);
   if(!c.qs||!c.qs.length)return;
   Q=Object.assign({i:0,ans:[],mode:"practice",back:"home"},c);
-  if(Q.mode==="test")Q.end=Date.now()+Q.total*1000;
+  Q.neg=S.set.neg===false?0:NEG;Q.free=S.set.timer===false;
+  if(Q.mode==="test"&&!Q.free)Q.end=Date.now()+Q.total*1000;
   show("run");runTimer();renderQ();snap();
 }
 function runTimer(){
   clearInterval(timer);
-  if(!Q||Q.mode!=="test")return;
+  if(!Q||Q.mode!=="test"||Q.free)return;
   const t=()=>{left=Math.max(0,Math.ceil((Q.end-Date.now())/1000));$("tLeft").textContent=Math.floor(left/60)+":"+String(left%60).padStart(2,"0");$("ringC").style.strokeDashoffset=175.9*(1-left/Q.total);if(left<=0)finish()};
   t();if(Q&&!Q.done)timer=setInterval(t,1000);
 }
@@ -832,7 +841,8 @@ function renderQ(){
   $("qText").textContent=q.q;
   $("opts").innerHTML=q.options.concat(["Not Attempted (પ્રયત્ન કરવો નથી)"]).map((o,k)=>`<button data-k="${k}" class="${k===NA?"na ":""}${test&&Q.ans[Q.i]===k?"sel":""}"><span>${L[k]}</span>${esc(o)}</button>`).join("");
   $("exp").hidden=true;
-  $("ring").hidden=!test;
+  $("ring").hidden=!test||Q.free;
+  $("tNote").hidden=!test||!(Q.free||!Q.neg);$("tNote").textContent=[Q.free?"ટાઇમર બંધ":"",Q.neg?"":"નેગેટિવ માર્ક બંધ"].filter(Boolean).join(" · ")+" (Settings પ્રમાણે)";
   $("pal").hidden=$("prevBtn").hidden=$("subBtn").hidden=!test;
   $("subBtn").textContent="ટેસ્ટ સબમિટ કરો";$("subBtn").dataset.c="";
   if(test){
@@ -854,14 +864,14 @@ function reveal(k,fresh){
   const q=Q.qs[Q.i],st=state(q,k);
   [...$("opts").children].forEach((b,j)=>{b.disabled=true;if(j===q.answer)b.classList.add("ok");else if(j===k)b.classList.add(k===NA?"sel":"bad")});
   if(fresh){mark(q,st);save()}
-  $("exp").innerHTML=`<h3 class="${st===1?"ok-t":st===-1?"bad-t":""}">${st===1?"સાચો જવાબ! +1":st===-1?"ખોટો જવાબ −"+NEG:"પ્રયત્ન નથી કર્યો · 0 ગુણ"}</h3><div>${esc(q.exp)}</div>${q.gk?`<div class="gk"><b>Static GK:</b> ${esc(q.gk)}</div>`:""}`;
+  $("exp").innerHTML=`<h3 class="${st===1?"ok-t":st===-1?"bad-t":""}">${st===1?"સાચો જવાબ! +1":st===-1?"ખોટો જવાબ −"+(Q.neg??NEG):"પ્રયત્ન નથી કર્યો · 0 ગુણ"}</h3><div>${esc(q.exp)}</div>${q.gk?`<div class="gk"><b>Static GK:</b> ${esc(q.gk)}</div>`:""}`;
   $("exp").hidden=false;$("nextBtn").hidden=false;
   $("nextBtn").textContent=Q.i===Q.qs.length-1?"પરિણામ જુઓ":"આગળનો પ્રશ્ન";
 }
 function finish(){
   clearInterval(timer);
   const n=Q.qs.length,st=Q.qs.map((q,i)=>state(q,Q.ans[i]));
-  const ok=st.filter(x=>x===1).length,bad=st.filter(x=>x===-1).length,skip=n-ok-bad,score=Math.round((ok-NEG*bad)*100)/100;
+  const ok=st.filter(x=>x===1).length,bad=st.filter(x=>x===-1).length,skip=n-ok-bad,neg=Q.neg??NEG,score=Math.round((ok-neg*bad)*100)/100;
   if(Q.mode==="test")Q.qs.forEach((q,i)=>mark(q,st[i]));
   if(Q.id!=="rev"){S.history.push({set:Q.id,mode:Q.mode,score,ok,total:n,at:Date.now()});if(!S.days.includes(today()))S.days.push(today())}
   save();
@@ -869,8 +879,8 @@ function finish(){
   const p=score/n;
   $("rMsg").textContent=p>=.9?"શાનદાર પરિણામ!":p>=.7?"ખૂબ સરસ! આમ જ ચાલુ રાખો.":p>=.4?"સારું છે. ખોટા પડેલા પ્રશ્નોની સમજૂતી નીચે વાંચો.":"મહેનત ચાલુ રાખો, રોજ એક ટેસ્ટ આપો.";
   $("bOk").style.width=ok/n*100+"%";$("bBad").style.width=bad/n*100+"%";$("bSkip").style.width=skip/n*100+"%";
-  $("kOk").textContent="સાચા "+ok+" (+"+ok+")";$("kBad").textContent="ખોટા "+bad+" (−"+fmt(bad*NEG)+")";$("kSkip").textContent="પ્રયત્ન નથી કર્યા "+skip;
-  $("rNeg").textContent="ગુણ: "+ok+" − ("+bad+" × "+NEG+") = "+fmt(score);
+  $("kOk").textContent="સાચા "+ok+" (+"+ok+")";$("kBad").textContent="ખોટા "+bad+(neg?" (−"+fmt(bad*neg)+")":"");$("kSkip").textContent="પ્રયત્ન નથી કર્યા "+skip;
+  $("rNeg").textContent=neg?"ગુણ: "+ok+" − ("+bad+" × "+neg+") = "+fmt(score):"નેગેટિવ માર્ક બંધ હતા. ગુણ: "+fmt(score);
   const subs={};Q.qs.forEach((q,i)=>{if(!q.sub)return;const s=subs[q.sub]=subs[q.sub]||[0,0];s[1]++;if(st[i]===1)s[0]++});
   const keys=Object.keys(subs);
   $("rSubsH").hidden=$("rSubs").hidden=keys.length<2;
@@ -994,6 +1004,7 @@ const POP_K={ads:"તમારી પસંદગી",news:"નવું",update
 let popBack=null,popAct=null,popForce=false,popSeen=false,popAt=0; // popAt = when the last pop-up was opened or closed
 const lines=x=>(Array.isArray(x)?x:[]).map(str).filter(Boolean).slice(0,6);
 function openPop(o){
+  coachEnd(false);
   $("pop").dataset.kind=o.kind;$("popIc").innerHTML=POP_IC[o.kind];$("popK").textContent=POP_K[o.kind];popSeen=popSeen||o.kind!=="ads";popAt=Date.now();
   $("popT").textContent=o.title;$("popL").innerHTML=o.lines.map(l=>"<li><span>"+esc(l)+"</span></li>").join("");$("popL").hidden=!o.lines.length;
   $("popGo").textContent=o.btn;popAct=o.act;popForce=!!o.force;$("popX").hidden=$("popLater").hidden=popForce;$("popLater").textContent=o.later||"પછી";
@@ -1096,6 +1107,59 @@ onBtn("jList",b=>{if(b.dataset.more){jMore+=JOB_PAGE;renderBharti();return}
   waShare(["📢 *"+j.org+" ભરતી*",j.title,j.vac?"જગ્યા: "+j.vac:"",j.qual?"લાયકાત: "+j.qual:"",last?(j.mode.includes("વોક-ઇન")?"ઇન્ટરવ્યૂ: ":"છેલ્લી તારીખ: ")+last:"",j.official?"સત્તાવાર વેબસાઇટ: "+j.official:"","","📲 પૂરી વિગત અને બીજી નવી ભરતી માટે Current With Kishan Sir એપ:"].filter((l,i)=>l||i===6).join("\n"))});
 window.addEventListener("offline",()=>toast("ઇન્ટરનેટ નથી. છેલ્લે આવેલી માહિતી દેખાશે."));
 
+/* ---------- settings ----------
+   Kept on the phone: tk_theme and tk_text (read by index.html before the first paint), S.set {timer,neg}, and the exam in S.plan (the study planner's own). */
+const EXAMS=["GPSC","પોલીસ","તલાટી","ક્લાર્ક (GSSSB)","TET / TAT","SSC / Railway"];
+let sOwn=false;
+const setSeg=(id,v)=>{for(const b of $(id).children)b.setAttribute("aria-pressed",b.dataset.v===v)};
+const stored=k=>{try{return localStorage.getItem(k)||""}catch(e){return""}};
+function renderSettings(){
+  const P=S.plan,own=sOwn||(!!P.exam&&!EXAMS.includes(P.exam)),n=examLeft();
+  setSeg("sTheme",stored("tk_theme"));setSeg("sText",stored("tk_text"));
+  $("sExam").innerHTML=EXAMS.concat("બીજી").map((x,i)=>`<button data-i="${i}" aria-pressed="${i===EXAMS.length?own:!own&&x===P.exam}">${esc(x)}</button>`).join("");
+  $("sOther").hidden=!own;if(document.activeElement!==$("sName"))$("sName").value=own?P.exam:"";$("sDate").value=P.date;
+  $("sLeft").textContent=n===null?"સત્તાવાર જાહેરાતમાંથી તારીખ જોઈને અહીં મૂકો.":n<0?"આ તારીખ નીકળી ગઈ છે. નવી તારીખ પસંદ કરો.":n?n+" દિવસ બાકી. હોમ પર દેખાશે.":"આજે પરીક્ષા છે. All the best!";
+  $("sClear").hidden=!P.exam&&!P.date;
+  $("swT").setAttribute("aria-checked",S.set.timer!==false);$("swN").setAttribute("aria-checked",S.set.neg!==false);
+}
+const keepLocal=(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}};
+onBtn("sTheme",b=>{const v=b.dataset.v;keepLocal("tk_theme",v);if(v)rootEl.dataset.theme=v;else delete rootEl.dataset.theme;themeShow();renderSettings()});
+onBtn("sText",b=>{const v=b.dataset.v;keepLocal("tk_text",v);if(v)rootEl.dataset.text=v;else delete rootEl.dataset.text;renderSettings()});
+onBtn("sExam",b=>{const i=+b.dataset.i;sOwn=i===EXAMS.length;if(sOwn){if(EXAMS.includes(S.plan.exam))S.plan.exam=""}else S.plan.exam=EXAMS[i];save();renderSettings();if(sOwn)$("sName").focus()});
+$("sName").addEventListener("change",()=>{S.plan.exam=$("sName").value.replace(/\s+/g," ").trim().slice(0,40);save();renderSettings()});
+$("sDate").addEventListener("change",()=>{const d=$("sDate").value;S.plan.date=isISO(d)?d:"";save();renderSettings()});
+$("sClear").addEventListener("click",()=>{S.plan.exam=S.plan.date="";sOwn=false;save();renderSettings()});
+for(const[id,k]of[["swT","timer"],["swN","neg"]])$(id).addEventListener("click",()=>{if(S.set[k]===false)delete S.set[k];else S.set[k]=false;save();renderSettings()});
+const sureShow=on=>{$("sSure").hidden=!on;$("sReset").hidden=on};
+$("sReset").addEventListener("click",()=>{sureShow(true);$("sNo").focus()});$("sNo").addEventListener("click",()=>sureShow(false));
+$("sYes").addEventListener("click",()=>{S.history=[];S.wrong={};S.okq={};S.game={};defaults();save();sureShow(false);toast("પ્રગતિ ભૂંસાઈ ગઈ. નવી શરૂઆત માટે શુભેચ્છા!")});
+window.addEventListener("hashchange",()=>{sOwn=false;sureShow(false)});
+
+/* ---------- a finger shows the new dark mode button, once ----------
+   On the home page, after the opening screen and any pop-up. Counts as seen when it is closed or has run for 9 seconds; not shown to those who have already used the button. */
+const coachDone=()=>stored("tk_coach")==="1"||!!stored("tk_theme");
+let coachT=null;
+function coachEnd(seen){if($("coach").hidden)return;clearTimeout(coachT);$("coach").hidden=true;popAt=Date.now();if(seen)keepLocal("tk_coach","1");else setTimeout(coachTry,1500)}
+function coachPlace(){
+  const r=$("thmBtn").getBoundingClientRect(),h=$("coach").querySelector(".hole"),f=$("coach").querySelector(".hand"),x=r.left+r.width/2,y=r.top+r.height/2;
+  h.style.cssText=`left:${r.left-6}px;top:${r.top-6}px;width:${r.width+12}px;height:${r.height+12}px`;
+  f.style.left=x-26+"px";f.style.top=y+12+"px";f.style.setProperty("--fx",innerWidth/2-x-10+"px");f.style.setProperty("--fy",innerHeight*.62-y+"px");
+  $("coach").querySelector(".say").style.top=r.bottom+80+"px";
+}
+function coachTry(){
+  if(coachDone())return;
+  if(view()!=="home"||Q||document.hidden||!$("pop").hidden||!$("errF").hidden||scrollY>30||Date.now()-popAt<1200)return void setTimeout(coachTry,900);
+  coachPlace();$("coach").hidden=false;popAt=Date.now()+9e3;coachT=setTimeout(()=>coachEnd(true),9e3); // other pop-ups wait
+}
+$("coach").addEventListener("click",e=>{
+  const r=$("thmBtn").getBoundingClientRect(),on=e.clientX>=r.left-8&&e.clientX<=r.right+8&&e.clientY>=r.top-8&&e.clientY<=r.bottom+8;
+  if(!on&&e.target.closest(".say")&&!e.target.closest("button"))return;
+  coachEnd(true);if(on)$("thmBtn").click();
+});
+window.addEventListener("resize",()=>{if(!$("coach").hidden)coachPlace()});window.addEventListener("hashchange",()=>coachEnd(false));
+document.addEventListener("keydown",e=>{if(e.key==="Escape")coachEnd(true)});
+afterSplash(()=>setTimeout(coachTry,2200));
+
 /* ---------- social media ---------- */
 const SOC={
   whatsapp:["#16a34a","#22c55e","#0a6b3c",'<path d="M4 20l1.4-4.2A8 8 0 1 1 8.3 18.7z"/><path d="M9 10.5c.5 1.6 1.9 3 3.5 3.5"/>'],
@@ -1109,7 +1173,7 @@ function renderSocial(){
     return`<a class="soc" style="--g1:${k[0]};--g2:${k[1]};--edge:${k[2]}" href="${esc(s.url)}" target="_blank" rel="noopener"><i><svg viewBox="0 0 24 24" aria-hidden="true">${k[3]}</svg></i><div><b>${esc(s.name)}</b><span>${esc(s.sub||"")}</span></div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>`}).join("");
 }
 
-const RENDER={home:renderHome,ca:renderCA,bharti:renderBharti,updates:renderUpd,mcq:renderMcq,pdf:renderPdf,test:renderTest,planner:renderPlanner,games:renderGames,social:renderSocial};
+const RENDER={home:renderHome,ca:renderCA,bharti:renderBharti,updates:renderUpd,mcq:renderMcq,pdf:renderPdf,test:renderTest,planner:renderPlanner,games:renderGames,social:renderSocial,settings:renderSettings};
 
 function boot(d){
   if(d&&d.Q&&!d.Q.done&&d.Q.qs){Q=d.Q;show("run");runTimer();if(Q&&!Q.done)renderQ()}else show(view());
