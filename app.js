@@ -202,8 +202,8 @@ function renderHome(){
   $("streakN").textContent=streak();
   const d=caDates()[0],has=!!d;
   $("today").textContent=(has?pDate(d):new Date()).toLocaleDateString("gu-IN",{day:"numeric",month:"long",year:"numeric"}).replace(",","");
-  $("hDate").innerHTML=has&&d===today()?"આજનું<br>Current Affairs":"Current Affairs";
-  $("hSub").hidden=has;$("hSub").textContent=ready?"આજની આવૃત્તિ હજુ આવી નથી. રોજ સવારે 6:30 સુધીમાં નવા કરંટ અફેર્સ આવી જાય છે.":"લોડ થઈ રહ્યું છે…";
+  $("hDate").textContent=has&&d===today()?"આજનું કરંટ અફેર્સ":"કરંટ અફેર્સ";
+  $("hSub").textContent=has?CA[d].items.length+" મહત્વના સમાચાર, પરીક્ષાલક્ષી મુદ્દા અને GK સાથે":ready?"આજની આવૃત્તિ હજુ આવી નથી. રોજ સવારે 6:30 સુધીમાં નવા કરંટ અફેર્સ આવી જાય છે.":"લોડ થઈ રહ્યું છે…";
   $("hScopes").hidden=!has;
   if(has)$("hScopes").innerHTML=SCOPES.map(([k,n])=>`<div><b>${CA[d].items.filter(i=>inScope(i,k)).length}</b>${n}</div>`).join("");
   $("startBtn").disabled=!has;$("startBtn").textContent=has&&d!==today()?dShort(d)+"નું Current Affairs વાંચો":"આજનું Current Affairs વાંચો";whenNew("hNew");
