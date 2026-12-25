@@ -170,7 +170,10 @@ addEventListener("hashchange",()=>{if(view()!=="ca")caWeek=null;deepLink()});
    A recruitment whose last date has passed stays in the list, shown in grey below the open ones. */
 const EDU_ORDER=["","10","12","iti","dip","grad","pg"];
 const JOB_CAP={gujarat:100,central:60},JOB_PAGE=20;
-const jobsOf=s=>JOBS.jobs.filter(j=>j.scope===s).sort((a,b)=>(b.posted||"").localeCompare(a.posted||"")).slice(0,JOB_CAP[s]||60);
+/* the app's own order: newest day first; two or more of one day change places by 1 or 2 (b a, or b c a). A day with a single item keeps its place, so one new item stays on top. */
+function ownOrder(list){const out=[];for(let i=0;i<list.length;){let j=i;while(j<list.length&&list[j].posted===list[i].posted)j++;
+  for(let k=i;k<j;k+=3){const g=list.slice(k,Math.min(k+3,j));if(g.length>1)g.push(g.shift());out.push(...g)}i=j}return out}
+const jobsOf=s=>ownOrder(JOBS.jobs.filter(j=>j.scope===s).sort((a,b)=>(b.posted||"").localeCompare(a.posted||""))).slice(0,JOB_CAP[s]||60);
 const jobOver=j=>!!(j.last&&daysTo(j.last)<0);
 const liveJobs=s=>jobsOf(s).filter(j=>!jobOver(j));
 /* When the new edition comes. The daily update starts at 5:43 and is online at about 6:00 to 6:25; between midnight and then the latest edition is yesterday's. */
@@ -374,7 +377,7 @@ const updOver=u=>u.kind==="call"&&!!u.date&&daysTo(u.date)<0;
 function renderUpd(){
   const nX=EX.exams.filter(e=>!xOver(e)).length,nK=k=>UPD.items.filter(u=>u.kind===k).length;$("xN").textContent=nX?nX+" પરીક્ષાની તારીખો":"";
   $("uKind").innerHTML=[["call","કોલ લેટર","world",nK("call")],["result","રિઝલ્ટ","gujarat",nK("result")],["key","આન્સર કી","india",nK("key")]].map(([k,n,c,z])=>`<button data-s="${c}" data-k="${k}" aria-pressed="${k===uKind}">${n}<b>${z}</b></button>`).join("");
-  const all=UPD.items.filter(u=>u.kind===uKind).slice(0,40),open=all.filter(u=>!updOver(u)),list=open.concat(all.filter(updOver)),left=list.length-uMore,c=UPD_KIND[uKind][1];
+  const all=ownOrder(UPD.items.filter(u=>u.kind===uKind)).slice(0,40),open=all.filter(u=>!updOver(u)),list=open.concat(all.filter(updOver)),left=list.length-uMore,c=UPD_KIND[uKind][1];
   const row=(k,v)=>v?`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`:"";
   uShown=[];
   $("uList").innerHTML=list.slice(0,uMore).map((u,i)=>{
