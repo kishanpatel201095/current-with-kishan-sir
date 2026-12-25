@@ -1252,7 +1252,7 @@ function dinCard(){
   $("dRows").innerHTML=l.map(dinRow).join("");
 }
 function renderDin(){
-  if(!dinK){dinK=today().slice(5);const m=dinStep(dinK,8).slice(0,2);if(m!==dinK.slice(0,2)&&!Object.keys(DIN).some(k=>k.startsWith(m)))dinLoad(m).then(()=>{if(view()==="din")renderDin()})}
+  if(!dinK){dinK=today().slice(5);for(const n of[-1,8]){const m=dinStep(dinK,n).slice(0,2);if(!Object.keys(DIN).some(k=>k.startsWith(m)))dinLoad(m).then(()=>{if(view()==="din"&&Object.keys(DIN).some(k=>k.startsWith(m)))renderDin()})}}
   const l=DIN[dinK]||[],now=dinK===today().slice(5);
   $("dHead").textContent=dinDate(dinK);$("dSub").textContent=now?"આજના દિવસે જન્મેલા મહાનુભાવો, મહત્વના દિવસ અને ઐતિહાસિક ઘટનાઓ.":"આ દિવસના મહાનુભાવો, મહત્વના દિવસ અને ઐતિહાસિક ઘટનાઓ.";
   $("dNow").disabled=now;$("dPrev").disabled=!DIN[dinStep(dinK,-1)];$("dNext").disabled=!DIN[dinStep(dinK,1)];
