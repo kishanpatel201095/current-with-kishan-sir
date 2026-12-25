@@ -10,7 +10,7 @@ const gDate=k=>isISO(k)?pDate(k).toLocaleDateString("gu-IN",{day:"numeric",month
 const dLabel=d=>d===today()?"આજ":d===addDays(-1)?"ગઈકાલ":pDate(d).toLocaleDateString("gu-IN",{day:"numeric",month:"short"});
 const daysTo=k=>Math.round((pDate(k)-pDate(today()))/864e5);
 const KEY="tk_ca_quiz_v1",L="ABCDE",NEG=0.25,NA=4;
-const VIEWS=["home","ca","bharti","updates","mcq","pdf","test","planner","games","social","settings"];
+const VIEWS=["home","ca","bharti","updates","mcq","pdf","test","planner","games","social","settings","din"];
 const SCOPES=[["world","વિશ્વ"],["india","ભારત"],["gujarat","ગુજરાત"]];
 const SNAME={world:"વિશ્વ",india:"ભારત",gujarat:"ગુજરાત"};
 const fmt=n=>String(Math.round(n*100)/100);
@@ -93,6 +93,14 @@ function normUpd(d){
   return{updated:isISO(d.updated)?d.updated:"",items:d.items.filter(u=>u&&u.title&&u.org&&UPD_KIND[u.kind]).map(u=>({kind:u.kind,org:str(u.org),title:str(u.title),tag:str(u.tag),adv:str(u.adv),exam:str(u.exam),info:str(u.info),
     date:isISO(u.date)?u.date:"",dateLbl:str(u.dateLbl),posted:isISO(u.posted)?u.posted:"",official:/^https:\/\//.test(u.official||"")?u.official:""})).sort((a,b)=>b.posted.localeCompare(a.posted))};
 }
+/* Exam calendar (exams.json). Dates come from the boards' own notices; "checked" is the day the notice was last read. */
+const XG={gpsc:["GPSC","#4338ca"],gsssb:["GSSSB","#0f766e"],gpssb:["GPSSB","#b45309"],police:["પોલીસ","#1d4ed8"],teacher:["TET / TAT","#be185d"]};
+function normExams(d){
+  if(!d||!Array.isArray(d.exams))return null;
+  return{updated:isISO(d.updated)?d.updated:"",exams:d.exams.filter(e=>e&&str(e.id)&&str(e.title)&&XG[e.g]&&(isISO(e.from)||str(e.txt))).map(e=>({id:str(e.id),g:e.g,org:str(e.org),title:str(e.title),short:(str(e.short)||str(e.title)).slice(0,40),adv:str(e.adv),from:isISO(e.from)?e.from:"",to:isISO(e.to)?e.to:"",
+    approx:e.approx===true,txt:str(e.txt),note:str(e.note),sort:isISO(e.sort)?e.sort:isISO(e.from)?e.from:"9999-12-31",checked:isISO(e.checked)?e.checked:"",official:/^https:\/\//.test(e.official||"")?e.official:""})).sort((a,b)=>a.sort.localeCompare(b.sort))};
+}
+let EX=normExams(cache("_ex"))||{updated:"",exams:[]};
 function normPdf(d){
   if(!d)return null;
   const ok=f=>/^pdf\/[\w.-]+\.pdf$/.test(f||"");
@@ -103,13 +111,15 @@ const caDates=()=>Object.keys(CA).filter(isISO).sort().reverse();
 const inScope=(it,s)=>s==="world"||it.scope===s||(s==="india"&&it.scope==="gujarat");
 async function loadOnline(){
   const got={};
-  const[jobs,pdf,upd]=await Promise.all([getJSON("jobs.json"),getJSON("pdf/index.json"),getJSON("updates.json"),
+  const[jobs,pdf,upd,exs]=await Promise.all([getJSON("jobs.json"),getJSON("pdf/index.json"),getJSON("updates.json"),getJSON("exams.json"),
     ...[...Array(CA_DAYS)].map(async(_,i)=>{const d=addDays(-i),n=normCA(await getJSON("ca/"+d+".json"));if(n)got[d]=n})]);
   Object.assign(CA,got);
   const min=addDays(1-CA_DAYS);for(const k of Object.keys(CA))if(k<min)delete CA[k];
   cache("_ca",CA);
   const j=normJobs(jobs);if(j){JOBS=j;cache("_jobs",j)}
   const u=normUpd(upd);if(u){UPD=u;cache("_upd",u)}
+  const x=normExams(exs);if(x){EX=x;cache("_ex",exs);examMoved()}
+  await dinLoad(today().slice(5,7));
   const p=normPdf(pdf);if(p){PDFX=p;cache("_pdf",p)}
   ready=true;
   if(!Q&&view()!=="games"&&RENDER[view()])RENDER[view()]();
@@ -201,7 +211,7 @@ function renderHome(){
   $("sQuiz").textContent=h.length;
   $("sAvg").textContent=h.length?Math.round(h.reduce((a,x)=>a+Math.max(0,x.score)/x.total,0)/h.length*100)+"%":"0%";
   $("sRead").textContent=S.days.length;
-  examCard();
+  examCard();dinCard();
 
 }
 
@@ -366,7 +376,9 @@ function renderBharti(){
 let uKind="call",uShown=[],uMore=JOB_PAGE;
 const updOver=u=>u.kind==="call"&&!!u.date&&daysTo(u.date)<0;
 function renderUpd(){
-  $("uKind").innerHTML=Object.entries(UPD_KIND).map(([k,[n,c]])=>`<button data-s="${c}" data-k="${k}" aria-pressed="${k===uKind}">${n}<b>${UPD.items.filter(u=>u.kind===k).length}</b></button>`).join("");
+  const exl=EX.exams.filter(e=>!xOver(e)),nK=k=>UPD.items.filter(u=>u.kind===k).length,cal=uKind==="exam";
+  $("uKind").innerHTML=[["call","કોલ લેટર","world",nK("call")],["exam","પરીક્ષા કેલેન્ડર","exam",exl.length],["result","રિઝલ્ટ","gujarat",nK("result")],["key","આન્સર કી","india",nK("key")]].map(([k,n,c,z])=>`<button data-s="${c}" data-k="${k}" aria-pressed="${k===uKind}">${n}<b>${z}</b></button>`).join("");
+  $("xBox").hidden=!cal;$("uList").hidden=$("uFoot").hidden=cal;if(cal)return renderExams();
   const all=UPD.items.filter(u=>u.kind===uKind).slice(0,40),open=all.filter(u=>!updOver(u)),list=open.concat(all.filter(updOver)),left=list.length-uMore,c=UPD_KIND[uKind][1];
   const row=(k,v)=>v?`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`:"";
   uShown=[];
@@ -382,6 +394,26 @@ function renderUpd(){
   $("uUpd").textContent=UPD.updated?"છેલ્લે અપડેટ: "+gDate(UPD.updated)+" · ":"";
 }
 
+/* ---------- exam calendar ---------- */
+let xG="";
+const xOver=e=>(e.to||e.from)&&daysTo(e.to||e.from)<0;
+const xDate=e=>!e.from?e.txt:e.to?(e.from.slice(0,7)===e.to.slice(0,7)?+e.from.slice(8)+" થી "+gDate(e.to):gDate(e.from)+" થી "+gDate(e.to)):gDate(e.from);
+const xLeft=k=>{const n=daysTo(k);return n>1?n+" દિવસ બાકી":n===1?"આવતીકાલે":n===0?"આજે":"ચાલુ છે"};
+const xMine=e=>S.plan.xid===e.id&&S.plan.date===e.from;
+function examSet(e,quiet){S.plan.exam=e.short;S.plan.date=e.from;S.plan.xid=e.id;S.plan.xd=e.from;save();if(!quiet)toast("થઈ ગયું! હોમ પર \""+e.short+"\" ના બાકી દિવસ દેખાશે.")}
+/* The board moved the exam the student is counting down to: follow it, unless they have typed a date of their own since. */
+function examMoved(){const P=S.plan,e=P.xid&&EX.exams.find(x=>x.id===P.xid);if(!e||!e.from||P.date!==P.xd||e.from===P.date)return;examSet(e,true);toast(e.short+" ની તારીખ બદલાઈ: "+gDate(e.from))}
+function renderExams(){
+  const live=EX.exams.filter(e=>!xOver(e)),has=new Set(live.map(e=>e.g)),list=live.filter(e=>!xG||e.g===xG);let mo="";
+  $("xTabs").innerHTML=[["","બધી"],...Object.entries(XG).filter(([k])=>has.has(k)).map(([k,v])=>[k,v[0]])].map(([k,n])=>`<button class="chip" data-g="${k}" aria-pressed="${k===xG}">${n}</button>`).join("");
+  $("xList").innerHTML=list.map(e=>{const m=e.sort.slice(0,7),h=m!==mo&&m!=="9999-12"?`<h2 class="xmo">${esc(mName(m))}</h2>`:"";mo=m;const d=e.from&&pDate(e.from);
+    return`${h}<article class="xc" style="--c:${XG[e.g][1]}"><div class="xd">${d?`<b>${d.getDate()}</b><span>${d.toLocaleDateString("gu-IN",{month:"short"})}</span><small>${d.toLocaleDateString("gu-IN",{weekday:"short"})}</small>`:"<b>?</b><span>તારીખ</span><small>બાકી</small>"}</div>
+      <div class="xb"><div class="nh"><span class="pill xg">${XG[e.g][0]}</span>${e.approx?'<span class="pill s-india">સંભવિત</span>':""}${e.from?`<span class="xl${daysTo(e.from)<=7?" hot":""}">${xLeft(e.from)}</span>`:""}</div><h3>${esc(e.title)}</h3>
+      <p>${esc(xDate(e))}${e.adv?` <span class="small">જા.ક્ર. ${esc(e.adv)}</span>`:""}</p>${e.note?`<p class="small">${esc(e.note)}</p>`:""}</div>
+      <div class="xa">${e.from?`<button class="${xMine(e)?"on":""}" data-a="mine" data-id="${esc(e.id)}">${xMine(e)?"✓ હોમ પર છે":"હોમ પર દિવસ ગણો"}</button>`:""}${e.official?`<a href="${esc(e.official)}" target="_blank" rel="noopener" aria-label="સત્તાવાર વેબસાઇટ">સત્તાવાર વેબસાઇટ</a>`:""}</div></article>`}).join("")
+    ||`<p class="box">${ready?"હાલ અહીં કોઈ પરીક્ષાની તારીખ નથી.":"લોડ થઈ રહ્યું છે…"}</p>`;
+  $("xUpd").textContent=EX.updated?"તારીખો બોર્ડની સત્તાવાર સૂચના પરથી, છેલ્લે ચકાસણી: "+gDate(EX.updated)+". ":"";
+}
 /* ---------- PDFs ---------- */
 let fTab="daily";
 const okUrl=u=>/^https?:\/\//i.test(u||"");
@@ -1108,6 +1140,49 @@ onBtn("jList",b=>{if(b.dataset.more){jMore+=JOB_PAGE;renderBharti();return}
   waShare(["📢 *"+j.org+" ભરતી*",j.title,j.vac?"જગ્યા: "+j.vac:"",j.qual?"લાયકાત: "+j.qual:"",last?(j.mode.includes("વોક-ઇન")?"ઇન્ટરવ્યૂ: ":"છેલ્લી તારીખ: ")+last:"",j.official?"સત્તાવાર વેબસાઇટ: "+j.official:"","","📲 પૂરી વિગત અને બીજી નવી ભરતી માટે Current With Kishan Sir એપ:"].filter((l,i)=>l||i===6).join("\n"))});
 window.addEventListener("offline",()=>toast("ઇન્ટરનેટ નથી. છેલ્લે આવેલી માહિતી દેખાશે."));
 
+onBtn("xTabs",b=>{xG=b.dataset.g;const x=$("xTabs").scrollLeft;renderExams();$("xTabs").scrollLeft=x});
+onBtn("xList",b=>{const e=EX.exams.find(x=>x.id===b.dataset.id);if(!e)return;
+  if(xMine(e)){S.plan.exam=S.plan.date="";delete S.plan.xid;delete S.plan.xd;save();toast("હોમ પરથી કાઢી નાખ્યું.")}else examSet(e);
+  renderExams()});
+
+$("sCal").addEventListener("click",()=>{uKind="exam"});
+
+/* ---------- આજનો દિવસ ----------
+   din/MM.json, one file a month: {"month","days":{"MM-DD":[{t,y,n,p}]}}. t: D a day that is observed (y = since), B birthday, P death anniversary, E something that happened (y = year). No daily work: the same files serve every year. */
+const DT={B:["જન્મજયંતી","#d97706",'<path d="M10 23h28v16a3 3 0 0 1-3 3H13a3 3 0 0 1-3-3z" fill="#fbbf24"/><path d="M8 22a4 4 0 0 1 4-4h24a4 4 0 0 1 4 4v3c-3 4-6 4-8 0-2 4-6 4-8 0-2 4-6 4-8 0-2 4-5 4-8 0z" fill="#fff"/><path d="M24 18v-7" stroke="#db2777" stroke-width="4" stroke-linecap="round"/><path d="M24 2c4 4 3 7 0 7s-4-3 0-7z" fill="#fde047"/>'],
+P:["પુણ્યતિથિ","#7c3aed",'<path d="M5 27h38c0 9-8 14-19 14S5 36 5 27z" fill="#c2410c"/><path d="M5 27h38" stroke="#fdba74" stroke-width="4" stroke-linecap="round"/><path d="M24 4c9 9 7 19 0 19s-9-10 0-19z" fill="#fbbf24"/><path d="M24 12c4 5 3 9 0 9s-4-4 0-9z" fill="#fff7ed"/>'],
+D:["મહત્વનો દિવસ","#dc2626",'<rect x="6" y="9" width="36" height="34" rx="6" fill="#fff"/><path d="M6 15a6 6 0 0 1 6-6h24a6 6 0 0 1 6 6v4H6z" fill="#ef4444"/><path d="M15 5v8M33 5v8" stroke="#fecaca" stroke-width="3.400" stroke-linecap="round"/><path d="M24 22l2.700 5.500 6 .900-4.300 4.200 1 6-5.400-2.900-5.400 2.900 1-6-4.300-4.200 6-.900z" fill="#f59e0b"/>'],
+E:["ઇતિહાસમાં આજે","#0369a1",'<path d="M24 4l19 11H5z" fill="#fde68a"/><path d="M10 19v17M19 19v17M29 19v17M38 19v17" stroke="#fff" stroke-width="5" stroke-linecap="round"/><rect x="5" y="37" width="38" height="6" rx="2" fill="#fbbf24"/>']};
+let DIN=cache("_din")||{},dinK="",dinO=0;
+const dinIc=t=>`<svg viewBox="0 0 48 48" aria-hidden="true">${DT[t][2]}</svg>`;
+const dinSub=x=>DT[x.t][0]+(x.y?x.t==="D"?" · "+x.y+" થી":" · "+x.y:"");
+const dinDate=k=>pDate("2028-"+k).toLocaleDateString("gu-IN",{day:"numeric",month:"long"});
+const dinStep=(k,n)=>{const d=pDate("2028-"+k);d.setDate(d.getDate()+n);return dkey(d).slice(5)};
+async function dinLoad(m){
+  const d=await getJSON("din/"+m+".json"),o={};if(!d||!d.days||typeof d.days!=="object")return;
+  for(const k in d.days)if(/^\d\d-\d\d$/.test(k)&&Array.isArray(d.days[k])){const l=d.days[k].filter(x=>x&&DT[x.t]&&str(x.n)&&Array.isArray(x.p)).map(x=>({t:x.t,y:+x.y||0,n:str(x.n),p:x.p.map(str).filter(Boolean).slice(0,5)}));if(l.length)o[k]=l}
+  Object.assign(DIN,o);if(m===today().slice(5,7))cache("_din",o);
+}
+const dinRow=(x,i)=>`<button data-i="${i}"><i style="--c:${DT[x.t][1]}">${dinIc(x.t)}</i><span><b>${esc(x.n)}</b><small>${dinSub(x)}</small></span><svg class="ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>`;
+function dinCard(){
+  const k=today().slice(5),l=DIN[k]||[];$("dCard").hidden=!l.length;if(!l.length)return;
+  $("dDay").textContent=+k.slice(3);$("dMon").textContent=pDate(today()).toLocaleDateString("gu-IN",{month:"short"});
+  $("dRows").innerHTML=l.slice(0,3).map(dinRow).join("")+(l.length>3?`<button class="more" data-i="3">વધુ ${l.length-3} જુઓ</button>`:"");
+}
+function renderDin(){
+  if(!dinK){dinK=today().slice(5);const m=dinStep(dinK,8).slice(0,2);if(m!==dinK.slice(0,2)&&!Object.keys(DIN).some(k=>k.startsWith(m)))dinLoad(m).then(()=>{if(view()==="din")renderDin()})}
+  const l=DIN[dinK]||[],now=dinK===today().slice(5);
+  $("dHead").textContent=dinDate(dinK);$("dSub").textContent=now?"આજના દિવસે જન્મેલા મહાનુભાવો, મહત્વના દિવસ અને ઐતિહાસિક ઘટનાઓ.":"આ દિવસના મહાનુભાવો, મહત્વના દિવસ અને ઐતિહાસિક ઘટનાઓ.";
+  $("dNow").disabled=now;$("dPrev").disabled=!DIN[dinStep(dinK,-1)];$("dNext").disabled=!DIN[dinStep(dinK,1)];
+  $("dList").innerHTML=l.map((x,i)=>`<article class="dc${i===dinO?" open":""}" style="--c:${DT[x.t][1]}"><button class="dh" data-i="${i}" aria-expanded="${i===dinO}"><i>${dinIc(x.t)}</i><span><small>${dinSub(x)}</small><b>${esc(x.n)}</b></span><svg class="ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="dt"${i===dinO?"":" hidden"}><ul>${x.p.map(p=>`<li>${esc(p)}</li>`).join("")}</ul><button class="wa" data-w="${i}">${SH}મિત્રોને મોકલો</button>${errLink("આજનો દિવસ",dinDate(dinK)+" · "+x.n)}</div></article>`).join("")||`<p class="box">${ready?"આ દિવસની માહિતી હજુ ઉમેરાઈ નથી.":"લોડ થઈ રહ્યું છે…"}</p>`;
+}
+async function dinGo(n){dinK=n?dinStep(dinK,n):today().slice(5);dinO=0;renderDin();const w=dinStep(dinK,n||1);if(!DIN[w]){await dinLoad(w.slice(0,2));if(view()==="din")renderDin()}}
+onBtn("dRows",b=>{dinK=today().slice(5);dinO=+b.dataset.i;location.hash="din";setTimeout(()=>{const a=$("dList").children[dinO];if(a&&dinO)a.scrollIntoView({block:"center"})},60)});
+onBtn("dList",b=>{if(b.dataset.w!==undefined){const x=DIN[dinK][+b.dataset.w];return waShare("📅 *"+dinDate(dinK)+": "+x.n+"*\n"+dinSub(x)+"\n\n"+x.p.map(p=>"✅ "+p).join("\n")+"\n")}
+  if(b.dataset.i===undefined)return;const i=+b.dataset.i;dinO=dinO===i?-1:i;renderDin()});
+$("dPrev").addEventListener("click",()=>dinGo(-1));$("dNext").addEventListener("click",()=>dinGo(1));$("dNow").addEventListener("click",()=>dinGo(0));
+window.addEventListener("hashchange",()=>{if(view()!=="din")dinK=""});
+
 /* ---------- settings ----------
    Kept on the phone: tk_theme and tk_text (read by index.html before the first paint), S.set {timer,neg}, and the exam in S.plan (the study planner's own). */
 const EXAMS=["GPSC","પોલીસ","તલાટી","ક્લાર્ક (GSSSB)","TET / TAT","SSC / Railway"];
@@ -1175,7 +1250,7 @@ function renderSocial(){
     return`<a class="soc" style="--g1:${k[0]};--g2:${k[1]};--edge:${k[2]}" href="${esc(s.url)}" target="_blank" rel="noopener"><i><svg viewBox="0 0 24 24" aria-hidden="true">${k[3]}</svg></i><div><b>${esc(s.name)}</b><span>${esc(s.sub||"")}</span></div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>`}).join("");
 }
 
-const RENDER={home:renderHome,ca:renderCA,bharti:renderBharti,updates:renderUpd,mcq:renderMcq,pdf:renderPdf,test:renderTest,planner:renderPlanner,games:renderGames,social:renderSocial,settings:renderSettings};
+const RENDER={home:renderHome,ca:renderCA,bharti:renderBharti,updates:renderUpd,mcq:renderMcq,pdf:renderPdf,test:renderTest,planner:renderPlanner,games:renderGames,social:renderSocial,settings:renderSettings,din:renderDin};
 
 function boot(d){
   if(d&&d.Q&&!d.Q.done&&d.Q.qs){Q=d.Q;show("run");runTimer();if(Q&&!Q.done)renderQ()}else show(view());

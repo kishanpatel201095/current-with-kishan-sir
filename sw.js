@@ -2,7 +2,7 @@
    Always tries the network first, so anything changed online shows at once.
    With no network (or a very slow one) it serves the copy saved on the last visit. PDFs are not saved (too large). */
 const C="cwks-v2";
-const SHELL=["./","app.js","data.js","games.js","india.js","manifest.json","logo-192.png","logo-360.jpg","notice.json","jobs.json","updates.json","pdf/index.json"];
+const SHELL=["./","app.js","data.js","games.js","india.js","manifest.json","logo-192.png","logo-360.jpg","notice.json","jobs.json","updates.json","exams.json","pdf/index.json"];
 self.addEventListener("install",e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(SHELL)).catch(()=>{}))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 const keep=(r,res)=>{if(res&&(res.ok||res.type==="opaque")){const cp=res.clone();caches.open(C).then(c=>c.put(r,cp)).catch(()=>{})}return res};
