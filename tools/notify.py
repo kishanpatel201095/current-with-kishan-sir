@@ -174,11 +174,12 @@ def afternoon(today, n):
 
 
 def closing(jobs, today):
-    """A recruitment with 20 or more posts whose last date is tomorrow; the one with the most posts."""
+    """A recruitment with 20 or more posts whose last date is tomorrow; the one with the most posts.
+    Left out: walk-in interviews, posts only for serving employees and posts that ask for work experience (most students cannot apply)."""
     out = []
     for j in jobs:
         vac = int("".join(c for c in str(j.get("vac", "")) if c.isdigit()) or 0)
-        if j.get("last") == (today + datetime.timedelta(days=1)).isoformat() and vac >= 20 and j.get("official") and "વોક-ઇન" not in str(j.get("mode")) and "svc" not in (j.get("edu") or []):
+        if j.get("last") == (today + datetime.timedelta(days=1)).isoformat() and vac >= 20 and j.get("official") and "વોક-ઇન" not in str(j.get("mode")) and "svc" not in (j.get("edu") or []) and "અનુભવ" not in str(j.get("qual")) + str(j.get("title")):
             out.append((vac, j))
     return max(out, key=lambda x: x[0]) if out else None
 

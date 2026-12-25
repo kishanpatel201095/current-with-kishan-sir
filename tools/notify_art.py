@@ -13,7 +13,7 @@ W, H = 1200, 600
 CSS = """*{box-sizing:border-box;margin:0}body{width:1200px;height:600px;overflow:hidden}
 .b{width:1200px;height:600px;position:relative;overflow:hidden;color:#fff;font-family:HV,sans-serif;padding:44px 54px;display:flex;flex-direction:column;align-items:flex-start}
 .k{display:inline-block;font-size:30px;line-height:1.35;font-weight:700;padding:7px 24px 4px;border-radius:99px;background:#ffc533;color:#3a2300;flex:none}
-.fit{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;justify-content:center;position:relative}
+.fit{flex:1;min-height:0;margin:14px 0;width:100%;display:flex;flex-direction:column;justify-content:center;position:relative}
 h2{font-weight:700;line-height:1.28}
 .go{display:inline-block;background:#fff;border-radius:20px;padding:12px 28px 7px;font-size:34px;line-height:1.35;font-weight:700;flex:none;position:relative}
 .foot{display:flex;width:100%;align-items:center;justify-content:space-between;flex:none}.foot span{font-size:28px;font-weight:600;opacity:.92}
