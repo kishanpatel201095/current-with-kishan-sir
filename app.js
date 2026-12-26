@@ -78,7 +78,7 @@ function normCA(d){
   const items=d.items.filter(i=>i&&i.title&&i.news).slice(0,25).map(i=>({scope:SNAME[i.scope]?i.scope:"india",cat:str(i.cat),title:str(i.title),news:str(i.news),points:arr(i.points),gk:arr(i.gk),top:i.top===true,hl:(Array.isArray(i.hl)?i.hl:[]).map(str).filter(h=>h.length>1).slice(0,14),
     qa:(Array.isArray(i.qa)?i.qa:[]).filter(q=>Array.isArray(q)&&q[0]&&q[1]).slice(0,3).map(q=>[str(q[0]),str(q[1])])}));
   // "test": the day's questions, the same ones as in the YouTube video. [q, four options, index of the answer, explanation]
-  const test=(Array.isArray(d.test)?d.test:[]).filter(q=>q&&str(q.q)&&Array.isArray(q.o)&&q.o.length===4&&q.o.every(str)&&Number.isInteger(q.a)&&q.a>=0&&q.a<4).slice(0,15).map(q=>({q:str(q.q),o:q.o.map(str),a:q.a,e:str(q.e)}));
+  const test=(Array.isArray(d.test)?d.test:[]).filter(q=>q&&str(q.q)&&Array.isArray(q.o)&&q.o.length===4&&q.o.every(str)&&Number.isInteger(q.a)&&q.a>=0&&q.a<4).slice(0,20).map(q=>({q:str(q.q),o:q.o.map(str),a:q.a,e:str(q.e)}));
   return items.length?{items,test}:null;
 }
 function normJobs(d){
