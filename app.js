@@ -222,6 +222,9 @@ function renderHome(){
 const SH='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.4-4.2A8 8 0 1 1 8.3 18.7z"/><path d="M9 10.5c.5 1.6 1.9 3 3.5 3.5"/></svg>';
 const shareUrl=()=>/^https:\/\//.test(TK.SHARE_URL||"")?TK.SHARE_URL:"";
 function waShare(t){const u=shareUrl();window.open("https://wa.me/?text="+encodeURIComponent(t+(u?"\n"+u:"")),"_blank","noopener")}
+/* "ભૂલ જણાવો" under a question, a news item, a recruitment or a result: what, where it is (ref), its text, what the app says */
+const FLAG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M5 4h12l-2.500 4L17 12H5"/></svg>';
+const errBtn=(w,r,i,m)=>`<button class="err" data-w="${esc(w)}" data-r="${esc(String(r||"").slice(0,120))}" data-i="${esc(i.slice(0,240))}" data-m="${esc((m||"").slice(0,240))}">${FLAG}ભૂલ જણાવો</button>`;
 /* Topic picture for each news item, chosen from its category. [gradient from, gradient to, drawing] */
 const ART={
   person:["#1d4ed8","#6366f1",'<circle cx="24" cy="15" r="8" fill="#fde68a"/><path d="M7 43c0-9.500 7.500-16 17-16s17 6.500 17 16z" fill="#fff"/><path d="M24 27l-4 6 4 10 4-10z" fill="#f43f5e"/>'],
@@ -332,7 +335,7 @@ function renderCA(){
     ${it.points.length?`<h4>મહત્વની માહિતી</h4><ul class="pts">${it.points.map(p=>`<li>${m(p)}</li>`).join("")}</ul>`:""}
     ${it.gk.length?`<div class="gkbox"><h4>સંબંધિત GK</h4><ul>${it.gk.map(p=>`<li>${m(p)}</li>`).join("")}</ul></div>`:""}
     ${qa.length?`<div class="olbox"><h4>One Liner</h4><ol>${qa.map(q=>`<li><span>${esc(q[0])}</span><b>${esc(q[1])}</b></li>`).join("")}</ol></div>`:""}</details>`:""}
-    <div class="nf"><button class="wa sm" data-n="${n}">${SH}મિત્રોને Share કરો</button></div></article>`}).join("")
+    <div class="nf"><button class="wa sm" data-n="${n}">${SH}મિત્રોને Share કરો</button>${errBtn("કરંટ અફેર્સ",x.d,it.title)}</div></article>`}).join("")
     ||`<p class="box">${caSavedOnly?"હજુ કોઈ સમાચાર સેવ કર્યા નથી. સમાચારના ખૂણામાં આપેલા નિશાનથી સેવ કરો.":"આ વિભાગમાં આ દિવસે કોઈ સમાચાર નથી."}</p>`;
   const dt=!caSavedOnly&&!caWeek&&dayTest(caDate).length>0,dn=dt?dayDone(caDate):[];$("caTest").hidden=!dt;
   $("caTop").hidden=!dt;
@@ -366,7 +369,7 @@ function renderBharti(){
       <dl>${row("જગ્યાઓ",j.posts)}${row("લાયકાત",j.qual)}${row("વય મર્યાદા",j.age)}${row("અરજી",j.mode)}${row("શરૂઆત",j.start?gDate(j.start):"")}${row("ફી",j.fee)}</dl>
       ${last?`<div class="last ${dl!==null&&dl<=3?"hot":""}"><span>${walk?"ઇન્ટરવ્યૂ":"છેલ્લી તારીખ"}</span><b>${esc(last)}</b>${dl!==null?`<em>${done?"તારીખ પૂરી":dl===0?"આજે":dl+" દિવસ બાકી"}</em>`:""}</div>`:""}
       ${!j.posts&&!j.qual&&!last?'<p class="small">પૂરી વિગત માટે જાહેરાત જુઓ.</p>':""}
-      <div class="jf">${j.posted?`<span class="small">જાહેર થઈ: ${esc(gDate(j.posted))}</span>`:"<span></span>"}<span class="jb">${j.official?`<a class="btn sm" href="${esc(j.official)}" target="_blank" rel="noopener">${done?"વિગત જુઓ":"વિગત અને અરજી"}</a>`:""}${done?"":`<button class="wa ic" data-n="${jShown.push(j)-1}" aria-label="આ ભરતી WhatsApp પર મોકલો">${SH}</button>`}</span></div></article>`}).join("")+(left>0?`<button class="btn jmore" data-more="1">વધુ ભરતી બતાવો (${left} બાકી)</button>`:"")
+      <div class="jf">${j.posted?`<span class="small">જાહેર થઈ: ${esc(gDate(j.posted))}</span>`:"<span></span>"}<span class="jb">${j.official?`<a class="btn sm" href="${esc(j.official)}" target="_blank" rel="noopener">${done?"વિગત જુઓ":"વિગત અને અરજી"}</a>`:""}${done?"":`<button class="wa ic" data-n="${jShown.push(j)-1}" aria-label="આ ભરતી WhatsApp પર મોકલો">${SH}</button>`}</span></div>${done?"":errBtn("ભરતી",j.id||j.official,j.org+" · "+j.title,last?"છેલ્લી તારીખ: "+last:"")}</article>`}).join("")+(left>0?`<button class="btn jmore" data-more="1">વધુ ભરતી બતાવો (${left} બાકી)</button>`:"")
     ||`<p class="box">${ready||JOBS.jobs.length?(on?"આ લાયકાત માટે હાલ આ વિભાગમાં કોઈ ભરતી નથી. બીજો વિભાગ અથવા \"બધી\" જુઓ.":"આ વિભાગમાં હાલ કોઈ ભરતી નથી."):"લોડ થઈ રહ્યું છે…"}</p>`;
   $("jUpd").textContent=JOBS.updated?"છેલ્લે અપડેટ: "+gDate(JOBS.updated)+" · ":"";
 }
@@ -387,7 +390,7 @@ function renderUpd(){
       <h3>${esc(u.title)}</h3><div class="uorg">${esc(u.org)}</div></div></div>
       <dl>${row("પરીક્ષા",u.exam)}${row("જાહેરાત નં.",u.adv)}${row("વિગત",u.info)}</dl>
       ${u.date?`<div class="last ${dl>=0&&dl<=3?"hot":""}"><span>${esc(u.dateLbl||"તારીખ")}</span><b>${esc(gDate(u.date))}</b><em>${dl<0?"પૂરી":dl===0?"આજે":dl===1?"આવતીકાલે":dl+" દિવસ બાકી"}</em></div>`:""}
-      <div class="jf">${u.posted?`<span class="small">જાહેર થયું: ${esc(gDate(u.posted))}</span>`:"<span></span>"}<span class="jb">${u.official?`<a class="btn sm" href="${esc(u.official)}" target="_blank" rel="noopener">સત્તાવાર વેબસાઇટ</a>`:""}<button class="wa ic" data-n="${uShown.push(u)-1}" aria-label="WhatsApp પર મોકલો">${SH}</button></span></div></article>`}).join("")+(left>0?`<button class="btn jmore" data-more="1">વધુ બતાવો (${left} બાકી)</button>`:"")
+      <div class="jf">${u.posted?`<span class="small">જાહેર થયું: ${esc(gDate(u.posted))}</span>`:"<span></span>"}<span class="jb">${u.official?`<a class="btn sm" href="${esc(u.official)}" target="_blank" rel="noopener">સત્તાવાર વેબસાઇટ</a>`:""}<button class="wa ic" data-n="${uShown.push(u)-1}" aria-label="WhatsApp પર મોકલો">${SH}</button></span></div>${done?"":errBtn(UPD_KIND[u.kind][0],u.id||u.official,u.org+" · "+u.title,u.date?(u.dateLbl||"તારીખ")+": "+gDate(u.date):"")}</article>`}).join("")+(left>0?`<button class="btn jmore" data-more="1">વધુ બતાવો (${left} બાકી)</button>`:"")
     ||`<p class="box">${ready?"હાલ અહીં કંઈ નથી. રોજ સવારે આપમેળે અપડેટ થાય છે.":"લોડ થઈ રહ્યું છે…"}</p>`;
   $("uUpd").textContent=UPD.updated?"છેલ્લે અપડેટ: "+gDate(UPD.updated)+" · ":"";
 }
@@ -1055,7 +1058,7 @@ function finish(){
   const keys=Object.keys(subs);
   $("rSubsH").hidden=$("rSubs").hidden=keys.length<2;
   $("rSubs").innerHTML=keys.map(k=>`<div class="sb"><span>${esc(k)}</span><div class="bar"><i style="width:${subs[k][0]/subs[k][1]*100}%"></i></div><b>${subs[k][0]}/${subs[k][1]}</b></div>`).join("");
-  $("review").innerHTML=Q.qs.map((q,i)=>{const a=Q.ans[i],s=st[i],right=`<b>${esc(q.options[q.answer])}</b>`;return`<li class="${s===1?"rok":s===-1?"rno":"rsk"}">${q.grp&&(!i||(Q.qs[i-1].grp||[])[0]!==q.grp[0])?`<div class="grp">${grpHtml(q.grp)}</div>`:""}<div class="rq">${esc(q.q)}</div><div class="a">${s===1?`<div class="ok-t">✓ સાચું · તમારો જવાબ: ${right}</div>`:`<div class="${s===-1?"bad-t":"small"}">${s===-1?"✗ ખોટું · તમારો જવાબ: "+esc(q.options[a]):"પ્રયત્ન નથી કર્યો"}</div><div class="ok-t">સાચો જવાબ: ${right}</div>`}${q.exp?`<div class="rx">${esc(q.exp)}</div>`:""}${q.gk?`<div class="rx"><b>Static GK:</b> ${esc(q.gk)}</div>`:""}</div></li>`}).join("");
+  $("review").innerHTML=Q.qs.map((q,i)=>{const a=Q.ans[i],s=st[i],right=`<b>${esc(q.options[q.answer])}</b>`;return`<li class="${s===1?"rok":s===-1?"rno":"rsk"}">${q.grp&&(!i||(Q.qs[i-1].grp||[])[0]!==q.grp[0])?`<div class="grp">${grpHtml(q.grp)}</div>`:""}<div class="rq">${esc(q.q)}</div><div class="a">${s===1?`<div class="ok-t">✓ સાચું · તમારો જવાબ: ${right}</div>`:`<div class="${s===-1?"bad-t":"small"}">${s===-1?"✗ ખોટું · તમારો જવાબ: "+esc(q.options[a]):"પ્રયત્ન નથી કર્યો"}</div><div class="ok-t">સાચો જવાબ: ${right}</div>`}${q.exp?`<div class="rx">${esc(q.exp)}</div>`:""}${q.gk?`<div class="rx"><b>Static GK:</b> ${esc(q.gk)}</div>`:""}</div>${errBtn("MCQ",(q.sub&&!Q.title.startsWith(q.sub)?q.sub+" · ":"")+Q.title,q.q,"એપમાં સાચો જવાબ: "+q.options[q.answer])}</li>`}).join("");
   $("shareMsg").textContent="";
   Q.done=true;Q.score=score;show("result");snap();if(Q.mode==="test")revDue=true;
 }
@@ -1193,6 +1196,53 @@ $("shareBtn").addEventListener("click",async()=>{
 /* PDF download: inside Claude the file is saved through the downloads capability; on normal hosting the link itself downloads. */
 let DL=null,toastT=null;
 try{window.claude?.use?.("downloads").then(d=>{DL=d}).catch(()=>{})}catch(e){}
+/* ---------- report a mistake: no name, number or mail. The report goes to the app's own server; every morning it is checked, and the answer comes back in replies.json {id:{s:"fixed"|"right",a}} ---------- */
+const ERR_K={mcq:["સાચો જવાબ ખોટો છે","પ્રશ્ન કે વિકલ્પમાં ભૂલ","સમજૂતી ખોટી છે","જોડણીની ભૂલ","બીજી ભૂલ"],job:["તારીખ ખોટી છે","લાયકાત કે જગ્યા ખોટી","Link ખૂલતી નથી","જોડણીની ભૂલ","બીજી ભૂલ"],news:["માહિતી ખોટી છે","તારીખ કે આંકડો ખોટો","જોડણીની ભૂલ","બીજી ભૂલ"]};
+const ERR_TY=/thank\s*(you|u)|thanks?|thanku|thnx|thx|tnx|tq|aabhar|abhar|dhany?avaa?d|very|good|nice|great|best|super|awesome|excellent|wonderful|helpful|useful|love|like|app|application|sir|kishan|teaching|bhai|so|much|for|this|the|your|you|it|is|its|a|an|and|of|to|my|me|all|really|ok(ay)?|hi|hello|jai|jay|hind|saras|khub|mast|work|job|keep|up|god|bless|આભાર|ધન્યવાદ|થેન્કયુ|થેન્ક્યુ|થેન્ક્સ|થેંક્યુ|થેંક્સ|થેન્ક|થેંક|ખૂબ|ખુબ|સરસ|મસ્ત|સુંદર|ઉત્તમ|શ્રેષ્ઠ|જોરદાર|ઉપયોગી|મદદરૂપ|આપનો|તમારો|આપની|તમારી|બદલ|માટે|એપ્લિકેશન|એપ|સાહેબ|કિશન|સર|ભાઈ|નમસ્તે|જય|હિંદ|હિન્દ|યુ|યૂ|વેરી|ગુડ|નાઈસ|બેસ્ટ|ખરેખર|બહુ|ઘણો|આ|છે/;
+const ERR_W=new RegExp("^(?:"+ERR_TY.source+")+$"),ERR_S=/than|tha?n?x|tq|abhar|dhan|good|nice|great|best|super|awes|excel|wonder|help|usef|love|like|^ok|^hi$|hello|^ja[iy]$|saras|khub|mast|bless|આભાર|ધન્ય|થેન્|થેં|ખૂબ|ખુબ|સરસ|મસ્ત|સુંદર|ઉત્તમ|શ્રેષ્ઠ|જોરદાર|ઉપયોગી|મદદ|નમસ્તે|^જય$|ગુડ|નાઈસ|બેસ્ટ/;
+const errThanks=t=>{const w=t.toLowerCase().split(/[^a-z0-9\u0a80-\u0aff]+/).filter(Boolean);return !w.length||w.every(x=>x.length<25&&ERR_W.test(x))&&w.some(x=>ERR_S.test(x))};
+const REP_DAY=5,REP_KEEP=30;let eK="",eA=null,eBusy=false;
+const reps=()=>S.rep=Array.isArray(S.rep)?S.rep.filter(r=>Date.now()-r.at<REP_KEEP*864e5):[];
+const repClean=t=>t.replace(/[\w.+-]+@[\w.-]+/g,"…").replace(/(?:\+?\d[\s-]?){10,}/g,"…").replace(/\s+/g," ").trim().slice(0,400);
+const repNew=()=>reps().filter(r=>r.ans&&!r.seen).length;
+function errOpen(a){eA=a;eK="";const w=a.dataset.w;$("erI").textContent=w+": "+a.dataset.i+(a.dataset.m?"\n"+a.dataset.m:"");$("erT").value="";$("erM").textContent="";
+  $("erK").innerHTML=(w==="MCQ"?ERR_K.mcq:w==="કરંટ અફેર્સ"?ERR_K.news:ERR_K.job).map(k=>`<button type="button" aria-pressed="false">${k}</button>`).join("");
+  $("errF").hidden=false;$("erX").focus()}
+function errClose(){if($("errF").hidden)return;$("errF").hidden=true;if(eA)try{eA.focus({preventScroll:true})}catch(e){}}
+async function errGo(){if(eBusy)return;
+  const t=repClean($("erT").value),d=today(),mine=reps().filter(r=>r.d===d).length;
+  const m=!eK?"પહેલાં ઉપરથી શું ખોટું છે તે પસંદ કરો.":t.length<2?"સાચું શું હોવું જોઈએ તે ટૂંકમાં લખો.":errThanks(t)?"તમારા પ્રેમ બદલ આભાર! આ ફોર્મ ફક્ત ભૂલ સુધારવા માટે છે. ભૂલ દેખાઈ હોય તો તે અહીં લખો.":mine>=REP_DAY?"આજે તમે "+REP_DAY+" ભૂલ જણાવી દીધી છે. બાકીની કાલે જણાવજો.":"";
+  $("erM").textContent=m;if(m)return;
+  const x={id:[...crypto.getRandomValues(new Uint8Array(8))].map(b=>b.toString(16).padStart(2,"0")).join(""),w:eA.dataset.w,r:eA.dataset.r,i:eA.dataset.i,m:eA.dataset.m,k:eK,t};
+  eBusy=true;$("erGo").textContent="મોકલાય છે…";let ok=!!MC.demo;
+  if(!ok)try{ok=(await fetch(MC.api+"/report",{method:"POST",body:JSON.stringify(x),signal:AbortSignal.timeout(12000)})).ok}catch(e){}
+  eBusy=false;$("erGo").textContent="મોકલો";
+  if(!ok){$("erM").textContent="મોકલાયું નહીં. ઇન્ટરનેટ ચાલુ કરીને ફરી દબાવો.";return}
+  reps().unshift({...x,d,at:Date.now()});S.rep=S.rep.slice(0,40);save();errClose();toast("મળી ગયું! તપાસીને જવાબ આ એપમાં જ મોકલીશું.");repShow()}
+/* the student's own reports with the answers */
+let rpD="";
+const RP_DEMO={fixed:["fixed","તમે સાચા હતા. સાચો જવાબ: (અહીં નવો સાચો જવાબ આવશે). ચકાસીને એપમાં સુધારી દીધું છે. આભાર!"],right:["right","કારણ: (અહીં ચકાસેલી ટૂંકી સમજૂતી આવશે, જેથી શંકા દૂર થાય)."]};
+const repState=r=>{const a=MC&&MC.demo?RP_DEMO[rpD]&&{s:RP_DEMO[rpD][0],a:RP_DEMO[rpD][1]}:r.ans;return a||null};
+function repShow(){
+  const l=reps(),wait=l.some(r=>!r.ans);$("hRep").hidden=!(repNew()||MC&&MC.demo&&rpD&&l.length);$("hRepN").textContent=MC&&MC.demo?l.length:repNew();
+  $("sRep").hidden=!l.length;$("sRepN").textContent=l.length+" ભૂલ જણાવી"+(wait?" · તપાસ બાકી":"");
+  if($("repF").hidden)return;
+  $("rpD").innerHTML=MC.demo?`<div class="mhd"><b>ખાનગી preview: કયો જવાબ જોવો છે?</b><div>${[["","તપાસ બાકી"],["fixed","ભૂલ હતી"],["right","આપણે સાચા હતા"]].map(([k,n])=>`<button data-p="${k}" aria-pressed="${rpD===k}">${n}</button>`).join("")}</div></div>`:"";
+  $("rpL").innerHTML=l.map(r=>{const a=repState(r);return`<article class="rp ${a?a.s:"wait"}"><div class="rph"><span>${a?a.s==="fixed"?"✓ ભૂલ હતી, સુધારી દીધી":r.w==="MCQ"?"એપનો જવાબ સાચો છે":"એપની માહિતી સાચી છે":"તપાસ બાકી"}</span><small>${esc(gDate(r.d))}</small></div><b>${esc(r.i)}</b><p class="small">તમે લખ્યું: ${esc(r.k)}. ${esc(r.t)}</p>${a?`${a.s==="right"&&r.m?`<p class="rpm">${esc(r.m)}</p>`:""}<p>${esc(a.a)}</p>`:""}</article>`}).join("")||'<p class="box">તમે હજુ કોઈ ભૂલ જણાવી નથી.</p>';
+}
+function repOpen(){$("repF").hidden=false;for(const r of reps())if(r.ans)r.seen=1;repShow();save();$("rpX").focus()}
+function repClose(){if($("repF").hidden)return;$("repF").hidden=true;repShow()}
+async function repAsk(){ // answers are looked up only by a phone that is waiting for one
+  if(!MC||MC.demo||!reps().some(r=>!r.ans))return repShow();
+  const d=await getJSON("replies.json");if(d)for(const r of reps()){const a=d[r.id];if(!r.ans&&a&&/^(fixed|right)$/.test(a.s)&&str(a.a))r.ans={s:a.s,a:str(a.a)}}save();repShow()}
+function repOn(){document.body.classList.toggle("rep",!!(MC&&(MC.demo||MC.report)));repAsk()}
+document.addEventListener("click",e=>{const a=e.target.closest("button.err");if(a)errOpen(a)});
+$("erK").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;eK=b.textContent;$("erM").textContent="";[...$("erK").children].forEach(x=>x.setAttribute("aria-pressed",x===b))});
+$("erGo").addEventListener("click",errGo);$("erX").addEventListener("click",errClose);$("rpX").addEventListener("click",repClose);
+$("errF").addEventListener("click",e=>{if(e.target===$("errF"))errClose()});$("repF").addEventListener("click",e=>{if(e.target===$("repF"))repClose()});
+$("rpD").addEventListener("click",e=>{const b=e.target.closest("[data-p]");if(b){rpD=b.dataset.p;repShow()}});
+$("hRep").addEventListener("click",repOpen);$("sRepB").addEventListener("click",repOpen);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){errClose();repClose()}});addEventListener("hashchange",()=>{errClose();repClose()});
 function toast(t){const el=$("toast");el.textContent=t;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{el.hidden=true},3500)}
 document.addEventListener("click",async e=>{
   const a=e.target.closest("a[download]");if(!a||!DL)return;
@@ -1302,7 +1352,7 @@ window.tkAds=(s,ev)=>{
 function adOffer(){adAsked=true;openPop({kind:"ads",title:adH()+" Ads વગર શાંતિથી વાંચો",lines:["એક Ad પૂરી જુઓ","પછી "+adH()+" સુધી એપમાં એકેય Ad નહીં"],btn:"Ad જુઓ",later:"અત્યારે નહીં",act:()=>ADW.show()})}
 const AD_WAIT=120,AD_AWAY=18e5; // seconds of use before the question; half an hour in the background counts as opening the app anew
 let adSec=0,adAsked=false,adHid=0;
-const adBusy=()=>!!Q||!$("pop").hidden||(view()==="games"&&!$("gBack").hidden)||/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||"");
+const adBusy=()=>!!Q||!$("pop").hidden||!$("errF").hidden||!$("repF").hidden||(view()==="games"&&!$("gBack").hidden)||/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||"");
 function adTick(){
   if(adFree()){adSec=0;adAsked=false;return}
   if(document.hidden||!AD.on)return;
@@ -1404,7 +1454,7 @@ function coachPlace(){
 }
 function coachTry(){
   if(coachDone())return;
-  if(view()!=="home"||Q||document.hidden||!$("pop").hidden||scrollY>30||Date.now()-popAt<1200)return void setTimeout(coachTry,900);
+  if(view()!=="home"||Q||document.hidden||!$("pop").hidden||!$("errF").hidden||!$("repF").hidden||scrollY>30||Date.now()-popAt<1200)return void setTimeout(coachTry,900);
   coachPlace();$("coach").hidden=false;popAt=Date.now()+9e3;coachT=setTimeout(()=>coachEnd(true),9e3); // other pop-ups wait
 }
 $("coach").addEventListener("click",e=>{
@@ -1456,7 +1506,7 @@ async function mhBoot(){
   c.events=c.events.filter(e=>{e.s=Date.parse(e.start);e.parts=Array.isArray(e.parts)?e.parts:[];return e.s&&e.id&&e.n>0&&e.min>0&&e.res>e.min}).sort((a,b)=>a.s-b.s);if(!c.events.length)return;
   // the phone's clock may be wrong: the web server's clock decides
   if(c.demo!==true)try{const r=await fetch(BASE()+"maha/config.json?t="+Date.now(),{method:"HEAD",cache:"no-store"}),d=Date.parse(r.headers.get("date")||"");if(d&&Math.abs(d-Date.now())>15e3)mhOff=d-Date.now()}catch(e){}
-  MC=c;mhState();mhTick();clearInterval(mhT);mhT=setInterval(mhTick,1000);if(!Q&&/^(home|maha|test)$/.test(view()))RENDER[view()]();
+  MC=c;repOn();mhState();mhTick();clearInterval(mhT);mhT=setInterval(mhTick,1000);if(!Q&&/^(home|maha|test)$/.test(view()))RENDER[view()]();
 }
 function mhTick(){
   if(!mhOn())return;const id=mhId(),p=mhPhase(id),t=mhMine(id),k=id+p+(t?[t.done,t.sent,!!t.r].join():"");

@@ -188,6 +188,7 @@ header .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
     <button class="go" id="startBtn" style="margin-top:16px">આજનું Current Affairs વાંચો</button>
   </div></section>
   <div class="wrap">
+    <button id="hRep" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4zM8.500 10.500l2.500 2.500 4.500-5"/></svg><span><b>તમે જણાવેલી ભૂલનો જવાબ આવ્યો</b><small><i id="hRepN" style="font-style:normal"></i> જવાબ · જોવા માટે દબાવો</small></span></button>
     <a class="mhc" id="mhHome" href="#maha" hidden></a>
     <a class="exm" id="hExam" href="#settings" hidden><b id="hExamN"></b><span><strong id="hExamT"></strong><small id="hExamD"></small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
     <section class="dcard" id="dCard" aria-labelledby="dT" hidden><div class="dtop"><span class="dleaf"><small id="dMon"></small><b id="dDay"></b></span><h2 id="dT">આજનો દિવસ</h2></div><div id="dRows"></div></section>
@@ -225,7 +226,7 @@ header .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
 .wa,.wa:active:not(:disabled){background:linear-gradient(135deg,#34d399,#0f9d58);color:#fff;box-shadow:0 4px 0 #0a6b3c,0 10px 18px rgba(15,157,88,.25);gap:8px}
 .wa:active:not(:disabled){box-shadow:0 1px 0 #0a6b3c}
 .wa svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
-.nf{margin-top:14px}.nf .wa{width:100%;white-space:nowrap}
+.nf{margin-top:14px}.nf .wa{width:100%;white-space:nowrap}.rep .nf{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:8px;align-items:stretch}.rep .nf .wa,.nf .err{width:100%;white-space:nowrap;font-size:clamp(13px,4vw,16px)}.rep .nf .wa{padding-inline:6px;gap:6px}
 .wa.ic{width:46px;min-height:46px;padding:0;border-radius:50%;flex:none}.wa.ic svg{width:27px;height:27px}
 .gov{margin:14px 0 0;padding:12px 14px;border-radius:16px;background:var(--tint);border:1px solid color-mix(in srgb,var(--saf) 45%,transparent);font-size:14.5px;line-height:1.45}
 .jb{display:flex;align-items:center;gap:10px;flex:none}
@@ -416,6 +417,9 @@ header .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
 <!-- RESULTS, CALL LETTERS, ANSWER KEYS -->
 <style>
 .uorg{font-size:14.5px;line-height:1.35;color:var(--mute);margin-top:-2px}
+.err{display:none;align-items:center;justify-content:center;gap:6px;width:max-content;min-height:44px;margin:8px auto -8px;padding:4px 14px;font-size:14.5px;font-weight:600;color:var(--mute);background:transparent;border:0;box-shadow:none}.rep .err{display:flex}.err:active:not(:disabled){box-shadow:none;transform:none;opacity:.7}
+.err svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.review .err{margin:2px 0 -6px;padding-inline-start:0}.nf .err{min-height:48px;margin:0;padding:4px 6px;border:1.5px solid var(--line);border-radius:16px;background:var(--soft);color:var(--ink)}
 .enote{margin:10px 2px 0}
 #uKind button{font-size:15.5px;white-space:nowrap;padding:6px 2px;gap:4px}#uKind b{padding:0 6px}
 .nb{position:absolute;z-index:2;top:12px;right:12px;font-style:normal;font-size:13px;font-weight:700;line-height:1.5;color:#7c2d12;background:#fde047;border-radius:99px;padding:1px 10px;box-shadow:0 2px 0 rgba(0,0,0,.2)}
@@ -606,6 +610,7 @@ main{zoom:var(--z,1)}:root[data-text=s]{--z:.92}:root[data-text=l]{--z:1.17}@med
       <button class="sw" id="swT" role="switch"><span><b>ટાઇમર</b><small>બંધ કરો તો સમયની મર્યાદા નહીં રહે</small></span><i></i></button>
       <button class="sw" id="swN" role="switch"><span><b>નેગેટિવ માર્ક</b><small>ખોટા જવાબે 0.25 ગુણ કપાય, પરીક્ષાની જેમ</small></span><i></i></button>
     </section>
+    <section class="sbox" id="sRep" hidden><h2>મેં જણાવેલી ભૂલ</h2><p class="small" id="sRepN"></p><button class="ghost" id="sRepB" style="margin-top:10px;width:100%">જવાબ જુઓ</button></section>
     <section class="sbox"><h2>પ્રગતિ ભૂંસો</h2><p class="small">ટેસ્ટ અને ગેમના જૂના સ્કોર કાઢીને ફરી શૂન્યથી શરૂ કરો.</p>
       <button class="danger" id="sReset">પ્રગતિ ભૂંસો</button>
       <div class="dz" id="sSure" hidden><p><b>ખરેખર ભૂંસવું છે?</b><br>ટેસ્ટના પરિણામ, વિષયની પ્રગતિ અને ગેમના સ્કોર કાયમ માટે જતા રહેશે. સ્ટ્રીક, સેવ કરેલા સમાચાર અને સ્ટડી પ્લાનર સચવાઈ રહેશે.</p><div class="row"><button class="yes" id="sYes">હા, ભૂંસી નાખો</button><button class="ghost" id="sNo">ના</button></div></div>
@@ -875,6 +880,19 @@ nav a[aria-current]::before{content:"";position:absolute;inset:0;border-radius:1
 #popL li::before{content:"";width:26px;height:26px;border-radius:50%;margin-top:1px;box-shadow:0 2px 0 #0a5c33;background:center/cover url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='12' fill='%2316a34a'/%3E%3Cpath d='M7 12.5l3.2 3.2L17 9' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
 .pop-b{display:grid;gap:12px;padding:16px 20px 22px}
 .pop-x,.pop-x:active:not(:disabled){position:absolute;z-index:2;top:10px;right:10px;width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.35);color:#fff;font-size:24px;line-height:1;box-shadow:none}
+#errF,#repF{position:fixed;inset:0;z-index:31;display:grid;place-items:center;padding:16px;background:rgba(8,13,38,.62);animation:pop-bg .2s ease-out}#errF[hidden],#repF[hidden]{display:none}
+.er-c{position:relative;width:100%;max-width:440px;max-height:calc(100dvh - 32px);overflow:auto;background:var(--card);color:var(--ink);border-radius:24px;padding:20px;display:grid;gap:12px;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+.er-c h3{margin:0;padding-right:48px;font-size:22px}.er-c label,.er-c .er-l{font-weight:700;font-size:15.5px}
+.er-x,.er-x:active:not(:disabled){position:absolute;top:10px;right:10px;width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;background:transparent;border:1px solid var(--line);color:inherit;font-size:24px;line-height:1;box-shadow:none}
+#erI{margin:0;padding:10px 12px;border-radius:14px;background:var(--soft);font-size:14.5px;line-height:1.45;white-space:pre-line;max-height:104px;overflow:auto}
+#erK{display:flex;flex-wrap:wrap;gap:8px}#erK button{min-height:44px;padding:6px 14px;border-radius:99px;font-size:15px;font-weight:600;background:transparent;border:1.5px solid var(--line);color:inherit;box-shadow:none}
+#erK button[aria-pressed=true]{background:#2f47e6;border-color:#2f47e6;color:#fff}
+#erT{width:100%;box-sizing:border-box;min-height:92px;padding:10px 12px;border-radius:14px;border:1.5px solid var(--line);background:transparent;color:inherit;font:inherit;font-size:16px;resize:vertical}
+#erM{margin:0;font-weight:600;font-size:15px;line-height:1.45;color:light-dark(#b83a0a,#fdba74)}#erM:empty{display:none}.er-c>.small{margin:0}
+.rp{border:1.5px solid var(--line);border-inline-start:6px solid #f59e0b;border-radius:18px;padding:12px 14px;margin-top:10px}.rp.fixed{border-inline-start-color:#16a34a}.rp.right{border-inline-start-color:#2f63f0}
+.rp b{display:block;font-size:16.5px;line-height:1.4}.rp p{margin:6px 0 0;font-size:15.5px;line-height:1.5}.rph{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:6px}.rph span{font-weight:700;font-size:14.5px;border-radius:99px;padding:2px 12px;background:light-dark(#fef3c7,#4a3208);color:light-dark(#7c4a03,#fde68a)}.rph small{color:var(--mute);font-size:13px}
+.rp.fixed .rph span{background:light-dark(#dcfce7,#0c3b22);color:light-dark(#14602f,#86efac)}.rp.right .rph span{background:light-dark(#dbe6ff,#16275e);color:light-dark(#1b3bab,#b9ccff)}.rp .rpm{font-weight:700;color:light-dark(#14602f,#86efac)}
+#hRep,#hRep:active:not(:disabled){width:100%;display:flex;align-items:center;gap:12px;text-align:start;margin-top:14px;padding:12px 16px;border-radius:20px;background:light-dark(#e9fbef,#0d2f20);border:1.5px solid light-dark(#86d9a5,#1f7a48);color:var(--ink);box-shadow:var(--sh)}#hRep[hidden]{display:none}#hRep svg{flex:none;width:24px;height:24px;fill:none;stroke:light-dark(#14803c,#86efac);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}#hRep b{display:block;font-size:17px;line-height:1.3}#hRep small{font-size:14px;color:var(--mute);font-weight:500}#hRep span{flex:1}
 @keyframes pop-bg{from{opacity:0}}
 @keyframes pop-in{from{opacity:0;transform:translateY(30px) scale(.9)}}
 @keyframes pop-wig{0%,100%{transform:none}25%{transform:rotate(-9deg)}75%{transform:rotate(9deg)}}
@@ -935,6 +953,22 @@ nav a[aria-current]::before{content:"";position:absolute;inset:0;border-radius:1
   <section class="kh" data-p="0"></section>
   <div id="kpP" hidden><div role="dialog" aria-label="ગેમ રોકી છે"><h3>ગેમ રોકી છે</h3><button class="go" id="kpOn">ચાલુ રાખો</button><button class="ghost" id="kpOff">ગેમ બંધ કરો</button></div></div>
 </div>
+<div id="errF" hidden><div class="er-c" role="dialog" aria-modal="true" aria-labelledby="erH">
+  <button class="er-x" id="erX" aria-label="બંધ કરો">×</button>
+  <h3 id="erH">ભૂલ જણાવો</h3>
+  <p id="erI"></p>
+  <div class="er-l">શું ખોટું છે?</div><div id="erK" role="group" aria-label="ભૂલનો પ્રકાર"></div>
+  <label for="erT">સાચું શું હોવું જોઈએ?</label><textarea id="erT" maxlength="400" placeholder="દા.ત. સાચો જવાબ B છે, કારણ કે..."></textarea>
+  <p id="erM" role="alert"></p>
+  <button class="go" id="erGo">મોકલો</button>
+  <p class="small">નામ, મોબાઇલ નંબર કે Email ન લખો. જવાબ આ એપમાં જ મળશે.</p>
+</div></div>
+<div id="repF" hidden><div class="er-c" role="dialog" aria-modal="true" aria-labelledby="rpH">
+  <button class="er-x" id="rpX" aria-label="બંધ કરો">×</button>
+  <h3 id="rpH">તમે જણાવેલી ભૂલ</h3>
+  <div id="rpD"></div><div id="rpL"></div>
+  <p class="small">દરેક ભૂલ રોજ સવારે તપાસાય છે. જવાબ 30 દિવસ સુધી અહીં રહે છે.</p>
+</div></div>
 <div id="toast" role="status" hidden></div>
 <nav id="nav" aria-label="મુખ્ય મેનુ"><div>
   <a href="#home"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>હોમ</a>
