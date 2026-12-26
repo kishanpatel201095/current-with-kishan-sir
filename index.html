@@ -47,7 +47,7 @@ h2{font-size:21px;margin:28px 0 12px;line-height:1.25}
 .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
 .note{margin-top:10px;font-size:15px}
 .chips{display:flex;gap:8px;flex-wrap:wrap}
-.scroll{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}.scroll>*{flex:none}#mTabs{flex-wrap:wrap;overflow:visible}
+.scroll{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}.scroll>*{flex:none}
 .chip{min-height:44px;padding:6px 16px;border-radius:99px;background:var(--card);border:1.5px solid var(--line);color:var(--ink);font-weight:500}
 .chip[aria-pressed=true]{background:linear-gradient(135deg,#4a68ff,#2236c9);border-color:transparent;color:#fff}
 .box,.rowc{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:var(--sh)}
@@ -308,6 +308,28 @@ header .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
 .subj .bar{background:rgba(255,255,255,.16);margin:12px 0 6px}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
 .subj .alt{background:rgba(255,255,255,.14)}
+/* subject tests: 16 picture tiles in four groups; a tile opens the subject's own page with its numbered tests */
+.mg{margin:20px 0 8px;font-size:18px;display:flex;align-items:center;gap:9px}.mg::before{content:"";width:6px;height:22px;border-radius:9px;background:linear-gradient(var(--a),var(--b))}
+.mgr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}@media(min-width:620px){.mgr{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.g1{--a:#7c2ae8;--b:#4c1d95}.g2{--a:#0e9f6e;--b:#065f46}.g3{--a:#f0761b;--b:#a83f05}.g4{--a:#2f63f0;--b:#1b2f9b}
+.ms,.ms:active:not(:disabled){display:grid;grid-template-columns:46px minmax(0,1fr);grid-template-rows:1fr auto;gap:8px 10px;align-items:center;min-height:98px;padding:11px 12px 10px;border-radius:20px;background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:var(--sh);text-align:start}
+.ms:active:not(:disabled){transform:translateY(2px)}
+.mi{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;background:linear-gradient(140deg,var(--a),var(--b));color:#fff}.mi svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.mi b{font-size:25px;line-height:1;padding-top:4px}
+.ms>b{font-size:16.5px;line-height:1.28;font-weight:700}
+.mp{grid-column:1/-1;display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:600;line-height:1.3;color:var(--mute);white-space:nowrap}.mp u{flex:1;height:7px;border-radius:9px;background:var(--soft);overflow:hidden;text-decoration:none}.mp u i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,var(--a),var(--b))}
+@media(max-width:374px){.ms,.ms:active:not(:disabled){grid-template-columns:38px minmax(0,1fr);gap:8px;padding:10px 9px}.ms .mi{width:38px;height:38px;border-radius:12px}.ms .mi svg{width:23px;height:23px}.ms>b{font-size:14.5px}.mp{font-size:12.5px}}
+.mbk{margin-top:14px;gap:8px}.mbk svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.mh{display:grid;grid-template-columns:64px minmax(0,1fr) 66px;gap:14px;align-items:center;margin-top:12px;padding:16px;border-radius:24px;color:#fff;background:linear-gradient(130deg,var(--a),var(--b));box-shadow:0 4px 0 color-mix(in srgb,var(--b) 75%,#000),var(--sh)}
+.mh .mi{width:64px;height:64px;border-radius:20px;background:#ffffff2b}.mh .mi svg{width:38px;height:38px}.mh .mi b{font-size:34px}.mh h2{margin:0;color:#fff;font-size:23px;line-height:1.25}.mh p{margin:2px 0 0;font-size:14.5px;line-height:1.4;color:#ffffffd9}
+.mr{position:relative;width:66px;height:66px;display:grid;place-items:center;text-align:center;font-weight:700;font-size:18px;line-height:1.05}.mr svg{position:absolute;inset:0;transform:rotate(-90deg);fill:none;stroke-width:6;stroke:#ffffff38}.mr circle+circle{stroke:#ffd25e;stroke-linecap:round}.mr small{display:block;font-size:11.5px;font-weight:600;opacity:.9}
+.mx{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;margin-top:12px;padding:14px 16px;border-radius:20px;background:var(--card);border:2px solid var(--a);box-shadow:var(--sh)}.mx b{display:block;font-size:20px;line-height:1.3}.mx .go{width:auto;min-height:50px;padding:8px 18px;font-size:17px}
+.mt{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;margin-top:10px}
+.mt button,.mt button:active:not(:disabled){min-height:62px;padding:6px 2px 4px;border-radius:17px;display:grid;place-content:center;justify-items:center;font-size:21px;font-weight:700;line-height:1.1;background:var(--card);color:var(--ink);border:1.5px solid var(--line);box-shadow:none}
+.mt small{font-size:12.5px;font-weight:600;line-height:1.25;color:var(--mute)}
+.mt .ok,.mt .ok:active:not(:disabled){background:light-dark(#e2f6ea,#123524);border-color:light-dark(#8fd3aa,#2a7a50)}.mt .ok small{color:var(--ok)}
+.mt .lo,.mt .lo:active:not(:disabled){background:light-dark(#fff1dc,#3a2708);border-color:light-dark(#f3c27a,#8a5a12)}.mt .lo small{color:var(--acc)}
+.mt [aria-pressed=true],.mt [aria-pressed=true]:active:not(:disabled){outline:3px solid var(--a);outline-offset:1px}
+.mk2{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px;font-size:14px;color:var(--mute)}.mk2 i{display:inline-block;width:13px;height:13px;border-radius:5px;margin-inline-end:6px;vertical-align:-2px;border:1.5px solid var(--line);background:var(--card)}.mk2 .ok{background:light-dark(#e2f6ea,#123524);border-color:light-dark(#8fd3aa,#2a7a50)}.mk2 .lo{background:light-dark(#fff1dc,#3a2708);border-color:light-dark(#f3c27a,#8a5a12)}
 .tst{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px;margin-top:12px;box-shadow:var(--sh)}
 .tst i{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:20px;color:#fff;background:linear-gradient(135deg,var(--g1),var(--g2));box-shadow:0 3px 0 #4c1d95}
 .tst.day i{background:linear-gradient(135deg,#0f766e,#16a34a);box-shadow:0 3px 0 #0b4f49;line-height:1.05;align-content:center}.tst.day i small{font-size:12px;font-weight:600}
@@ -316,7 +338,7 @@ header .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
 .mnum{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;font-weight:600}
 .mnum select{width:auto;min-width:96px;background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.4);color:#fff;font-weight:600}
 .mnum select option{color:#101a44;background:#fff}
-.sb.th{grid-template-columns:minmax(0,7.6em) minmax(0,1fr) 3.8em}.sb.th span{line-height:1.25}.sb.th small{display:block;font-size:12.5px;color:var(--mute)}
+.sb.th{grid-template-columns:minmax(0,7.6em) minmax(0,1fr) 4.5em}.sb.th span{line-height:1.25}.sb.th small{display:block;font-size:12.5px;color:var(--mute)}
 #tTabs{margin-top:14px}.mhc .ghost{margin-top:14px}@media(max-width:374px){#rScore{font-size:clamp(34px,13vw,64px)}}
 .soon{margin-top:18px;text-align:center;padding:28px 20px;display:grid;justify-items:center;gap:8px}
 .soon i{width:76px;height:76px;border-radius:24px;display:grid;place-items:center;background:linear-gradient(135deg,#be123c,#f43f5e);box-shadow:0 5px 0 #881337}
@@ -327,20 +349,13 @@ header .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
 <main id="mcq" hidden>
   <section class="band"><div class="wrap"><h1>વિષયવાર MCQ ટેસ્ટ</h1><p>વિષય પસંદ કરો અને ટેસ્ટ આપો. સાચો જવાબ +1, ખોટો −0.25, E (Not Attempted) 0 ગુણ.</p></div></section>
   <div class="wrap">
-    <div id="mDayBox" hidden><h2 style="margin-top:18px">રોજની Current Affairs Test</h2><div id="mDay"></div></div>
-    <h2 style="margin-top:18px">વિષય પસંદ કરો</h2>
-    <div class="scroll" id="mTabs" role="tablist"></div>
-    <div class="subj">
-      <h3 id="mName" style="scroll-margin-top:90px"></h3><div class="n" id="mCount"></div>
-      <div class="bar"><i id="mBar"></i></div><div class="n" id="mOk"></div>
+    <div id="mHome">
+      <div id="mDayBox" hidden><h2 style="margin-top:18px">રોજની Current Affairs Test</h2><div id="mDay"></div></div>
+      <div id="mGrid"></div>
+      <h2>છેલ્લા ટેસ્ટ</h2>
+      <div id="mHist"></div>
     </div>
-    <div id="mTests"></div>
-    <p class="small" style="margin-top:10px">દરેક વિષયવાર ટેસ્ટમાં 25 પ્રશ્ન, આખા પેપરનો ટાઇમર અને પ્રશ્ન નંબરની પેનલ છે. દરેક પ્રશ્નમાં A થી D સાથે E (Not Attempted) વિકલ્પ છે. જવાબ અને સમજૂતી ટેસ્ટ પૂરો થયા પછી મળે છે.</p>
-    <h2>છેલ્લા ટેસ્ટ</h2>
-    <div id="mHist"></div>
-    <h2>બધા વિષયની પ્રગતિ</h2>
-    <div id="mAll"></div>
-    <p class="small">દરેક વિષયમાં નવા ટેસ્ટ ઉમેરાતા રહેશે.</p>
+    <div id="mOne" hidden></div>
   </div>
 </main>
 

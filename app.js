@@ -105,7 +105,7 @@ function normPdf(d){
   if(!d)return null;
   const ok=f=>/^pdf\/[\w.-]+\.pdf$/.test(f||"");
   return{daily:(Array.isArray(d.daily)?d.daily:[]).filter(x=>x&&isISO(x.date)&&ok(x.file)).map(x=>({date:x.date,file:x.file,n:+x.n||0})).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,50),
-    monthly:(Array.isArray(d.monthly)?d.monthly:[]).filter(x=>x&&/^\d{4}-\d{2}$/.test(x.month||"")&&ok(x.file)).map(x=>({month:x.month,file:x.file,n:+x.n||0,note:str(x.note).slice(0,60)})).sort((a,b)=>b.month.localeCompare(a.month)).slice(0,12)};
+    monthly:(Array.isArray(d.monthly)?d.monthly:[]).filter(x=>x&&/^\d{4}-\d{2}$/.test(x.month||"")&&ok(x.file)).map(x=>({month:x.month,part:+x.part||0,file:x.file,n:+x.n||0,note:str(x.note).slice(0,60)})).sort((a,b)=>b.month.localeCompare(a.month)||a.part-b.part).filter((x,i,a)=>new Set(a.slice(0,i+1).map(y=>y.month)).size<=12)};
 }
 const caDates=()=>Object.keys(CA).filter(isISO).sort().reverse();
 const inScope=(it,s)=>s==="world"||it.scope===s||(s==="india"&&it.scope==="gujarat");
@@ -418,8 +418,8 @@ const okUrl=u=>/^https?:\/\//i.test(u||"");
 const allPdfs=()=>S.pdfs.concat(TK.pdfs);
 const mName=m=>{const[y,mo]=m.split("-").map(Number);return new Date(y,mo-1,1).toLocaleDateString("gu-IN",{month:"long",year:"numeric"})};
 function renderPdf(){
-  $("fTabs").innerHTML=[["daily","દૈનિક PDF",PDFX.daily.length],["monthly","માસિક PDF",PDFX.monthly.length]].map(([k,n,c])=>`<button data-s="${k==="daily"?"world":"india"}" data-t="${k}" aria-pressed="${k===fTab}">${n}<b>${c}</b></button>`).join("");
-  const list=fTab==="daily"?PDFX.daily.map(p=>[gDate(p.date)+" · કરંટ અફેર્સ",p]):PDFX.monthly.map(p=>[mName(p.month)+" · માસિક કરંટ અફેર્સ",p]);
+  $("fTabs").innerHTML=[["daily","દૈનિક PDF",PDFX.daily.length],["monthly","માસિક PDF",new Set(PDFX.monthly.map(x=>x.month)).size]].map(([k,n,c])=>`<button data-s="${k==="daily"?"world":"india"}" data-t="${k}" aria-pressed="${k===fTab}">${n}<b>${c}</b></button>`).join("");
+  const list=fTab==="daily"?PDFX.daily.map(p=>[gDate(p.date)+" · કરંટ અફેર્સ",p]):PDFX.monthly.map(p=>[mName(p.month)+" · માસિક કરંટ અફેર્સ"+(p.part?" · ભાગ "+p.part:""),p]);
   $("fList").innerHTML=list.map(([t,p])=>`<div class="rowc"><span class="pdfi">PDF</span><div style="flex:1"><b>${esc(t)}</b>${p.note||p.n?`<div class="small">${p.note?esc(p.note):p.n+" સમાચાર"}</div>`:""}</div><a class="btn sm" href="${esc(BASE()+p.file)}" target="_blank" rel="noopener" download>Download</a></div>`).join("")
     ||`<p class="box">${fTab==="daily"?"રોજ સવારે તે દિવસના કરંટ અફેર્સની PDF અહીં આપમેળે આવી જશે.":"મહિનો પૂરો થાય એટલે આખા મહિનાની PDF અહીં આપમેળે આવી જશે."}</p>`;
   const o=allPdfs();
@@ -444,6 +444,7 @@ async function loadPacks(){
   if(packBusy||Date.now()-packAt<36e5)return;
   packBusy=true;
   const ix=await getJSON("mcq/index.json");let miss=!ix;
+  if(ix&&Array.isArray(ix.subjects))cache("_mn",Object.fromEntries(ix.subjects.map(s=>[str(s.name),Math.ceil((+s.n||0)/25)])));
   await Promise.all((ix&&Array.isArray(ix.subjects)?ix.subjects:[]).map(async s=>{
     const name=str(s.name);if(!name||!/^mcq\/[\w-]+\.json$/.test(s.file||""))return;
     const q=normPack(await getJSON(s.file),name);
@@ -453,22 +454,45 @@ async function loadPacks(){
 }
 const setOf=q=>str(q.set)||"ટેસ્ટ 1";
 const subTests=()=>{const m=new Map();for(const q of subQs()){const k=setOf(q);if(!m.has(k))m.set(k,[]);m.get(k).push(q)}return[...m].map(([name,qs])=>({name,qs,id:"subtest-"+mSub+"|"+name}))};
-let mShown=[];
+let mShown=[],mOpen=false,mSel=-1;
+const M_GRP=[["ઇતિહાસ અને બંધારણ",["બંધારણ","ભારતનો ઇતિહાસ","ગુજરાતનો ઇતિહાસ","ભારતનો વારસો"]],["ભૂગોળ અને પર્યાવરણ",["ભારત ભૂગોળ","ગુજરાત ભૂગોળ","ગુજરાતના જિલ્લા","પર્યાવરણ"]],["ગણિત, રીઝનિંગ અને ભાષા",["ગણિત","રીઝનિંગ","ગુજરાતી વ્યાકરણ","અંગ્રેજી વ્યાકરણ"]],["વિજ્ઞાન, અર્થતંત્ર અને વહીવટ",["વિજ્ઞાન અને ટેકનોલોજી","કમ્પ્યૂટર","અર્થતંત્ર","જાહેર વહીવટ અને પંચાયતી રાજ"]]];
+const M_IC={"બંધારણ":"M12 4v16M8 20h8M5 7h14M5 7l-2.700 6.300a2.800 2.800 0 0 0 5.400 0zM19 7l-2.700 6.300a2.800 2.800 0 0 0 5.400 0z","ભારતનો ઇતિહાસ":"M3 20h18M5 20v-9M9.700 20v-9M14.300 20v-9M19 20v-9M3 11h18L12 4z","ગુજરાતનો ઇતિહાસ":"M4 20V8h3.200v2.500h3V8h3.600v2.500h3V8H20v12zM9.800 20v-3.500a2.200 2.200 0 0 1 4.400 0V20","ભારતનો વારસો":"M12 19.500c-4.500 0-8.500-2.500-9.500-7.500 3 0 5.200 1 6.500 2.700M12 19.500c4.500 0 8.500-2.500 9.500-7.500-3 0-5.200 1-6.500 2.700M12 19.500c-4.500-4.500-4.500-10 0-15 4.500 5 4.500 10.500 0 15z",
+"ભારત ભૂગોળ":"M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c-5 5.500-5 12.500 0 18M12 3c5 5.500 5 12.500 0 18","ગુજરાત ભૂગોળ":"M2.500 19.500l6.500-11 4 7 2.500-4 6 8zM17.500 4.500a2 2 0 1 0 0 4 2 2 0 0 0 0-4z","ગુજરાતના જિલ્લા":"M12 21c4.500-5 7-8.500 7-11.500a7 7 0 0 0-14 0C5 12.500 7.500 16 12 21zM12 7a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5z","પર્યાવરણ":"M5 20c0-9 4-15 15-16 .5 10-4 15.500-12 14.500M5 20c1.500-5 4.500-8 9-10",
+"ગણિત":"M4 7.500h7M7.500 4v7M14 7.500h6.500M5 14.500l5 5M10 14.500l-5 5M14 15.300h6.500M14 19h6.500","રીઝનિંગ":"M9 18h6M10 21h4M8.700 15.500C6.800 14 5.700 12 5.700 9.700a6.300 6.300 0 0 1 12.600 0c0 2.300-1.100 4.300-3 5.800zM9.800 10l2.200 2 2.200-2",
+"વિજ્ઞાન અને ટેકનોલોજી":"M9.500 3h5M10.500 3v6L5 18.500A1.700 1.700 0 0 0 6.500 21h11a1.700 1.700 0 0 0 1.500-2.500L13.500 9V3M7.800 14.500h8.400","કમ્પ્યૂટર":"M4 4.500h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-10a1 1 0 0 1 1-1zM9 20.500h6M12 16.500v4","જાહેર વહીવટ અને પંચાયતી રાજ":"M4 20.500V12h16v8.500zM2.500 20.500h19M7 12a5 5 0 0 1 10 0M12 7V3h4v2h-4M8.500 20.500V16M12 20.500V16M15.500 20.500V16"};
+const M_TX={"ગુજરાતી વ્યાકરણ":"ક","અંગ્રેજી વ્યાકરણ":"A","અર્થતંત્ર":"₹"};
+const mIcon=s=>`<span class="mi">${M_IC[s]?`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${M_IC[s]}"/></svg>`:`<b>${esc(M_TX[s]||s.slice(0,1))}</b>`}</span>`;
+const mCls=s=>"g"+((M_GRP.findIndex(g=>g[1].includes(s))+1)||4);
+const mBest=()=>{const m={};for(const x of S.history)if(x.mode==="test"&&/^subtest-/.test(x.set||""))m[x.set]=Math.max(m[x.set]??-99,x.score);return m};
+const mTot=s=>Math.max(cache("_mn")?.[s]||0,new Set(subAll(s).map(setOf)).size);
 function renderMcq(){
-  $("mTabs").innerHTML=TK.subjects.map(s=>`<button class="chip" role="tab" data-s="${esc(s)}" aria-pressed="${s===mSub}">${esc(s)}</button>`).join("");
-  const qs=subQs(),ok=qs.filter(q=>S.okq[qid(q)]).length;
-  mShown=subTests();loadPacks();
+  loadPacks();$("mHome").hidden=mOpen;$("mOne").hidden=!mOpen;const best=mBest();if(mOpen)return renderSub(best);
   const dd=caDates().filter(d=>dayTest(d).length).slice(0,1);$("mDayBox").hidden=!dd.length;
   $("mDay").innerHTML=dd.map(d=>{const h=dayDone(d),best=h.length?Math.max(...h.map(x=>x.score)):null,p=pDate(d);
     return`<div class="tst day"><i>${p.getDate()}<small>${esc(p.toLocaleDateString("gu-IN",{month:"short"}))}</small></i><div><b>${esc(dayName(d))}</b><span class="small">${dayInfo(d)}${best!==null?` · <span class="best">શ્રેષ્ઠ ${fmt(best)}/${dayTest(d).length}</span>`:""}</span></div><button class="go" data-d="${d}">${h.length?"ફરી આપો":"ટેસ્ટ આપો"}</button></div>`}).join("");
-  $("mName").textContent=mSub;$("mCount").textContent=mShown.length?mShown.length+" ટેસ્ટ · "+qs.length+" પ્રશ્ન":"";
-  $("mTests").innerHTML=mShown.map((t,i)=>{const done=S.history.filter(x=>x.mode==="test"&&x.set===t.id),best=done.length?Math.max(...done.map(x=>x.score)):null;
-    return`<div class="tst"><i>${i+1}</i><div><b>${esc(t.name)}</b><span class="small">${t.qs.length} પ્રશ્ન · ${Math.ceil(t.qs.length*45/60)} મિનિટ${best!==null?` · <span class="best">શ્રેષ્ઠ ${fmt(best)}/${t.qs.length}</span>`:""}</span></div><button class="go" data-i="${i}">${done.length?"ફરી આપો":"ટેસ્ટ આપો"}</button></div>`}).join("")||`<p class="box" style="margin-top:12px">${packBusy?"ટેસ્ટ લોડ થાય છે…":"આ વિષયની ટેસ્ટ લાવવા ઇન્ટરનેટ ચાલુ કરીને ફરી ખોલો."}</p>`;
-  $("mOk").textContent=ok+"/"+qs.length+" પ્રશ્ન સાચા કર્યા";$("mBar").style.width=(qs.length?ok/qs.length*100:0)+"%";
-  $("mAll").innerHTML=TK.subjects.map(s=>{const a=subAll(s),o=a.filter(q=>S.okq[qid(q)]).length;return`<div class="sb"><span>${esc(s)}</span><div class="bar"><i style="width:${a.length?o/a.length*100:0}%"></i></div><b>${o}/${a.length}</b></div>`}).join("");
+  const known=M_GRP.flatMap(g=>g[1]),more=TK.subjects.filter(s=>!known.includes(s)),tile=s=>{const n=mTot(s),k=Object.keys(best).filter(x=>x.startsWith("subtest-"+s+"|")).length;
+    return`<button class="ms" data-s="${esc(s)}">${mIcon(s)}<b>${esc(s)}</b><span class="mp">${k?`<u><i style="width:${Math.min(100,k/Math.max(1,n)*100)}%"></i></u>${k}/${n} આપી`:`${n} ટેસ્ટ · ${mhNum(n*25)} પ્રશ્ન`}</span></button>`};
+  $("mGrid").innerHTML=[...M_GRP.map(g=>[g[0],g[1].filter(s=>TK.subjects.includes(s))]),["બીજા વિષય",more]].filter(g=>g[1].length).map((g,i)=>`<section class="g${i%4+1}"><h2 class="mg">${g[0]}</h2><div class="mgr">${g[1].map(tile).join("")}</div></section>`).join("");
   const hs=S.history.filter(x=>x.mode==="test"&&/^(subtest-|daily-|maha-|mock$)/.test(x.set||"")).slice(-6).reverse();
   $("mHist").innerHTML=hs.length?hs.map(x=>`<div class="sb th"><span>${esc(x.set==="mock"?"મિશ્ર વિષય":x.set.startsWith("maha-")?x.name||"મહા ટેસ્ટ":x.set.startsWith("daily-")?gDate(x.set.slice(6)).replace(",","")+" · Current Affairs":x.set.slice(8).replace("|"," · "))}<small>${esc(new Date(x.at).toLocaleDateString("gu-IN",{day:"numeric",month:"short"}))}</small></span><div class="bar"><i style="width:${Math.max(0,x.score/x.total*100)}%"></i></div><b>${fmt(x.score)}/${x.total}</b></div>`).join(""):'<p class="small">હજુ કોઈ ટેસ્ટ આપ્યો નથી. ઉપર વિષય પસંદ કરીને પહેલો ટેસ્ટ આપો.</p>';
 }
+/* one subject: the test to take next, and all its tests as numbered squares */
+function renderSub(best){
+  mShown=subTests();const n=mShown.length,sc=mShown.map(t=>best[t.id]),done=sc.filter(x=>x!=null).length;
+  if(mSel<0||mSel>=n)mSel=Math.max(0,sc.findIndex(x=>x==null));const t=mShown[mSel],b=sc[mSel],ok=subQs().filter(q=>S.okq[qid(q)]).length;
+  $("mOne").innerHTML=`<div class="${mCls(mSub)}"><button class="mbk" data-a="back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5l-7 7 7 7M4.500 12H20"/></svg>બધા વિષય</button>
+  <div class="mh">${mIcon(mSub)}<div><h2>${esc(mSub)}</h2><p>${n} ટેસ્ટ · ${mhNum(subQs().length)} પ્રશ્ન${ok?`<br>${mhNum(ok)} પ્રશ્ન સાચા કર્યા`:""}</p></div><div class="mr"><svg viewBox="0 0 66 66" aria-hidden="true"><circle cx="33" cy="33" r="29"/>${done?`<circle cx="33" cy="33" r="29" stroke-dasharray="${182.2*done/Math.max(1,n)} 200"/>`:""}</svg><span>${done}/${n}<small>આપી</small></span></div></div>
+  ${t?`<div class="mx"><div><b>${esc(t.name)}</b><span class="small">${t.qs.length} પ્રશ્ન · ${Math.ceil(t.qs.length*45/60)} મિનિટ${b!=null?`<br>તમારો શ્રેષ્ઠ સ્કોર ${fmt(b)}/${t.qs.length}`:""}</span></div><button class="go" data-a="start">${b!=null?"ફરી આપો":"ટેસ્ટ આપો"}</button></div>
+  <h2 style="margin-top:20px">બધી ટેસ્ટ</h2><div class="mt">${mShown.map((x,i)=>`<button data-i="${i}" class="${sc[i]==null?"":sc[i]>=x.qs.length*.6?"ok":"lo"}" aria-pressed="${i===mSel}" aria-label="${esc(x.name)}">${esc(x.name.replace(/^ટેસ્ટ\s*/,""))}${sc[i]!=null?`<small>${fmt(sc[i])}</small>`:""}</button>`).join("")}</div>
+  <div class="mk2"><span><i></i>બાકી</span><span><i class="ok"></i>60% કે વધુ</span><span><i class="lo"></i>60% થી ઓછા, ફરી આપો</span></div>`:`<p class="box" style="margin-top:12px">${packBusy?"ટેસ્ટ લોડ થાય છે…":"આ વિષયની ટેસ્ટ લાવવા ઇન્ટરનેટ ચાલુ કરીને ફરી ખોલો."}</p>`}
+  <p class="small" style="margin-top:14px">દરેક ટેસ્ટમાં 25 પ્રશ્ન છે. જવાબ અને સમજૂતી ટેસ્ટ પૂરી થયા પછી મળે છે.</p></div>`;
+}
+const mShut=()=>{mOpen=false;mSel=-1;if(!Q&&view()==="mcq")renderMcq()};
+// the phone's back button: from a test to its subject, from a subject to all subjects
+addEventListener("popstate",()=>{if(!mOpen||view()!=="mcq")return;if(Q){try{history.pushState({ms:1},"")}catch(e){}return go("mcq")}mShut();window.scrollTo(0,mTop)});
+addEventListener("hashchange",()=>{if(view()!=="mcq"){mOpen=false;mSel=-1}});
+document.addEventListener("click",e=>{const a=e.target.closest('a[href="#mcq"]');if(a&&mOpen&&!Q&&view()==="mcq"){e.preventDefault();history.back()}});
+let mTop=0;
 
 /* ---------- mock tests: "mocks" in maha/config.json = [{name: the tab, tests: ids of events}].
    A test that all of Gujarat took together stays here afterwards, for whoever missed it; before its result this page shows its countdown card ---------- */
@@ -1026,10 +1050,11 @@ onBtn("uList",b=>{if(b.dataset.more){uMore+=JOB_PAGE;renderUpd();return}
   const u=uShown[+b.dataset.n];if(!u)return;
   waShare(["📢 *"+u.title+"*",(u.tag||UPD_KIND[u.kind][0])+" જાહેર",u.org,u.exam?"પરીક્ષા: "+u.exam:"",u.date&&!(u.exam&&/પરીક્ષા/.test(u.dateLbl))?(u.dateLbl||"તારીખ")+": "+gDate(u.date):"",u.official?"સત્તાવાર વેબસાઇટ: "+u.official:"","","📲 પરીક્ષાની આવી માહિતી રોજ મેળવવા Current With Kishan Sir એપ:"].filter((l,i)=>l||i===6).join("\n"))});
 onBtn("fTabs",b=>{fTab=b.dataset.t;renderPdf()});
-onBtn("mTabs",b=>{mSub=b.dataset.s;renderMcq();$("mName").scrollIntoView({behavior:"smooth",block:"start"})});
+onBtn("mGrid",b=>{mSub=b.dataset.s;mSel=-1;mOpen=true;mTop=scrollY;try{history.pushState({ms:1},"")}catch(e){}renderMcq();window.scrollTo(0,0)});
 onBtn("tTabs",b=>{mkTab=+b.dataset.i;renderTest()});
 onBtn("tList",b=>{if(b.dataset.demo!=null){MC.dk=b.dataset.demo;mhDemo=b.dataset.demo?mhEv(mhId()).s+(mhEv(mhId()).res+1)*MIN-Date.now():0;return renderTest()}if(b.dataset.t)mkStart(b.dataset.t,!!b.dataset.new)});
-onBtn("mTests",b=>{const t=mShown[+b.dataset.i];if(t)start({id:t.id,title:mSub+" · "+t.name,qs:shuffle(t.qs),mode:"test",total:t.qs.length*45,back:"mcq"})});
+onBtn("mOne",b=>{if(b.dataset.a==="back")return history.back();if(b.dataset.i!=null){mSel=+b.dataset.i;return renderMcq()}
+  const t=mShown[mSel];if(b.dataset.a==="start"&&t){mSel=-1;start({id:t.id,title:mSub+" · "+t.name,qs:shuffle(t.qs),mode:"test",total:t.qs.length*45,back:"mcq"})}});
 for(const id of["plExam","plDate","plHours"])$(id).addEventListener("change",()=>{const P=S.plan,d=$("plDate").value;P.exam=$("plExam").value.replace(/\s+/g," ").trim().slice(0,40);P.date=isISO(d)?d:"";P.hours=+$("plHours").value||4;save();renderPlanner()});
 $("plTasks").addEventListener("change",e=>{const id=e.target.dataset.id;if(!id)return;const t=today(),d=new Set(S.plan.done[t]||[]);e.target.checked?d.add(id):d.delete(id);S.plan.done[t]=[...d];save();renderPlanner()});
 onBtn("plSubs",b=>{const P=S.plan,s=b.dataset.sub,i=P.subs.indexOf(s);if(i>=0)P.subs.splice(i,1);else if(!planAddSub(s))return;save();renderPlanner()});
