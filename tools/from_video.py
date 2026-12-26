@@ -7,8 +7,8 @@ VIDEO.json is either the video pipeline's own script.json or the short form this
   python3 tools/from_video.py --short script.json VIDEO.json
 
 The draft has one item per question, in the video's order (points, gk, hl, qa and, when the video gives them, scope and top
-filled; "cat", "title" and "news" still to be written) and "test": the questions of the short video (the 12 most important;
-all of them when none is marked) with four options, for the app's test of the day."""
+filled; "cat", "title" and "news" still to be written) and "test": the same questions, all of them, with four options, for
+the app's test of the day."""
 import json, re, sys
 
 def short(d):
@@ -18,7 +18,7 @@ def short(d):
         "cat": q.get("category", ""), "q": q["question"], "o": q["options"], "a": q["answer"],
         "pts": q.get("explain", {}).get("points", []), "gk": q.get("static_gk", {}).get("points", []),
         "one": [[i["q"], i["a"]] for i in q.get("oneliners", {}).get("items", [])], "poll": bool(q.get("poll")),
-        "scope": q.get("scope", ""), "short": bool(q.get("in_short"))}
+        "scope": q.get("scope", "")}
         for q in d["questions"]]}
 
 plain = lambda t: re.sub(r"\s+", " ", t.replace("**", "")).strip()
@@ -44,8 +44,6 @@ def draft(v):
                       "qa": [[plain(q["q"]), plain(q["o"][k])]] + [[plain(a), plain(b)] for a, b in q["one"][:2]]})
         if q.get("poll"):
             items[-1]["top"] = True
-        if any(x.get("short") for x in v["questions"]) and not q.get("short"):
-            continue
         test.append({"q": plain(q["q"]), "o": [plain(o) for o in q["o"]], "a": k, "e": " ".join(plain(p) for p in q["pts"][:2])})
     return {"date": v["date"], "items": items, "test": test}
 
