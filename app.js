@@ -1218,7 +1218,7 @@ async function errGo(){if(eBusy)return;
   if(!ok)try{ok=(await fetch(MC.api+"/report",{method:"POST",body:JSON.stringify(x),signal:AbortSignal.timeout(12000)})).ok}catch(e){}
   eBusy=false;$("erGo").textContent="મોકલો";
   if(!ok){$("erM").textContent="મોકલાયું નહીં. ઇન્ટરનેટ ચાલુ કરીને ફરી દબાવો.";return}
-  reps().unshift({...x,d,at:Date.now()});S.rep=S.rep.slice(0,40);save();errClose();repShow();openPop({kind:"sent",title:"મળી ગયું!",lines:[],html:"<p>તમારો મેસેજ મળ્યો છે. તપાસીને જવાબ <b>આ એપમાં જ</b> મોકલીશું.</p>",btn:"બરાબર",later:""})}
+  reps().unshift({...x,d,at:Date.now()});S.rep=S.rep.slice(0,40);save();errClose();repShow();openPop({kind:"sent",title:"મળી ગયું!",lines:[],html:"<p>તમારો મેસેજ મળ્યો છે. તપાસીને જવાબ <b>આ એપમાં જ</b> મોકલીશું.</p>",btn:"OK",later:""})}
 /* the student's own reports with the answers */
 const repHead=(r,a)=>a.s==="fixed"?"ભૂલ હતી, સુધારી દીધી":r.w==="MCQ"?"એપનો જવાબ સાચો છે":"એપની માહિતી સાચી છે";
 const RP_DEMO={fixed:"સાચો જવાબ: (અહીં નવો સાચો જવાબ આવશે). ચકાસીને એપમાં સુધારી દીધું છે. ધ્યાન દોરવા બદલ આભાર!",right:"કારણ: (અહીં ચકાસેલી ટૂંકી સમજૂતી આવશે, જેથી શંકા દૂર થાય)."};
@@ -1237,7 +1237,7 @@ function repTry(){clearTimeout(rpT);const w=reps().filter(r=>r.ans&&!r.seen);if(
   if(!$("pop").hidden||!$("errF").hidden||!$("repF").hidden||!$("coach").hidden||Q&&!Q.done||document.hidden||Date.now()-popAt<700){rpT=setTimeout(repTry,1200);return}
   const r=w[0];r.seen=1;save();repShow();repPop(r,r.ans,w.length-1,w.length>1?()=>{popAt=0;repTry()}:null)}
 const RP_POP={
-  sent:()=>openPop({kind:"sent",title:"મળી ગયું!",lines:[],html:"<p>તમારો મેસેજ મળ્યો છે. તપાસીને જવાબ <b>આ એપમાં જ</b> મોકલીશું.</p>",btn:"બરાબર",later:""}),
+  sent:()=>openPop({kind:"sent",title:"મળી ગયું!",lines:[],html:"<p>તમારો મેસેજ મળ્યો છે. તપાસીને જવાબ <b>આ એપમાં જ</b> મોકલીશું.</p>",btn:"OK",later:""}),
   news:()=>openPop({kind:"news",title:"એપમાં નવું ઉમેરાયું",lines:["બંધારણ, ઇતિહાસ અને અંગ્રેજીની ટોપિક વાઇઝ ટેસ્ટ","રોજના સમાચાર અને Current Affairs Test","કોઈ ભૂલ દેખાય તો \"ભૂલ જણાવો\" દબાવો"],btn:"જોઈએ"}),
   update:()=>openPop({kind:"update",title:"એપની નવી અપડેટ આવી છે",lines:["નવી સુવિધા અને સુધારા મેળવો","તમારો સ્કોર અને સેવ કરેલું બધું સચવાઈ રહેશે"],btn:"અપડેટ કરો"}),
   review:()=>openPop({kind:"review",title:"એપ ઉપયોગી લાગી?",lines:["Play Store પર તમારો અભિપ્રાય આપો","તમારા સૂચનથી એપ વધુ સારી બનશે"],btn:"Review આપો"}),
