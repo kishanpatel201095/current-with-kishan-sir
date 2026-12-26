@@ -1,6 +1,5 @@
 {
  "on": true,
- "report": true,
  "api": "https://current.teachingkishan.com/api",
  "api2": "https://maha-test.kishanpatel201095.workers.dev",
  "events": [
