@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 230 262">
+<defs>
+<linearGradient id="k" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d2ae72"/><stop offset="1" stop-color="#a87f42"/></linearGradient>
+<linearGradient id="s" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d99a66"/><stop offset="1" stop-color="#bd7843"/></linearGradient>
+<linearGradient id="c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9b77c"/><stop offset="1" stop-color="#b38a4c"/></linearGradient>
+</defs>
+<g stroke-linecap="round" stroke-linejoin="round" fill="none">
+<!-- arm at the side -->
+<path d="M178 206L184 262" stroke="#b9743f" stroke-width="21"/>
+<path d="M166 164Q178 178 181 212" stroke="#9f763b" stroke-width="35"/>
+<path d="M164 220l33 -5" stroke="#7d5a28" stroke-width="4"/>
+<!-- body -->
+<path d="M64 262V176Q64 146 96 140L138 140Q172 146 172 176V262Z" fill="url(#k)"/>
+<path d="M66 246H171" stroke="#5b3210" stroke-width="19" stroke-linecap="butt"/>
+<rect x="104" y="235" width="29" height="22" rx="4" fill="#f2c23e" stroke="#a8781a" stroke-width="2.500"/><rect x="112" y="241" width="13" height="10" rx="2" fill="#5b3210"/>
+<!-- neck, open collar -->
+<path d="M101 118V142Q118 160 135 142V118Z" fill="#b06b3a"/>
+<path d="M100 138L118 158L136 138L149 146L128 170L118 159L108 170L87 146Z" fill="#dab77c" stroke="#94702f" stroke-width="2"/>
+<path d="M118 160V236" stroke="#8a682c" stroke-width="2.200"/>
+<g fill="#6d4c18"><circle cx="123" cy="181" r="2.600"/><circle cx="123" cy="201" r="2.600"/><circle cx="123" cy="221" r="2.600"/></g>
+<!-- pockets, name plate, ribbon -->
+<g stroke="#8a682c" stroke-width="2.200" fill="#c39c5c"><path d="M77 188H106V212Q106 218 100 218H83Q77 218 77 212Z"/><path d="M77 188H106V196L91.500 202L77 196Z"/><path d="M133 188H162V212Q162 218 156 218H139Q133 218 133 212Z"/><path d="M133 188H162V196L147.500 202L133 196Z"/></g>
+<rect x="77" y="177" width="29" height="8" rx="2" fill="#1c2333"/><path d="M83 181H100" stroke="#fff" stroke-width="2"/>
+<!-- whistle cord -->
+<path d="M157 156Q168 182 148 195" stroke="#1d2f6f" stroke-width="3.600"/><circle cx="147.500" cy="196" r="3" fill="#f2c23e"/>
+<!-- shoulder straps -->
+<path d="M78 157L96 144" stroke="#7d1414" stroke-width="11"/><path d="M80.500 155.500L93 146.500" stroke="#1d2f6f" stroke-width="4.500"/>
+<path d="M158 157L141 144" stroke="#7d1414" stroke-width="11"/><path d="M155.500 155.500L144 146.500" stroke="#1d2f6f" stroke-width="4.500"/>
+<!-- head -->
+<ellipse cx="80" cy="92" rx="8" ry="11" fill="#bd7843"/><ellipse cx="156" cy="92" rx="8" ry="11" fill="#b06b3a"/>
+<path d="M82 66H154V94Q154 130 118 134Q82 130 82 94Z" fill="url(#s)"/>
+<path d="M82 66H89V88Q83 86 82 84ZM154 66H147V88Q153 86 154 84Z" fill="#1a1310"/>
+<path d="M94 82Q101 77 109 81M127 81Q135 77 142 82" stroke="#1a1310" stroke-width="4.200"/>
+<ellipse cx="102" cy="92" rx="6.500" ry="6" fill="#fff"/><ellipse cx="134" cy="92" rx="6.500" ry="6" fill="#fff"/><circle cx="103" cy="92.500" r="3.900" fill="#24160e"/><circle cx="133" cy="92.500" r="3.900" fill="#24160e"/><circle cx="104.300" cy="91" r="1.300" fill="#fff"/><circle cx="134.300" cy="91" r="1.300" fill="#fff"/>
+<path d="M118 92Q114 102 116 104Q118 105.500 121 104" stroke="#9c5c2e" stroke-width="2.800"/>
+<path d="M107 116Q118 125 129 116Q126 124 118 124.500Q110 124 107 116Z" fill="#fff" stroke="#7c2f1d" stroke-width="1.800"/>
+<path d="M118 107.500Q111 104.500 104 110Q100 113.500 95 111.500Q100 118.500 108 116.500Q114 115.500 118 112.500Q122 115.500 128 116.500Q136 118.500 141 111.500Q136 113.500 132 110Q125 104.500 118 107.500Z" fill="#1a1310"/>
+<!-- peaked cap -->
+<path d="M68 42Q66 20 118 14Q170 20 168 42Q166 54 152 58H84Q70 54 68 42Z" fill="url(#c)" stroke="#94702f" stroke-width="2"/>
+<path d="M84 54Q118 46 152 54L153 68Q118 60 83 68Z" fill="#1d2f6f"/><path d="M83.500 60.500Q118 52.500 152.500 60.500" stroke="#c81e1e" stroke-width="4.500"/>
+<path d="M81 67Q118 58 155 67Q152 80 118 78Q84 80 81 67Z" fill="#15110f"/><path d="M90 71.500Q118 66 146 71.500" stroke="#4b4440" stroke-width="2.500"/>
+<path d="M118 27l3.800 7.800 8.600 1.200-6.200 6 1.500 8.500-7.700-4-7.700 4 1.500-8.500-6.200-6 8.600-1.200z" fill="#f7cf4c" stroke="#a8781a" stroke-width="1.800"/>
+<!-- saluting arm -->
+<path d="M30 150L58 98" stroke="#c9844e" stroke-width="20"/>
+<path d="M74 168Q52 172 33 156" stroke="#c19a5b" stroke-width="36"/>
+<path d="M24.500 138L47 149.500" stroke="#7d5a28" stroke-width="3.500"/>
+<path d="M38.500 116.500L55 125.500" stroke="#20242e" stroke-width="7"/>
+<path d="M50 104Q48 92 60 82L82 64Q88 61 90 66Q91 69 87 73L70 90L68 104Q62 114 50 104Z" fill="#dda06c" stroke="#a9683a" stroke-width="1.800"/>
+<path d="M65 88L85 69M68 93L74 86" stroke="#a9683a" stroke-width="1.700"/><path d="M53 97Q50 86 57 78Q61 75 63 80L61 88" fill="#dda06c" stroke="#a9683a" stroke-width="1.800"/>
+</g></svg>

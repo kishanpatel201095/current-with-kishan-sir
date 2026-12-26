@@ -1344,7 +1344,7 @@ function renderSocial(){
 
 /* ---------- a test that all students take together: LRD mock test, મહા ટેસ્ટ ----------
    All get the same questions at the same time; after the result time each one sees the rank in Gujarat.
-   maha/config.json switches it on: {on, api and api2: addresses of the server, demo, events:[{id, title, sub: small line under the title, start, min, res: minutes after the start when the result opens, n, parts:[{name,n,subs:[[name,n]]}], pass: % needed in every part, topics}]}.
+   maha/config.json switches it on: {on, api and api2: addresses of the server, demo, events:[{id, title, sub: small line under the title, theme: "police" = its own colours with the constable, start, min, res: minutes after the start when the result opens, n, parts:[{name,n,subs:[[name,n]]}], pass: % needed in every part, topics}]}.
    Nothing is shown while the file is missing, "on" is false, or there is neither a server nor "demo". demo = private preview: sample numbers, always labelled so.
    The phone marks the test. It sends only the number of right and wrong answers of each part and a random number kept on the phone (so that one phone counts once). No name, no number, no login.
    Questions come early but locked (maha/<id>.json, made by tools/make_event.py); the server gives the key from the start. */
@@ -1382,16 +1382,18 @@ function mhTick(){
   for(const e of document.querySelectorAll("main:not([hidden]) .mhs"))e.textContent=mhClock(ms);
 }
 /* the card: on the home page, and at the top of its own page */
+const mhSkin=id=>mhEv(id).theme==="police"?"pol":"";
 function mhCard(id,home){
-  const e=mhEv(id),p=mhPhase(id),t=mhMine(id),kick=(x,dot)=>`<span class="mhk">${dot?"<i></i>":""}${x}</span>`,more=x=>home?`<div class="mhm"><span>${x}</span>${mhAr}</div>`:"",H=home?"span":"h2",T=x=>`<${H} class="h2">${x}</${H}>`,name=esc(e.title),sub=e.sub?`<p class="mhu">${esc(e.sub)}</p>`:"";
-  if(p==="pre")return kick(mhDate(e)+", "+mhWeek(e)+" · "+mhAt(e,0)+" થી "+mhAt(e,e.min))+T(name)+sub+`<p>આખું ગુજરાત એકસાથે આપશે. જાણો ગુજરાતમાં તમારો રેન્ક.</p>`+mhBoxes()+more(e.n+" પ્રશ્ન · "+e.min+" મિનિટ · Free");
-  if(p==="live"&&!(t&&t.done))return kick("અત્યારે ચાલુ છે",1)+T(name)+sub+`<p>આખું ગુજરાત અત્યારે ટેસ્ટ આપી રહ્યું છે.</p><div class="mhr mhn"><b class="mhs"></b><span>બાકી</span></div>`+(home?`<span class="btn go">${t?"ટેસ્ટ ચાલુ રાખો":"ટેસ્ટ શરૂ કરો"}</span>`:`<button class="go" data-a="start">${t?"ટેસ્ટ ચાલુ રાખો":"ટેસ્ટ શરૂ કરો"}</button>`);
+  const e=mhEv(id),p=mhPhase(id),t=mhMine(id),kick=(x,dot)=>`<span class="mhk">${dot?"<i></i>":""}<span>${x}</span></span>`,more=x=>home?`<div class="mhm"><span>${x}</span>${mhAr}</div>`:"",H=home?"span":"h2",T=x=>`<${H} class="h2">${x}</${H}>`,name=esc(e.title),sub=e.sub?`<p class="mhu">${esc(e.sub)}</p>`:"",
+    top=(a,b)=>e.theme==="police"?`<div class="mhw"><div>${a+b+sub}</div><span class="mhf"><img src="${BASE()}maha/police.svg" alt="" width="126" height="143"></span></div>`:a+b+sub;
+  if(p==="pre")return top(kick(mhDate(e)+", "+mhWeek(e)+(e.theme==="police"?"<br>":" · ")+mhAt(e,0)+" થી "+mhAt(e,e.min)),T(name))+`<p>આખું ગુજરાત એકસાથે આપશે. જાણો ગુજરાતમાં તમારો રેન્ક.</p>`+mhBoxes()+more(e.n+" પ્રશ્ન · "+e.min+" મિનિટ · Free");
+  if(p==="live"&&!(t&&t.done))return top(kick("અત્યારે ચાલુ છે",1),T(name))+`<p>આખું ગુજરાત અત્યારે ટેસ્ટ આપી રહ્યું છે.</p><div class="mhr mhn"><b class="mhs"></b><span>બાકી</span></div>`+(home?`<span class="btn go">${t?"ટેસ્ટ ચાલુ રાખો":"ટેસ્ટ શરૂ કરો"}</span>`:`<button class="go" data-a="start">${t?"ટેસ્ટ ચાલુ રાખો":"ટેસ્ટ શરૂ કરો"}</button>`);
   if(p==="live"||p==="wait")return kick(name+" · "+(t&&t.done?"તમારી ટેસ્ટ જમા થઈ ગઈ":"સમય પૂરો થયો"))+T(t&&t.done?"ગુજરાતમાં તમારો રેન્ક "+mhAt(e,e.res)+" વાગ્યે":"પરિણામ "+mhAt(e,e.res)+" વાગ્યે")+(p==="wait"?`<p>પરિણામ આવવામાં <b class="mhs"></b> બાકી</p>`:`<p>બધા વિદ્યાર્થીઓની ટેસ્ટ પૂરી થાય પછી રેન્ક ગણાશે.</p>`)+more("વિગત જુઓ");
   if(t&&t.r)return kick(name+" · "+mhDate(e))+T("ગુજરાતમાં તમારો રેન્ક")+`<div class="mhr"><b>${mhNum(t.r.rank)}</b><span>${mhNum(t.r.n)} વિદ્યાર્થીઓમાંથી</span></div>`+(t.r.pct?`<span class="mhp">તમે ${t.r.pct}% વિદ્યાર્થીઓથી આગળ</span>`:"")+more("પૂરું પરિણામ જુઓ");
   if(t&&t.done)return kick(name+" · "+mhDate(e))+T("ગુજરાતનો રેન્ક ગણાઈ રહ્યો છે…")+`<p>ઇન્ટરનેટ ચાલુ રાખો, રેન્ક થોડી વારમાં દેખાશે.</p>`+more("તમારા ગુણ જુઓ");
   return kick(name+" · "+mhDate(e))+T("ટેસ્ટ પૂરી થઈ")+`<p>રહી ગયા હો તો પ્રેક્ટિસ માટે આપી શકો છો.</p>`+more("પ્રેક્ટિસ માટે આ ટેસ્ટ આપો");
 }
-function mhHome(){const e=$("mhHome");e.hidden=!mhShow();if(e.hidden)return;e.innerHTML=mhMap+mhCard(mhId(),true);mhPh="";mhTickSoon()}
+function mhHome(){const e=$("mhHome");e.hidden=!mhShow();if(e.hidden)return;e.className="mhc "+mhSkin(mhId());e.innerHTML=mhMap+mhCard(mhId(),true);mhPh="";mhTickSoon()}
 const mhTickSoon=()=>{const id=mhId(),t=mhMine(id);mhPh=id+mhPhase(id)+(t?[t.done,t.sent,!!t.r].join():"");mhTick()};
 const mhMark=([c,w])=>c-w*NEG,mhNeed=(e,x)=>(e.pass||0)*x.n/100;
 function mhRes(id){
@@ -1405,7 +1407,7 @@ function mhRes(id){
 function renderMaha(){
   if(!mhOn()){$("mhTop").innerHTML="";$("mhBody").innerHTML='<p class="box" style="margin-top:14px">અત્યારે કોઈ ટેસ્ટ નથી.</p>';return}
   const id=mhId(),e=mhEv(id),p=mhPhase(id),t=mhMine(id),old=Object.keys(mhState().t).filter(k=>k!==id&&mhMine(k).r&&mhMine(k).p&&mhEv(k)).sort((a,b)=>mhEv(a).s-mhEv(b).s).pop();
-  $("mhTop").innerHTML=(MC.demo?`<div class="mhd"><b>ખાનગી preview: કયો સમય જોવો છે? (વિદ્યાર્થીઓના આંકડા નમૂનાના છે)</b><div>${[["","સાચો સમય"],["pre","શરૂ થવાની 10 સેકન્ડ પહેલાં"],["live","ટેસ્ટ ચાલુ"],["wait","પરિણામની રાહ"],["done","પરિણામ"]].map(([k,n])=>`<button data-a="demo" data-k="${k}" aria-pressed="${(MC.dk||"")===k}">${n}</button>`).join("")}</div></div>`:"")+`<section class="mhc">${mhMap}${mhCard(id)}</section>`;
+  $("mhTop").innerHTML=(MC.demo?`<div class="mhd"><b>ખાનગી preview: કયો સમય જોવો છે? (વિદ્યાર્થીઓના આંકડા નમૂનાના છે)</b><div>${[["","સાચો સમય"],["pre","શરૂ થવાની 10 સેકન્ડ પહેલાં"],["live","ટેસ્ટ ચાલુ"],["wait","પરિણામની રાહ"],["done","પરિણામ"]].map(([k,n])=>`<button data-a="demo" data-k="${k}" aria-pressed="${(MC.dk||"")===k}">${n}</button>`).join("")}</div></div>`:"")+`<section class="mhc ${mhSkin(id)}">${mhMap}${mhCard(id)}</section>`;
   let b="";
   if(p==="done"&&t&&t.done)b+=mhRes(id);
   if(p==="done"&&!(t&&t.done))b+='<button class="go" data-a="prac" style="margin-top:16px">પ્રેક્ટિસ માટે આ ટેસ્ટ આપો</button><p class="small" style="text-align:center">પ્રેક્ટિસમાં રેન્ક આવતો નથી.</p>';
