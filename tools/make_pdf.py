@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Build a current-affairs PDF for the "Current With Kishan Sir" app.
 
-Usage:  python3 make_pdf.py OUT.pdf "Title on the cover" ca/2026-12-22.json [more ca files...]
-One input file makes a daily PDF; many files (a whole month) make a monthly PDF.
-Needs google-chrome (or chromium) and npm (to fetch the Hind Vadodara font once).
+Usage:  python3 make_pdf.py OUT.pdf "Title of the document" ca/2026-12-22.json
+Each item becomes: question and answer (the first pair of its "qa"), explanation, static GK, one-liners (the other pairs). No options.
+Needs google-chrome (or chromium), npm (to fetch the Hind Vadodara font once) and pymupdf (fetched when missing).
 """
 import re, sys, json, html, os, subprocess, shutil, tempfile
 
@@ -11,7 +11,6 @@ APP = "Current With Kishan Sir"
 FD = "/tmp/tkfonts"
 MONTHS = ["જાન્યુઆરી", "ફેબ્રુઆરી", "માર્ચ", "એપ્રિલ", "મે", "જૂન", "જુલાઈ", "ઓગસ્ટ", "સપ્ટેમ્બર", "ઓક્ટોબર", "નવેમ્બર", "ડિસેમ્બર"]
 SCOPES = [("gujarat", "ગુજરાત"), ("india", "ભારત"), ("world", "વિશ્વ")]
-COLORS = {"gujarat": "#15803d", "india": "#d96a00", "world": "#2236c9"}
 
 
 def font_css():
@@ -48,34 +47,116 @@ def marked(text, it):
     return re.sub(rx, r'<span class="hl">\1</span>', e(text))
 
 
-def one_liners(it):
-    """The question-and-answer lines ("qa") as list items."""
-    return "".join(f"<li>{e(q[0])} <b>→ {e(q[1])}</b></li>" for q in it.get("qa") or [] if isinstance(q, list) and len(q) > 1)
+def covered(sentence, it):
+    """True when every key phrase and number of a "news" sentence is already in the points: it is then not printed twice."""
+    pts = " ".join(it.get("points") or [])
+    keys = [h for h in it.get("hl") or [] if str(h) in sentence] + re.findall(r"\d[\d,.]*\d|\d", sentence)
+    return bool(keys) and all(str(k) in pts for k in keys)
 
 
-def day_html(data, with_date):
-    out, n = [], 0
-    if with_date:
-        out.append(f'<h2 class="day">{e(gdate(data["date"]))}</h2>')
+def explain(it):
+    news = [x.strip() for x in re.split(r"(?<=[.।?!])\s+(?=[^\d\s])", str(it.get("news") or "")) if x.strip()]
+    out = []
+    for x in news:                      # a full stop after an initial ("K. M.") is not the end of a sentence
+        if out and re.search(r"(^|\s)\S{1,3}\.$", out[-1]):
+            out[-1] += " " + x
+        else:
+            out.append(x)
+    return [x for x in out if not covered(x, it)] + list(it.get("points") or [])
+
+
+# Same look as the pages of the daily video's PDF: question, answer, explanation, static GK, one-liners. No options.
+CONTENT_CSS = """
+@page{size:595.44pt 842.04pt;margin:88pt 36pt 50pt}
+*{box-sizing:border-box}
+body{font-family:HV,'Noto Sans Gujarati',sans-serif;font-size:12.3pt;line-height:1.5;color:#18243a;margin:0;-webkit-print-color-adjust:exact}
+.day{break-before:page}.day:first-child{break-before:auto}.day::before{content:"";display:block;height:50pt}
+.mk{display:block;height:1px;font-size:1px;color:#fff;overflow:hidden;margin-bottom:-1px}
+.it{border-bottom:1px solid #dcd3bf;padding:9pt 0 11pt}.it:last-child{border:0}
+.q{display:grid;grid-template-columns:auto 1fr;gap:9pt;align-items:start;break-inside:avoid;break-after:avoid}
+.q b{background:#18243a;color:#fff;border-radius:99px;padding:2.5pt 10pt 0;font-size:11.5pt;font-weight:700;white-space:nowrap}
+.q h4{margin:0;font-size:15.8pt;line-height:1.4;color:#a61922;font-weight:700}
+.cat{margin:3pt 0 0;font-size:11pt;color:#5a6478;break-after:avoid;break-inside:avoid}.cat b{color:#b85500}
+.a{display:grid;grid-template-columns:15pt 1fr;gap:7pt;align-items:start;border:1.2pt solid #218c42;background:#e9f7ec;border-radius:6pt;padding:6pt 10pt 4pt;margin:6pt 0 0;font-size:13.4pt;line-height:1.4;font-weight:700;color:#187632;break-inside:avoid}
+.a svg{width:15pt;height:15pt;margin-top:1.5pt;fill:none;stroke:#187632;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+.lt{break-after:avoid;break-inside:avoid;padding-top:8pt}.lb{display:inline-block;color:#fff;background:#a61922;border-radius:99px;font-size:11pt;font-weight:700;padding:2pt 10pt 0}
+.lb.g{background:#1e6cd4}.lb.o{background:#187e8a}
+.hl{color:#a61922;font-weight:600;background:#ffeedf;border-radius:2pt}
+ul{list-style:none;margin:2pt 0 0;padding:0}li{break-inside:avoid;position:relative;padding:2.5pt 0 0 16pt}
+li::before{content:"";position:absolute;left:3pt;top:calc(.6em + 2.5pt);width:5pt;height:5pt;background:#e56e1c;transform:rotate(45deg)}
+.ol b{color:#187632}
+"""
+FRAME_CSS = """
+@page{size:595.44pt 842.04pt;margin:0}*{box-sizing:border-box}
+body{font-family:HV,'Noto Sans Gujarati',sans-serif;margin:0;color:#fff;-webkit-print-color-adjust:exact}
+.pg{position:relative;width:595.44pt;height:842pt;overflow:hidden;break-after:page}
+.wm{position:absolute;left:140pt;top:262pt;width:315pt;opacity:.06}
+.tw{position:absolute;font-size:43pt;font-weight:700;color:#187e8a;opacity:.075;transform:rotate(-32deg);white-space:nowrap}
+.top{position:absolute;left:0;right:0;top:0;height:68pt;background:#187e8a;border-bottom:3.6pt solid #e56e1c}
+.top img{position:absolute;left:25pt;top:4pt;height:57pt}.top b{position:absolute;left:92pt;top:10pt;font-size:18pt;line-height:1.3;color:#f8ba3e}.top span{position:absolute;left:92pt;top:37pt;font-size:12.2pt;font-weight:600}
+.big{height:122pt}.big img{top:5pt;height:108pt}.big i{position:absolute;left:142pt;top:15pt;font-style:normal;font-size:12.2pt;font-weight:700;background:#a61922;border-radius:99px;padding:3.5pt 10pt 1pt}.big b{left:142pt;top:42pt;font-size:25pt}.big span{left:142pt;top:81pt;font-size:14.4pt}
+.bot{position:absolute;left:0;right:0;bottom:0;height:36pt;background:#1b2636;font-size:10pt;font-weight:600;line-height:38pt;padding-left:36pt}
+"""
+TK_LOGO = "file://" + os.path.join(os.path.dirname(os.path.abspath(__file__)), "tk-logo.png")
+CHECK = '<svg viewBox="0 0 24 24"><path d="M4 13l5 5L20 6"/></svg>'
+
+
+def day_body(data, mark=""):
+    out, n = ['<section class="day">' + (f'<a class="mk" href="{mark}">.</a>' if mark else "")], 0
     for key, name in SCOPES:
-        items = [i for i in data.get("items", []) if i.get("scope") == key]
-        if not items:
-            continue
-        out.append(f'<h3 class="sc" style="background:{COLORS[key]}">{name}</h3>')
-        for it in items:
+        for it in [i for i in data.get("items", []) if i.get("scope") == key]:
             n += 1
-            pts = "".join(f"<li>{marked(p, it)}</li>" for p in it.get("points", []))
-            gk = "".join(f"<li>{marked(p, it)}</li>" for p in it.get("gk", []))
-            qa = one_liners(it)
-            out.append(
-                f'<div class="it"><div class="hd"><span class="no" style="background:{COLORS[key]}">{n}</span>'
-                f'<span class="cat">{e(it.get("cat"))}</span>{"<span class=imp>★ અતિ મહત્વનું</span>" if it.get("top") else ""}</div>'
-                f'<h4>{e(it.get("title"))}</h4><p>{marked(it.get("news"), it)}</p>'
-                + (f'<div class="lb">મહત્વની માહિતી</div><ul>{pts}</ul>' if pts else "")
-                + (f'<div class="gk"><div class="lb">સંબંધિત GK</div><ul>{gk}</ul></div>' if gk else "")
-                + (f'<div class="ol"><div class="lb">One Liner</div><ol>{qa}</ol></div>' if qa else "")
-                + "</div>")
-    return "".join(out), n
+            li = lambda xs: "".join(f"<li>{marked(x, it)}</li>" for x in xs)
+            qa = [q for q in it.get("qa") or [] if isinstance(q, list) and len(q) > 1]
+            head = (f'<div class="q"><b>પ્રશ્ન {n}</b><h4>{e(qa[0][0] if qa else it.get("title"))}</h4></div>'
+                    f'<p class="cat">વિષય: {e(it.get("cat"))} · {name}{" · <b>★ અતિ મહત્વનું</b>" if it.get("top") else ""}</p>')
+            if qa:
+                head += f'<div class="a">{CHECK}<span>જવાબ : {e(qa[0][1])}</span></div>'
+            out.append(f'<div class="it">{head}<div class="lt"><span class="lb">સમજૂતી</span></div><ul>{li(explain(it))}</ul>'
+                       + (f'<div class="lt"><span class="lb g">Static GK</span></div><ul>{li(it["gk"])}</ul>' if it.get("gk") else "")
+                       + (f'<div class="lt"><span class="lb o">One-liner</span></div><ul class="ol">{"".join(f"<li>{e(a)} – <b>{e(b)}</b></li>" for a, b, *_ in qa[1:])}</ul>' if qa[1:] else "") + "</div>")
+    return "".join(out) + "</section>", n
+
+
+def frame(iso, first):
+    """The page behind the text: header, watermark and footer of one day."""
+    wm = "".join(f'<div class="tw" style="left:{x}pt;top:{y}pt">TEACHING KISHAN</div>' for x, y in
+                 ((-150, 150), (250, 150), (-40, 390), (360, 390), (-150, 630), (250, 630), (-40, 850), (360, 850)))
+    return (f'<div class="pg"><img class="wm" src="{TK_LOGO}">{wm}<div class="top{" big" if first else ""}"><img src="{TK_LOGO}">{"<i>DAILY CURRENT AFFAIRS</i>" if first else ""}'
+            f'<b>દૈનિક કરંટ અફેર્સ</b><span>{gdate(iso)} • Teaching Kishan</span></div><div class="bot">TEACHING KISHAN • {APP} App • YouTube પર Subscribe</div></div>')
+
+
+def page(css, body):
+    return f'<!DOCTYPE html><html lang="gu"><head><meta charset="utf-8"><style>{font_css()}{css}</style></head><body>{body}</body></html>'
+
+
+def mupdf():
+    try:
+        import pymupdf
+    except ImportError:
+        subprocess.run([sys.executable, "-m", "pip", "install", "-q", "--break-system-packages", "pymupdf"], check=True, timeout=240)
+        import pymupdf
+    return pymupdf
+
+
+def chrome_pdf(html_text, out, tmp):
+    exe = next((c for c in ("google-chrome", "chromium", "chromium-browser") if shutil.which(c)), None)
+    if not exe:
+        sys.exit("No Chrome/Chromium found: cannot build the PDF.")
+    with open(out + ".html", "w", encoding="utf8") as f:
+        f.write(html_text)
+    subprocess.run([exe, "--headless=new", "--no-sandbox", "--disable-gpu", "--no-pdf-header-footer", f"--user-data-dir={tmp}/chrome",
+                    f"--print-to-pdf={out}", "file://" + out + ".html"], capture_output=True, timeout=300)
+    if not os.path.exists(out) or os.path.getsize(out) < 1500:
+        sys.exit("Chrome did not make the PDF.")
+    return mupdf().open(out)
+
+
+def dress(p, frames, k, n, over=False):
+    """Put page k of the frames behind page p (over: in front of it), and the page number n in its footer."""
+    m = mupdf()
+    p.show_pdf_page(p.rect, frames, k, overlay=over)
+    p.insert_text((p.rect.width - 36 - 5.6 * len(str(n)) , p.rect.height - 14.5), str(n), fontsize=10, fontname="hebo", color=(.97, .73, .24))
 
 
 # The web host (Cloudflare Pages) refuses any file over 25 MiB, and one such file would stop the whole site from updating.
@@ -108,56 +189,22 @@ def fit(out, limit=LIMIT):
 
 
 def main():
-    if len(sys.argv) < 4:
+    if len(sys.argv) != 4:
         sys.exit(__doc__)
-    out, title, files = sys.argv[1], sys.argv[2], sorted(sys.argv[3:])
-    days = [json.load(open(f, encoding="utf8")) for f in files]
-    body, total = "", 0
-    for d in days:
-        h, n = day_html(d, len(days) > 1)
-        body += h
-        total += n
-    css = font_css() + """
-@page{size:A4;margin:14mm 13mm}
-*{box-sizing:border-box}
-body{font-family:HV,'Noto Sans Gujarati',sans-serif;font-size:11.5pt;line-height:1.5;color:#101a44;margin:0}
-.cover{background:linear-gradient(135deg,#101c80,#3b5bff);color:#fff;border-radius:14px;padding:16px 20px;margin-bottom:12px;display:flex;align-items:center;gap:14px}
-.cover .lg{width:58px;height:58px;border-radius:50%;border:2px solid #ffc533;background:#fff}
-.cover .app{font-size:11pt;font-weight:600;opacity:.9}.cover h1{font-size:21pt;line-height:1.15;margin:2px 0}.cover .sub{font-size:10.5pt;opacity:.9}
-h2.day{font-size:15pt;margin:16px 0 6px;padding-bottom:4px;border-bottom:2px solid #101c80;break-after:avoid}
-h3.sc{color:#fff;display:block;width:max-content;border-radius:99px;padding:1px 14px;font-size:11pt;margin:10px 0 6px;break-after:avoid}
-.it{border:1px solid #dce2f6;border-radius:10px;padding:9px 12px;margin-bottom:8px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
-.hd,h4,.lb{break-after:avoid;break-inside:avoid}p,li,.gk,.ol{break-inside:avoid}h4+p{break-before:avoid}
-.hd{display:flex;align-items:center;gap:8px}
-.no{color:#fff;border-radius:50%;width:20px;height:20px;display:inline-flex;align-items:center;justify-content:center;font-size:9.5pt;font-weight:700}
-.cat{font-size:9.5pt;font-weight:600;color:#5b6489}
-h4{font-size:13pt;line-height:1.3;margin:3px 0 3px}
-p{margin:0}
-.lb{font-size:10pt;font-weight:700;color:#2236c9;margin-top:6px}
-ul{margin:2px 0 0;padding-left:18px}li{margin-top:1px}
-.gk{background:#fff6e0;border:1px dashed #f0bd5e;border-radius:8px;padding:5px 10px;margin-top:7px}.gk .lb{color:#b85c00;margin-top:0}
-.hl{color:#b3141f;font-weight:600}.imp{font-size:9.5pt;font-weight:700;color:#3a1a00;background:#ffc533;border-radius:99px;padding:1px 10px 0}
-.ol{background:#effaf3;border:1px solid #9ed8b3;border-radius:8px;padding:5px 10px;margin-top:7px}.ol .lb{color:#15803d;margin-top:0}.ol ol{margin:2px 0 0;padding-left:20px}.ol b{color:#15803d}
-.foot{margin-top:10px;font-size:9.5pt;color:#5b6489;text-align:center}
-"""
-    lp = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "logo-192.png")
-    logo = f'<img class="lg" src="file://{os.path.abspath(lp)}">' if os.path.exists(lp) else ""
-    doc = (f'<!DOCTYPE html><html lang="gu"><head><meta charset="utf-8"><title>{e(title)}</title><style>{css}</style></head><body>'
-           f'<div class="cover">{logo}<div><div class="app">{APP}</div><h1>{e(title)}</h1><div class="sub">{total} મહત્વના સમાચાર · મુખ્ય ન્યૂઝ, મહત્વની માહિતી, GK{" અને One Liner" if any(i.get("qa") for d in days for i in d.get("items", [])) else ""}</div></div></div>'
-           f'{body}<div class="foot">{APP} · સ્પર્ધાત્મક પરીક્ષાની તૈયારી માટે</div></body></html>')
+    out, title = os.path.abspath(sys.argv[1]), sys.argv[2]
+    data = json.load(open(sys.argv[3], encoding="utf8"))
     tmp = tempfile.mkdtemp()
-    hp = os.path.join(tmp, "doc.html")
-    open(hp, "w", encoding="utf8").write(doc)
-    chrome = next((c for c in ("google-chrome", "chromium", "chromium-browser") if shutil.which(c)), None)
-    if not chrome:
-        sys.exit("No Chrome/Chromium found: cannot build the PDF.")
-    os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
-    subprocess.run([chrome, "--headless=new", "--no-sandbox", "--disable-gpu", "--no-pdf-header-footer",
-                    f"--print-to-pdf={os.path.abspath(out)}", "file://" + hp], capture_output=True, timeout=180)
-    if not os.path.exists(out) or os.path.getsize(out) < 2000:
-        sys.exit("PDF was not created.")
+    body, total = day_body(data)
+    doc = chrome_pdf(page(CONTENT_CSS, body), os.path.join(tmp, "body.pdf"), tmp)
+    fr = chrome_pdf(page(FRAME_CSS, frame(data["date"], True) + frame(data["date"], False)), os.path.join(tmp, "frames.pdf"), tmp)
+    for p in doc:
+        dress(p, fr, 0 if p.number == 0 else 1, p.number + 1)
+    doc.set_metadata({"title": title, "author": "Teaching Kishan"})
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    doc.save(out, garbage=4, deflate=True, use_objstms=1)
     fit(out)
-    print(f"OK {out} {os.path.getsize(out)} bytes, {total} items")
+    print(f"OK {out} {os.path.getsize(out)} bytes, {len(doc)} pages, {total} items")
+    shutil.rmtree(tmp, ignore_errors=True)
 
 
 if __name__ == "__main__":
