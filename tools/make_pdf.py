@@ -51,7 +51,11 @@ def covered(sentence, it):
     """True when every key phrase and number of a "news" sentence is already in the points: it is then not printed twice."""
     pts = " ".join(it.get("points") or [])
     keys = [h for h in it.get("hl") or [] if str(h) in sentence] + re.findall(r"\d[\d,.]*\d|\d", sentence)
-    return bool(keys) and all(str(k) in pts for k in keys)
+    if keys and all(str(k) in pts for k in keys):
+        return True
+    words = lambda t: set(re.findall(r"[^\s.,;:()'\"–-]+", t))
+    w = words(sentence)
+    return any(len(w & words(p)) >= 0.7 * len(w) for p in it.get("points") or [])
 
 
 def explain(it):
@@ -79,7 +83,7 @@ body{font-family:HV,'Noto Sans Gujarati',sans-serif;font-size:12.3pt;line-height
 .cat{margin:3pt 0 0;font-size:11pt;color:#5a6478;break-after:avoid;break-inside:avoid}.cat b{color:#b85500}
 .a{display:grid;grid-template-columns:15pt 1fr;gap:7pt;align-items:start;border:1.2pt solid #218c42;background:#e9f7ec;border-radius:6pt;padding:6pt 10pt 4pt;margin:6pt 0 0;font-size:13.4pt;line-height:1.4;font-weight:700;color:#187632;break-inside:avoid}
 .a svg{width:15pt;height:15pt;margin-top:1.5pt;fill:none;stroke:#187632;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
-.lt{break-after:avoid;break-inside:avoid;padding-top:8pt}.lb{display:inline-block;color:#fff;background:#a61922;border-radius:99px;font-size:11pt;font-weight:700;padding:2pt 10pt 0}
+.lt{break-after:avoid;break-inside:avoid;padding-top:8pt}.lb{display:inline-block;color:#fff;background:#a61922;border-radius:99px;font-size:11pt;font-weight:700;padding:2pt 10pt 1.2pt}
 .lb.g{background:#1e6cd4}.lb.o{background:#187e8a}
 .hl{color:#a61922;font-weight:600;background:#ffeedf;border-radius:2pt}
 ul{list-style:none;margin:2pt 0 0;padding:0}li{break-inside:avoid;position:relative;padding:2.5pt 0 0 16pt}
@@ -101,28 +105,34 @@ TK_LOGO = "file://" + os.path.join(os.path.dirname(os.path.abspath(__file__)), "
 CHECK = '<svg viewBox="0 0 24 24"><path d="M4 13l5 5L20 6"/></svg>'
 
 
-def day_body(data, mark=""):
-    out, n = ['<section class="day">' + (f'<a class="mk" href="{mark}">.</a>' if mark else "")], 0
+def day_body(data, mark="", inline=False):
+    """inline (monthly PDF): the days follow each other on the page under a date line, and the subject stands beside the first heading."""
+    out, n = [('<section class="run">' if inline else '<section class="day">') + (f'<a class="mk" href="{mark}">.</a>' if mark else "")], 0
+    band = f'<h2 class="dd">{gdate(data["date"])}</h2>' if inline else ""
     for key, name in SCOPES:
         for it in [i for i in data.get("items", []) if i.get("scope") == key]:
             n += 1
             li = lambda xs: "".join(f"<li>{marked(x, it)}</li>" for x in xs)
             qa = [q for q in it.get("qa") or [] if isinstance(q, list) and len(q) > 1]
-            head = (f'<div class="q"><b>પ્રશ્ન {n}</b><h4>{e(qa[0][0] if qa else it.get("title"))}</h4></div>'
-                    f'<p class="cat">વિષય: {e(it.get("cat"))} · {name}{" · <b>★ અતિ મહત્વનું</b>" if it.get("top") else ""}</p>')
+            cat = (f'<p class="cat">વિષય: {e(it.get("cat"))} · {name}{" · <b>★ અતિ મહત્વનું</b>" if it.get("top") else ""}</p>')
+            head = f'<div class="q"><b>પ્રશ્ન {n}</b><h4>{e(qa[0][0] if qa else it.get("title"))}</h4></div>' + ("" if inline else cat)
             if qa:
                 head += f'<div class="a">{CHECK}<span>જવાબ : {e(qa[0][1])}</span></div>'
-            out.append(f'<div class="it">{head}<div class="lt"><span class="lb">સમજૂતી</span></div><ul>{li(explain(it))}</ul>'
+            out.append(f'<div class="it">{band if n == 1 else ""}{head}<div class="lt"><span class="lb">સમજૂતી</span>{cat if inline else ""}</div><ul>{li(explain(it))}</ul>'
                        + (f'<div class="lt"><span class="lb g">Static GK</span></div><ul>{li(it["gk"])}</ul>' if it.get("gk") else "")
                        + (f'<div class="lt"><span class="lb o">One-liner</span></div><ul class="ol">{"".join(f"<li>{e(a)} – <b>{e(b)}</b></li>" for a, b, *_ in qa[1:])}</ul>' if qa[1:] else "") + "</div>")
     return "".join(out) + "</section>", n
 
 
-def frame(iso, first):
-    """The page behind the text: header, watermark and footer of one day."""
+def watermark():
     wm = "".join(f'<div class="tw" style="left:{x}pt;top:{y}pt">TEACHING KISHAN</div>' for x, y in
                  ((-150, 150), (250, 150), (-40, 390), (360, 390), (-150, 630), (250, 630), (-40, 850), (360, 850)))
-    return (f'<div class="pg"><img class="wm" src="{TK_LOGO}">{wm}<div class="top{" big" if first else ""}"><img src="{TK_LOGO}">{"<i>DAILY CURRENT AFFAIRS</i>" if first else ""}'
+    return f'<img class="wm" src="{TK_LOGO}">{wm}'
+
+
+def frame(iso, first):
+    """The page behind the text: header, watermark and footer of one day."""
+    return (f'<div class="pg">{watermark()}<div class="top{" big" if first else ""}"><img src="{TK_LOGO}">{"<i>DAILY CURRENT AFFAIRS</i>" if first else ""}'
             f'<b>દૈનિક કરંટ અફેર્સ</b><span>{gdate(iso)} • Teaching Kishan</span></div><div class="bot">TEACHING KISHAN • {APP} App • YouTube પર Subscribe</div></div>')
 
 
@@ -152,11 +162,11 @@ def chrome_pdf(html_text, out, tmp):
     return mupdf().open(out)
 
 
-def dress(p, frames, k, n, over=False):
+def dress(p, frames, k, n, over=False, up=14.5):
     """Put page k of the frames behind page p (over: in front of it), and the page number n in its footer."""
     m = mupdf()
     p.show_pdf_page(p.rect, frames, k, overlay=over)
-    p.insert_text((p.rect.width - 36 - 5.6 * len(str(n)) , p.rect.height - 14.5), str(n), fontsize=10, fontname="hebo", color=(.97, .73, .24))
+    p.insert_text((p.rect.width - 36 - 5.6 * len(str(n)) , p.rect.height - up), str(n), fontsize=10, fontname="hebo", color=(.97, .73, .24))
 
 
 # The web host (Cloudflare Pages) refuses any file over 25 MiB, and one such file would stop the whole site from updating.
