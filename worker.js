@@ -8,11 +8,11 @@
    The tests (start, minutes, parts) are read from maha/config.json of the app.
    Kept: only u, the total and pass yes/no, and they are deleted after 40 days. No name, number, e-mail or IP address is stored.
    The private key was made inside the "lock" object and never leaves this server.
-   The marks of one test are spread over 10 boards (Durable Objects), because one board takes about 1,000 requests a second. */
+   The marks of one test are spread over 4 boards (Durable Objects): one board takes about 1,000 requests a second, and on the free plan the boards may be awake for 13,000 GB-seconds a day (4 boards for 3 hours use about 6,000). */
 import { DurableObject } from "cloudflare:workers";
 import { FALLBACK } from "./events.js";
 
-const SITE = "https://current.teachingkishan.com", CONFIG = SITE + "/maha/config.json", MIN = 60e3, SHARDS = 10, NEG = 4, OAEP = { name: "RSA-OAEP", hash: "SHA-256" };
+const SITE = "https://current.teachingkishan.com", CONFIG = SITE + "/maha/config.json", MIN = 60e3, SHARDS = 4, NEG = 4, OAEP = { name: "RSA-OAEP", hash: "SHA-256" };
 const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)), txt = b => { let s = ""; for (const x of new Uint8Array(b)) s += String.fromCharCode(x); return btoa(s); };
 
 /* ---------- the tests ---------- */

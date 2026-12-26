@@ -1,0 +1,18 @@
+name: load test
+on:
+  push:
+    branches: [server]
+    paths: [run.txt]
+jobs:
+  load:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - run: |
+          read ID AT NUM RES < run.txt
+          export AT=$(( $(date -d "$AT" +%s) * 1000 )) RES C=250
+          node load.mjs https://maha-test.kishanpatel201095.workers.dev $ID live $NUM
+          node load.mjs https://maha-test.kishanpatel201095.workers.dev $ID result
