@@ -470,8 +470,36 @@ function renderMcq(){
   $("mHist").innerHTML=hs.length?hs.map(x=>`<div class="sb th"><span>${esc(x.set==="mock"?"મિશ્ર વિષય":x.set.startsWith("maha-")?x.name||"મહા ટેસ્ટ":x.set.startsWith("daily-")?gDate(x.set.slice(6)).replace(",","")+" · Current Affairs":x.set.slice(8).replace("|"," · "))}<small>${esc(new Date(x.at).toLocaleDateString("gu-IN",{day:"numeric",month:"short"}))}</small></span><div class="bar"><i style="width:${Math.max(0,x.score/x.total*100)}%"></i></div><b>${fmt(x.score)}/${x.total}</b></div>`).join(""):'<p class="small">હજુ કોઈ ટેસ્ટ આપ્યો નથી. ઉપર વિષય પસંદ કરીને પહેલો ટેસ્ટ આપો.</p>';
 }
 
-/* ---------- mock test: empty for now (subject tests live in the MCQ tab) ---------- */
-function renderTest(){}
+/* ---------- mock tests: "mocks" in maha/config.json = [{name: the tab, tests: ids of events}].
+   A test that all of Gujarat took together stays here afterwards, for whoever missed it; before its result this page shows its countdown card ---------- */
+let mkTab=0,mkBusy=false;
+const mkTabs=()=>mhOn()?(Array.isArray(MC.mocks)?MC.mocks:[]).map(g=>({name:str(g.name),tests:(Array.isArray(g.tests)?g.tests:[]).filter(id=>MC.events.some(e=>e.id===id))})).filter(g=>g.name&&g.tests.length):[];
+const mkHalf=id=>{const m=(S.mock||{})[id];return m&&Array.isArray(m.ans)&&m.ans.some(v=>v!=null)?m:null};
+const mkKeep=()=>{S.mock=S.mock||{};S.mock[Q.mk]={ans:Q.ans.map(v=>v??null),left:Q.free?0:Math.max(60,left)};save()};
+function mkCard(id){
+  const e=mhEv(id);if(mhPhase(id)!=="done")return id===mhId()?`<a class="mhc ${mhSkin(id)}" href="#maha">${mhMap}${mhCard(id,true)}</a>`:"";
+  const h=S.history.filter(x=>x.mode==="test"&&x.set==="maha-"+id),half=mkHalf(id),t=mhMine(id),n=half?half.ans.filter(v=>v!=null).length:0;
+  return`<section class="mhc ${mhSkin(id)}">${mhMap}${mhFace(e,`<span class="mhk"><span>${e.n} પ્રશ્ન · ${e.min} મિનિટ<br>ગમે ત્યારે આપો</span></span><h2 class="h2">${esc(e.title)}</h2>${e.sub?`<p class="mhu">${esc(e.sub)}</p>`:""}`)}
+  <p>${half?`તમારી ટેસ્ટ અધૂરી છે: ${n} પ્રશ્નના જવાબ આપ્યા છે.`:h.length?`તમારો શ્રેષ્ઠ સ્કોર: <b>${fmt(Math.max(...h.map(x=>x.score)))} / ${e.n}</b>${t&&t.r?` · Live ટેસ્ટમાં રેન્ક: <b>${mhNum(t.r.rank)}</b>`:""}`:"Live ટેસ્ટ રહી ગઈ હોય તો અહીં આપો."}</p>
+  <button class="go" data-t="${id}">${half?"ટેસ્ટ ચાલુ રાખો":h.length?"ફરી આપો":"ટેસ્ટ આપો"}</button>${half?`<button class="ghost" data-t="${id}" data-new="1">નવેસરથી શરૂ કરો</button>`:""}</section>
+  <div class="mhg"><div><b>${e.n}</b><span>પ્રશ્ન</span></div><div><b>${e.min}</b><span>મિનિટ</span></div><div><b>+1</b><span>સાચો જવાબ</span></div><div><b>−0.25</b><span>ખોટો જવાબ</span></div></div>
+  <div class="box" style="margin-top:14px">${e.parts.map(q=>`<div class="mhq"><div><b>${esc(q.name)} · ${q.n} ગુણ</b>${(q.subs||[]).map(([n,k])=>`<span>${esc(n)}: ${k} પ્રશ્ન</span>`).join("")}</div></div>`).join("")}</div>
+  <p class="small" style="margin-top:12px">સબમિટ કરતાં જ ગુણ, સાચા જવાબ અને સમજૂતી દેખાશે. ગુજરાતનો રેન્ક ફક્ત live ટેસ્ટમાં આવે છે.</p>`;
+}
+function renderTest(){
+  const g=mkTabs();$("tSoon").hidden=!!g.length;$("tMock").hidden=!g.length;if(!g.length)return;
+  mkTab=Math.min(mkTab,g.length-1);
+  $("tTabs").innerHTML=g.map((x,i)=>`<button class="chip" role="tab" data-i="${i}" aria-pressed="${i===mkTab}">${esc(x.name)}</button>`).join("");
+  $("tList").innerHTML=(MC.demo?`<div class="mhd"><b>ખાનગી preview: કયો સમય જોવો છે?</b><div>${[["","અત્યારે"],["done","રવિવારે સાંજે 6:15 પછી"]].map(([k,n])=>`<button data-demo="${k}" aria-pressed="${(MC.dk||"")===k}">${n}</button>`).join("")}</div></div>`:"")+g[mkTab].tests.map(mkCard).reverse().join("");
+  mhTickSoon();
+}
+async function mkStart(id,fresh){
+  if(mkBusy)return;mkBusy=true;const v=view(),w=setTimeout(()=>toast("પ્રશ્નો ખૂલી રહ્યા છે…"),700),qs=await mhLoad(id),e=mhEv(id);clearTimeout(w);mkBusy=false;
+  if(Q||view()!==v)return;if(!qs)return toast("પ્રશ્નો ખૂલ્યા નહીં. ઇન્ટરનેટ ચાલુ કરીને ફરી દબાવો.");
+  if(fresh&&S.mock){delete S.mock[id];save()}
+  const m=mkHalf(id),next=m?qs.findIndex((_,i)=>m.ans[i]==null):0;
+  start({id:"maha-"+id,mk:id,name:e.title,title:e.title,qs,mode:"test",total:e.min*60,parts:e.parts,pass:e.pass,back:v,...(m?{ans:[...m.ans],left:m.left||0,i:Math.max(0,next)}:{})});
+}
 
 /* ---------- planner: the student picks an exam, their own subjects and a weekly timetable ---------- */
 const P_DAY=["રવિ","સોમ","મંગળ","બુધ","ગુરુ","શુક્ર","શનિ"],P_FULL=["રવિવાર","સોમવાર","મંગળવાર","બુધવાર","ગુરુવાર","શુક્રવાર","શનિવાર"],P_ORDER=[1,2,3,4,5,6,0];
@@ -904,7 +932,7 @@ function start(c){
   Q=Object.assign({i:0,ans:[],mode:"practice",back:"home"},c);
   Q.neg=S.set.neg===false?0:NEG;Q.free=S.set.timer===false;
   if(Q.maha){Q.neg=NEG;Q.free=false} // one rule for everybody, whatever the settings say
-  else if(Q.mode==="test"&&!Q.free)Q.end=Date.now()+Q.total*1000;
+  else if(Q.mode==="test"&&!Q.free)Q.end=Date.now()+(Q.left||Q.total)*1000;
   show("run");runTimer();renderQ();snap();
 }
 function runTimer(){
@@ -942,7 +970,7 @@ function renderQ(){
   if(answered(Q.i))reveal(Q.ans[Q.i],false);
 }
 function pick(k){
-  if(Q.mode==="test"){Q.ans[Q.i]=Q.ans[Q.i]===k?null:k;if(Q.maha)mhKeep();renderQ();snap();return}
+  if(Q.mode==="test"){Q.ans[Q.i]=Q.ans[Q.i]===k?null:k;if(Q.maha)mhKeep();if(Q.mk)mkKeep();renderQ();snap();return}
   if(answered(Q.i))return;
   Q.ans[Q.i]=k;reveal(k,true);snap();
 }
@@ -958,10 +986,10 @@ function reveal(k,fresh){
 function finish(){
   clearInterval(timer);
   if(Q.maha)return mhDone(Q.maha,Q.qs,Q.ans,true);
-  const n=Q.qs.length,st=Q.qs.map((q,i)=>state(q,Q.ans[i]));
+  const n=Q.qs.length,st=Q.qs.map((q,i)=>state(q,Q.ans[i]));if(Q.mk&&S.mock)delete S.mock[Q.mk];
   const ok=st.filter(x=>x===1).length,bad=st.filter(x=>x===-1).length,skip=n-ok-bad,neg=Q.neg??NEG,score=Math.round((ok-neg*bad)*100)/100;
   if(Q.mode==="test")Q.qs.forEach((q,i)=>mark(q,st[i]));
-  if(Q.id!=="rev"&&!Q.seen){S.history.push({set:Q.id,mode:Q.mode,score,ok,total:n,at:Date.now()});if(!S.days.includes(today()))S.days.push(today())}
+  if(Q.id!=="rev"&&!Q.seen){S.history.push({set:Q.id,...(Q.name?{name:Q.name}:{}),mode:Q.mode,score,ok,total:n,at:Date.now()});if(!S.days.includes(today()))S.days.push(today())}
   save();
   $("rScore").textContent=fmt(score)+"/"+n;
   const p=score/n;
@@ -969,6 +997,8 @@ function finish(){
   $("bOk").style.width=ok/n*100+"%";$("bBad").style.width=bad/n*100+"%";$("bSkip").style.width=skip/n*100+"%";
   $("kOk").textContent="સાચા "+ok+" (+"+ok+")";$("kBad").textContent="ખોટા "+bad+(neg?" (−"+fmt(bad*neg)+")":"");$("kSkip").textContent="પ્રયત્ન નથી કર્યા "+skip;
   $("rNeg").textContent=neg?"ગુણ: "+ok+" − ("+bad+" × "+neg+") = "+fmt(score):"નેગેટિવ માર્ક બંધ હતા. ગુણ: "+fmt(score);
+  let pk=0;const pv=(Q.parts||[]).map(x=>{const a=st.slice(pk,pk+=x.n);return a.filter(v=>v===1).length-neg*a.filter(v=>v===-1).length});$("rParts").hidden=!(Q.pass&&pv.length);
+  $("rParts").innerHTML=Q.pass?mhPart(Q,pv)+`<p class="small" style="margin:6px 0 8px">મુખ્ય પરીક્ષામાં બંને Part માં અલગ અલગ ${Q.pass}% જરૂરી છે.</p>`:"";
   const subs={};Q.qs.forEach((q,i)=>{if(!q.sub)return;const s=subs[q.sub]=subs[q.sub]||[0,0];s[1]++;if(st[i]===1)s[0]++});
   const keys=Object.keys(subs);
   $("rSubsH").hidden=$("rSubs").hidden=keys.length<2;
@@ -997,6 +1027,8 @@ onBtn("uList",b=>{if(b.dataset.more){uMore+=JOB_PAGE;renderUpd();return}
   waShare(["📢 *"+u.title+"*",(u.tag||UPD_KIND[u.kind][0])+" જાહેર",u.org,u.exam?"પરીક્ષા: "+u.exam:"",u.date&&!(u.exam&&/પરીક્ષા/.test(u.dateLbl))?(u.dateLbl||"તારીખ")+": "+gDate(u.date):"",u.official?"સત્તાવાર વેબસાઇટ: "+u.official:"","","📲 પરીક્ષાની આવી માહિતી રોજ મેળવવા Current With Kishan Sir એપ:"].filter((l,i)=>l||i===6).join("\n"))});
 onBtn("fTabs",b=>{fTab=b.dataset.t;renderPdf()});
 onBtn("mTabs",b=>{mSub=b.dataset.s;renderMcq();$("mName").scrollIntoView({behavior:"smooth",block:"start"})});
+onBtn("tTabs",b=>{mkTab=+b.dataset.i;renderTest()});
+onBtn("tList",b=>{if(b.dataset.demo!=null){MC.dk=b.dataset.demo;mhDemo=b.dataset.demo?mhEv(mhId()).s+(mhEv(mhId()).res+1)*MIN-Date.now():0;return renderTest()}if(b.dataset.t)mkStart(b.dataset.t,!!b.dataset.new)});
 onBtn("mTests",b=>{const t=mShown[+b.dataset.i];if(t)start({id:t.id,title:mSub+" · "+t.name,qs:shuffle(t.qs),mode:"test",total:t.qs.length*45,back:"mcq"})});
 for(const id of["plExam","plDate","plHours"])$(id).addEventListener("change",()=>{const P=S.plan,d=$("plDate").value;P.exam=$("plExam").value.replace(/\s+/g," ").trim().slice(0,40);P.date=isISO(d)?d:"";P.hours=+$("plHours").value||4;save();renderPlanner()});
 $("plTasks").addEventListener("change",e=>{const id=e.target.dataset.id;if(!id)return;const t=today(),d=new Set(S.plan.done[t]||[]);e.target.checked?d.add(id):d.delete(id);S.plan.done[t]=[...d];save();renderPlanner()});
@@ -1098,7 +1130,7 @@ $("nextBtn").addEventListener("click",()=>{if(Q.i<Q.qs.length-1){Q.i++;renderQ()
 $("subBtn").addEventListener("click",()=>{const b=$("subBtn");if(b.dataset.c!=="1"){const r=Q.qs.filter((_,i)=>!answered(i)).length;b.dataset.c="1";b.textContent=(r?r+" પ્રશ્નમાં કોઈ વિકલ્પ પસંદ નથી. ":"")+"ખાતરી છે? ફરી દબાવો";return}finish()});
 $("quitBtn").addEventListener("click",()=>go(Q?Q.back:"home"));
 $("homeBtn").addEventListener("click",()=>{go(Q?Q.back:"home");if(revDue)reviewSoon(900)});
-$("againBtn").addEventListener("click",()=>{const c=Q;start({id:c.id,title:c.title,qs:c.id==="rev"?Object.values(S.wrong):c.qs,mode:c.mode,total:c.total,back:c.back});if(!Q||Q.done)go(c.back)});
+$("againBtn").addEventListener("click",()=>{const c=Q;start({id:c.id,title:c.title,qs:c.id==="rev"?Object.values(S.wrong):c.qs,mode:c.mode,total:c.total,back:c.back,...(c.mk?{mk:c.mk,name:c.name,parts:c.parts,pass:c.pass}:{})});if(!Q||Q.done)go(c.back)});
 $("shareBtn").addEventListener("click",async()=>{
   const txt="મેં Current With Kishan Sir એપમાં "+Q.title+" આપ્યો — "+fmt(Q.score)+"/"+Q.qs.length+" ગુણ. તમે પણ આ એપમાં રોજ કરંટ અફેર્સ વાંચો અને MCQ ટેસ્ટ આપો!"+(shareUrl()?"\n"+shareUrl():"");
   try{await navigator.clipboard.writeText(txt);$("shareMsg").textContent="કોપી થઈ ગયું — હવે WhatsApp માં paste કરો."}catch(e){$("shareMsg").textContent=txt}});
@@ -1369,23 +1401,24 @@ async function mhBoot(){
   c.events=c.events.filter(e=>{e.s=Date.parse(e.start);e.parts=Array.isArray(e.parts)?e.parts:[];return e.s&&e.id&&e.n>0&&e.min>0&&e.res>e.min}).sort((a,b)=>a.s-b.s);if(!c.events.length)return;
   // the phone's clock may be wrong: the web server's clock decides
   if(c.demo!==true)try{const r=await fetch(BASE()+"maha/config.json?t="+Date.now(),{method:"HEAD",cache:"no-store"}),d=Date.parse(r.headers.get("date")||"");if(d&&Math.abs(d-Date.now())>15e3)mhOff=d-Date.now()}catch(e){}
-  MC=c;mhState();mhTick();clearInterval(mhT);mhT=setInterval(mhTick,1000);if(!Q&&(view()==="home"||view()==="maha"))RENDER[view()]();
+  MC=c;mhState();mhTick();clearInterval(mhT);mhT=setInterval(mhTick,1000);if(!Q&&/^(home|maha|test)$/.test(view()))RENDER[view()]();
 }
 function mhTick(){
   if(!mhOn())return;const id=mhId(),p=mhPhase(id),t=mhMine(id),k=id+p+(t?[t.done,t.sent,!!t.r].join():"");
   if(!Q&&p!=="pre"&&p!=="live"&&t&&!t.done&&!t.busy)mhSweep(id);
   if(t&&t.done&&!t.sent)mhSend(id);
   if(p==="done"&&!Q&&(!t||!t.r)&&!mhAsking)mhResult(id);
-  if(k!==mhPh){mhPh=k;if(!Q&&(view()==="home"||view()==="maha"))return view()==="home"?mhHome():renderMaha()}
+  if(k!==mhPh){mhPh=k;if(!Q&&/^(home|maha|test)$/.test(view()))return view()==="home"?mhHome():RENDER[view()]()}
   const ms=mhTo(id,p),s=Math.max(0,Math.ceil(ms/1000)),v=[Math.floor(s/86400),Math.floor(s/3600)%24,Math.floor(s/60)%60,s%60];
   for(const b of document.querySelectorAll("main:not([hidden]) .mht"))[...b.querySelectorAll("b")].forEach((e,i)=>{const x=i?String(v[i]).padStart(2,"0"):String(v[i]);if(e.textContent!==x)e.textContent=x});
   for(const e of document.querySelectorAll("main:not([hidden]) .mhs"))e.textContent=mhClock(ms);
 }
 /* the card: on the home page, and at the top of its own page */
 const mhSkin=id=>mhEv(id).theme==="police"?"pol":"";
+const mhFace=(e,x)=>e.theme==="police"?`<div class="mhw"><div>${x}</div><span class="mhf"><img src="${BASE()}maha/police.svg" alt="" width="126" height="143"></span></div>`:x;
 function mhCard(id,home){
   const e=mhEv(id),p=mhPhase(id),t=mhMine(id),kick=(x,dot)=>`<span class="mhk">${dot?"<i></i>":""}<span>${x}</span></span>`,more=x=>home?`<div class="mhm"><span>${x}</span>${mhAr}</div>`:"",H=home?"span":"h2",T=x=>`<${H} class="h2">${x}</${H}>`,name=esc(e.title),sub=e.sub?`<p class="mhu">${esc(e.sub)}</p>`:"",
-    top=(a,b)=>e.theme==="police"?`<div class="mhw"><div>${a+b+sub}</div><span class="mhf"><img src="${BASE()}maha/police.svg" alt="" width="126" height="143"></span></div>`:a+b+sub;
+    top=(a,b)=>mhFace(e,a+b+sub);
   if(p==="pre")return top(kick(mhDate(e)+", "+mhWeek(e)+(e.theme==="police"?"<br>":" · ")+mhAt(e,0)+" થી "+mhAt(e,e.min)),T(name))+`<p>આખું ગુજરાત એકસાથે આપશે. જાણો ગુજરાતમાં તમારો રેન્ક.</p>`+mhBoxes()+more(e.n+" પ્રશ્ન · "+e.min+" મિનિટ · Free");
   if(p==="live"&&!(t&&t.done))return top(kick("અત્યારે ચાલુ છે",1),T(name))+`<p>આખું ગુજરાત અત્યારે ટેસ્ટ આપી રહ્યું છે.</p><div class="mhr mhn"><b class="mhs"></b><span>બાકી</span></div>`+(home?`<span class="btn go">${t?"ટેસ્ટ ચાલુ રાખો":"ટેસ્ટ શરૂ કરો"}</span>`:`<button class="go" data-a="start">${t?"ટેસ્ટ ચાલુ રાખો":"ટેસ્ટ શરૂ કરો"}</button>`);
   if(p==="live"||p==="wait")return kick(name+" · "+(t&&t.done?"તમારી ટેસ્ટ જમા થઈ ગઈ":"સમય પૂરો થયો"))+T(t&&t.done?"ગુજરાતમાં તમારો રેન્ક "+mhAt(e,e.res)+" વાગ્યે":"પરિણામ "+mhAt(e,e.res)+" વાગ્યે")+(p==="wait"?`<p>પરિણામ આવવામાં <b class="mhs"></b> બાકી</p>`:`<p>બધા વિદ્યાર્થીઓની ટેસ્ટ પૂરી થાય પછી રેન્ક ગણાશે.</p>`)+more("વિગત જુઓ");
@@ -1396,10 +1429,11 @@ function mhCard(id,home){
 function mhHome(){const e=$("mhHome");e.hidden=!mhShow();if(e.hidden)return;e.className="mhc "+mhSkin(mhId());e.innerHTML=mhMap+mhCard(mhId(),true);mhPh="";mhTickSoon()}
 const mhTickSoon=()=>{const id=mhId(),t=mhMine(id);mhPh=id+mhPhase(id)+(t?[t.done,t.sent,!!t.r].join():"");mhTick()};
 const mhMark=([c,w])=>c-w*NEG,mhNeed=(e,x)=>(e.pass||0)*x.n/100;
+const mhPart=(e,v)=>e.parts.map((q,i)=>{const y=v[i]>=mhNeed(e,q);return`<div class="mhq"><div><b>${esc(q.name)}: ${fmt(v[i])} / ${q.n}</b><span>પાસ થવા ${fmt(mhNeed(e,q))} ગુણ જોઈએ (${e.pass}%)</span></div><i class="${y?"y":"n"}">${y?"પાસ":"નાપાસ"}</i></div>`}).join("");
 function mhRes(id){
   const e=mhEv(id),x=mhMine(id),m=x.r||{h:[]},mx=Math.max(1,...m.h),need=e.pass&&e.parts.length,ok=need&&e.parts.every((q,i)=>mhMark(x.p[i])>=mhNeed(e,q));
   return`<div class="mhg"><div><b>${fmt(x.c-x.w*NEG)}</b><span>તમારા ગુણ</span></div><div><b>${x.c}</b><span>સાચા</span></div><div><b>${x.w}</b><span>ખોટા</span></div><div><b>${e.n-x.c-x.w}</b><span>બાકી રાખ્યા</span></div></div>
-  ${need?`<div class="box" style="margin-top:14px;padding-block:6px">${e.parts.map((q,i)=>{const v=mhMark(x.p[i]),y=v>=mhNeed(e,q);return`<div class="mhq"><div><b>${esc(q.name)}: ${fmt(v)} / ${q.n}</b><span>પાસ થવા ${fmt(mhNeed(e,q))} ગુણ જોઈએ (${e.pass}%)</span></div><i class="${y?"y":"n"}">${y?"પાસ":"નાપાસ"}</i></div>`}).join("")}<p class="small" style="margin:6px 0 8px">${ok?"તમે બંને Part માં પાસ છો.":"મુખ્ય પરીક્ષામાં બંને Part માં અલગ અલગ "+e.pass+"% જરૂરી છે."}${m.pass>=0&&m.n>=100?" બંને Part માં પાસ થનાર કુલ વિદ્યાર્થી: <b>"+mhNum(m.pass)+"</b>":""}</p></div>`:""}
+  ${need?`<div class="box" style="margin-top:14px;padding-block:6px">${mhPart(e,x.p.map(mhMark))}<p class="small" style="margin:6px 0 8px">${ok?"તમે બંને Part માં પાસ છો.":"મુખ્ય પરીક્ષામાં બંને Part માં અલગ અલગ "+e.pass+"% જરૂરી છે."}${m.pass>=0&&m.n>=100?" બંને Part માં પાસ થનાર કુલ વિદ્યાર્થી: <b>"+mhNum(m.pass)+"</b>":""}</p></div>`:""}
   <div class="row">${x.r?`<button class="wa" data-a="share" data-k="${id}">${SH}WhatsApp પર મોકલો</button>`:""}<button class="ghost" data-a="rev" data-k="${id}">જવાબ અને સમજૂતી</button></div>
   ${(x.sb||[]).length>1?`<h2>વિષયવાર તમારું પરિણામ</h2><div class="box">${x.sb.map(([n,c,k])=>`<div class="sb"><span>${esc(n)}</span><div class="bar"><i style="width:${c/k*100}%"></i></div><b>${c}/${k}</b></div>`).join("")}</div>`:""}`+(x.r?`
   <h2>ગુજરાતનું પરિણામ</h2><div class="box"><p class="small" style="margin:0">સૌથી વધુ ગુણ <b>${fmt(m.top)}</b> · સરેરાશ ગુણ <b>${fmt(m.avg)}</b> · કુલ ગુણ ${e.n}</p><div class="mhb" role="img" aria-label="ગુણ પ્રમાણે વિદ્યાર્થીઓ">${m.h.map((v,i)=>`<i class="${i===m.me?"me":""}" style="height:${Math.round(v/mx*100)}%"></i>`).join("")}</div><div class="mhx">${[0,1,2,3,4,5].map(i=>`<span>${e.n/5*i}</span>`).join("")}</div><p class="small" style="margin:8px 0 0">કેટલા ગુણ પર કેટલા વિદ્યાર્થી છે. તમે કેસરી ભાગમાં છો.</p></div>`:"")+(x.sent===-1&&x.r?'<p class="note">તમારા ગુણ સમયસર પહોંચ્યા નહોતા, એટલે ગણતરીમાં નથી. ઉપરનો રેન્ક તમારા ગુણ પ્રમાણે છે.</p>':"");
@@ -1484,13 +1518,12 @@ async function mhResult(id){
   if(d&&Array.isArray(d.h)&&d.h.length===5*n+1){t.r=mhRank(d.h,t,n,d.pass);save()}else await new Promise(r=>setTimeout(r,Math.min(300,10*2**mhTry++)*1e3));
   mhAsking=false;mhTick();
 }
-async function mhReview(id,practice){
+async function mhReview(id){
   const qs=await mhLoad(id),e=mhEv(id);if(!qs)return toast("પ્રશ્નો આવ્યા નહીં. ઇન્ટરનેટ ચાલુ કરીને ફરી દબાવો.");if(Q||view()!=="maha")return;
-  if(practice)return start({id:"maha-"+id,title:e.title+" (પ્રેક્ટિસ)",qs,mode:"test",total:e.min*60,parts:e.parts,back:"maha"});
   Q={id:"maha-"+id,seen:true,title:e.title,qs,ans:mhMine(id).ans||[],mode:"test",neg:NEG,total:e.min*60,back:"maha",i:0};finish();
 }
 $("maha").addEventListener("click",ev=>{const b=ev.target.closest("[data-a]");if(!b)return;const a=b.dataset.a,k=b.dataset.k;
-  if(a==="start")mhStart();if(a==="prac")mhReview(mhId(),true);if(a==="rev")mhReview(k);
+  if(a==="start")mhStart();if(a==="prac")mkStart(mhId());if(a==="rev")mhReview(k);
   if(a==="share"){const x=mhMine(k),r=x.r,e=mhEv(k);waShare("🏆 *"+e.title+"*"+(MC.demo?" (નમૂનો)":"")+"\nમારા ગુણ: *"+fmt(x.c-x.w*NEG)+"/"+e.n+"*\nગુજરાતમાં મારો રેન્ક: *"+mhNum(r.rank)+"* ("+mhNum(r.n)+" વિદ્યાર્થીઓમાંથી)"+(r.pct?"\nહું "+r.pct+"% વિદ્યાર્થીઓથી આગળ છું.":"")+"\nઆવી ટેસ્ટ Free માં આપો Current With Kishan Sir app માં:")}
   if(a==="demo")mhPreview(k)
 });

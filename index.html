@@ -317,6 +317,7 @@ header .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
 .mnum select{width:auto;min-width:96px;background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.4);color:#fff;font-weight:600}
 .mnum select option{color:#101a44;background:#fff}
 .sb.th{grid-template-columns:minmax(0,7.6em) minmax(0,1fr) 3.8em}.sb.th span{line-height:1.25}.sb.th small{display:block;font-size:12.5px;color:var(--mute)}
+#tTabs{margin-top:14px}.mhc .ghost{margin-top:14px}@media(max-width:374px){#rScore{font-size:clamp(34px,13vw,64px)}}
 .soon{margin-top:18px;text-align:center;padding:28px 20px;display:grid;justify-items:center;gap:8px}
 .soon i{width:76px;height:76px;border-radius:24px;display:grid;place-items:center;background:linear-gradient(135deg,#be123c,#f43f5e);box-shadow:0 5px 0 #881337}
 .soon i svg{width:40px;height:40px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -358,9 +359,10 @@ header .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
 
 <!-- TEST -->
 <main id="test" hidden>
-  <section class="band"><div class="wrap"><h1>મોક ટેસ્ટ</h1><p>આખા અભ્યાસક્રમના, સાચી પરીક્ષા જેવા મોક ટેસ્ટ અહીં આવશે.</p></div></section>
+  <section class="band"><div class="wrap"><h1>મોક ટેસ્ટ</h1><p>આખા અભ્યાસક્રમના, સાચી પરીક્ષા જેવા મોક ટેસ્ટ.</p></div></section>
   <div class="wrap">
-    <div class="box soon"><i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg></i><b>મોક ટેસ્ટ ટૂંક સમયમાં આવશે</b><p>અત્યારે વિષય પસંદ કરીને ટેસ્ટ આપવા માટે વિષયવાર MCQ ટેસ્ટ ખોલો.</p><a class="btn go" href="#mcq">વિષયવાર MCQ ટેસ્ટ આપો</a></div>
+    <div id="tMock" hidden><div class="scroll" id="tTabs" role="tablist"></div><div id="tList"></div></div>
+    <div class="box soon" id="tSoon"><i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg></i><b>મોક ટેસ્ટ ટૂંક સમયમાં આવશે</b><p>અત્યારે વિષય પસંદ કરીને ટેસ્ટ આપવા માટે વિષયવાર MCQ ટેસ્ટ ખોલો.</p><a class="btn go" href="#mcq">વિષયવાર MCQ ટેસ્ટ આપો</a></div>
   </div>
 </main>
 
@@ -821,6 +823,7 @@ main{zoom:var(--z,1)}:root[data-text=s]{--z:.92}:root[data-text=l]{--z:1.17}@med
     <p class="small" id="rNeg"></p>
     <div class="row"><button id="againBtn">ફરી આપો</button><button id="shareBtn" class="ghost">મિત્રોને મોકલવા કોપી કરો</button><button class="ghost" id="homeBtn">પાછા જાઓ</button></div>
     <p class="note" id="shareMsg" role="status"></p>
+    <div class="box" id="rParts" style="margin-top:14px;padding-block:6px" hidden></div>
     <h2 id="rSubsH">વિષય પ્રમાણે પરિણામ</h2>
     <div id="rSubs"></div>
     <h2>જવાબોની સમીક્ષા</h2>
