@@ -9,7 +9,7 @@ const keep=(r,res)=>{if(res&&(res.ok||res.type==="opaque")){const cp=res.clone()
 self.addEventListener("fetch",e=>{
   const r=e.request;if(r.method!=="GET")return;
   const u=new URL(r.url),font=u.hostname==="fonts.googleapis.com"||u.hostname==="fonts.gstatic.com";
-  if((u.origin!==location.origin&&!font)||u.pathname.endsWith(".pdf")||u.pathname.endsWith("sw.js"))return;
+  if((u.origin!==location.origin&&!font)||u.pathname.endsWith(".pdf")||u.pathname.endsWith("sw.js")||u.pathname.startsWith("/api/"))return;
   if(font){e.respondWith(caches.match(r).then(m=>m||fetch(r).then(res=>keep(r,res))));return}
   const saved=()=>caches.match(r,{ignoreSearch:true});
   const net=fetch(r).then(res=>keep(r,res));net.catch(()=>{});
