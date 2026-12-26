@@ -444,7 +444,7 @@ async function loadPacks(){
   if(packBusy||Date.now()-packAt<36e5)return;
   packBusy=true;
   const ix=await getJSON("mcq/index.json");let miss=!ix;
-  if(ix&&Array.isArray(ix.subjects))cache("_mn",Object.fromEntries(ix.subjects.map(s=>[str(s.name),Math.ceil((+s.n||0)/25)+(+s.tn||0)])));if(ix&&Array.isArray(ix.subjects))cache("_mt",Object.fromEntries(ix.subjects.filter(s=>/^mcq\/[\w-]+\.json$/.test(s.topics||"")).map(s=>[str(s.name),{f:s.topics,n:+s.tn||0,q:+s.tq||0}])));if(ix&&!mOpen&&!Q&&view()==="mcq")renderMcq();
+  if(ix&&Array.isArray(ix.subjects))cache("_mn",Object.fromEntries(ix.subjects.map(s=>[str(s.name),(+s.mt||Math.ceil((+s.n||0)/25))+(+s.tn||0)])));if(ix&&Array.isArray(ix.subjects))cache("_mt",Object.fromEntries(ix.subjects.filter(s=>/^mcq\/[\w-]+\.json$/.test(s.topics||"")).map(s=>[str(s.name),{f:s.topics,n:+s.tn||0,q:+s.tq||0,...(/^mcq\/more\/[\w-]+$/.test(s.more||"")&&Array.isArray(s.mp)?{m:s.more,mt:+s.mt||0,mp:s.mp.map(Number)}:{})}])));if(ix&&!mOpen&&!Q&&view()==="mcq")renderMcq();
   await Promise.all((ix&&Array.isArray(ix.subjects)?ix.subjects:[]).map(async s=>{
     const name=str(s.name);if(!name||!/^mcq\/[\w-]+\.json$/.test(s.file||""))return;
     const q=normPack(await getJSON(s.file),name);
@@ -457,6 +457,14 @@ const subTests=()=>{const m=new Map();for(const q of subQs()){const k=setOf(q);i
 let mShown=[],mOpen=false;
 /* topic-wise tests: "topics" in mcq/index.json names the file {groups:[{name,topics:[{name,q}]}]}; fetched when the subject is opened */
 const TPACK={};let mPart="topic",mGrp=0,tpBusy="",tpFail=0;
+/* more mix tests: "more" + part number, one file a group ("mp" = tests in each); fetched when the group is opened */
+const MPACK={};let mxBusy="",mxFail=0;
+async function loadMore(s,j){
+  const t=tpInfo(s),k=s+"|"+j;if(!t||!t.m||MPACK[k]||mxBusy===k||Date.now()-mxFail<3e4)return;mxBusy=k;
+  const q=normPack(await getJSON(t.m+j+".json"),s),m=new Map();for(const x of q){if(!m.has(x.set))m.set(x.set,[]);m.get(x.set).push(x)}
+  if(mxBusy===k)mxBusy="";if(m.size)MPACK[k]=[...m].map(([name,qs])=>({name,qs,id:"subtest-"+s+"|"+name}));else mxFail=Date.now();
+  if(mOpen&&mSub===s&&!Q&&view()==="mcq")renderMcq();
+}
 const tpInfo=s=>{const t=cache("_mt")?.[s];return t&&t.n?t:null};
 async function loadTopics(s){
   const t=tpInfo(s);if(!t||TPACK[s]||tpBusy===s||Date.now()-tpFail<3e4)return;tpBusy=s;
@@ -487,18 +495,24 @@ function renderMcq(){
 }
 /* one subject: all its tests, one row each. A subject with topic tests has two parts: topic-wise and mix */
 function renderSub(best){
-  const tp=tpInfo(mSub),byT=tp&&mPart==="topic",G=byT?TPACK[mSub]||[]:null;if(tp)loadTopics(mSub);
-  mShown=byT?G.flatMap(g=>g.tests):subTests();
-  const n=byT&&!mShown.length?tp.n:mShown.length,done=mShown.filter(t=>best[t.id]!=null).length,all=byT?(mShown.length?mShown.reduce((a,t)=>a+t.qs.length,0):tp.q):subQs().length;
-  const ok=mShown.reduce((a,t)=>a+t.qs.filter(q=>S.okq[qid(q)]).length,0);
+  const tp=tpInfo(mSub),byT=tp&&mPart==="topic",mix=tp&&!byT&&tp.m;if(tp)loadTopics(mSub);
+  // groups of rows: topics by section, or mix tests 25 at a time; a subject with few tests has none
+  let G=null;
+  if(byT)G=(TPACK[mSub]||[]).map(g=>({name:g.name,sub:g.tests.length+" ટોપિક",n:g.tests.length,tests:g.tests}));
+  else if(mix){let a=0;const base=subTests();G=[base.length,...tp.mp].map((n,j)=>{const g={name:`ટેસ્ટ ${a+1} થી ${a+n}`,sub:`${n} ટેસ્ટ · ${mhNum(n*25)} પ્રશ્ન`,n,from:a,tests:j?MPACK[mSub+"|"+j]||null:base};a+=n;return g});if(mGrp>0&&G[mGrp]&&!G[mGrp].tests)loadMore(mSub,mGrp)}
+  mShown=G?G.flatMap(g=>g.tests||[]):subTests();
+  const pre=byT?"topic-":"subtest-",n=byT?(mShown.length||tp.n):mix?tp.mt:mShown.length,done=Math.min(n,Object.keys(best).filter(k=>k.startsWith(pre+mSub+"|")).length);
+  const all=byT?(mShown.length?mShown.reduce((a,t)=>a+t.qs.length,0):tp.q):mix?n*25:subQs().length;
+  const ok=mix?0:mShown.reduce((a,t)=>a+t.qs.filter(q=>S.okq[qid(q)]).length,0);
   const row=(t,i,k)=>{const sc=best[t.id];return`<div class="tst"><i>${k+1}</i><div><b>${esc(t.name)}</b><span class="small">${t.qs.length} પ્રશ્ન · ${Math.ceil(t.qs.length*45/60)} મિનિટ${sc!=null?`<br><span class="best">શ્રેષ્ઠ ${fmt(sc)}/${t.qs.length}</span>`:""}</span></div><button class="go" data-i="${i}">${sc!=null?"ફરી આપો":"ટેસ્ટ આપો"}</button></div>`};
+  const none=b=>`<p class="box" style="margin-top:12px">${b?"ટેસ્ટ લોડ થાય છે…":"આ વિષયની ટેસ્ટ લાવવા ઇન્ટરનેટ ચાલુ કરીને ફરી ખોલો."}</p>`;
   let i=0;
   $("mOne").innerHTML=`<div class="${mCls(mSub)}"><button class="mbk" data-a="back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5l-7 7 7 7M4.500 12H20"/></svg>બધા વિષય</button>
   <div class="mh">${mIcon(mSub)}<div><h2>${esc(mSub)}</h2><p>${n} ${byT?"ટોપિક":"ટેસ્ટ"} · ${mhNum(all)} પ્રશ્ન${ok?`<br>${mhNum(ok)} પ્રશ્ન સાચા કર્યા`:""}</p></div><div class="mr"><svg viewBox="0 0 66 66" aria-hidden="true"><circle cx="33" cy="33" r="29"/>${done?`<circle cx="33" cy="33" r="29" stroke-dasharray="${182.2*done/Math.max(1,n)} 200"/>`:""}</svg><span>${done}/${n}<small>આપી</small></span></div></div>
   ${tp?`<div class="seg msg" role="group" aria-label="ટેસ્ટનો પ્રકાર">${[["topic","ટોપિક વાઇઝ"],["mix","મિક્સ ટેસ્ટ"]].map(([k,v])=>`<button data-p="${k}" aria-pressed="${mPart===k}">${v}</button>`).join("")}</div>
   <p class="small mnt">${byT?"એક ટેસ્ટમાં એક જ ટોપિકના 30 સુધી મહત્વના પ્રશ્નો.":"દરેક ટેસ્ટમાં બધા ટોપિકના મિક્સ 25 પ્રશ્નો."}</p>`:""}
-  ${(byT?G.map((g,j)=>{const d=g.tests.filter(t=>best[t.id]!=null).length,on=j===mGrp,h=g.tests.map((t,k)=>row(t,i+k,k)).join("");i+=g.tests.length;
-    return`<section class="mgs${on?" on":""}"><button class="mgh" data-g="${j}" aria-expanded="${on}"><span><b>${esc(g.name)}</b><small>${g.tests.length} ટોપિક${d?` · ${d} આપી`:""}</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.500l6 6 6-6"/></svg></button>${on?h:""}</section>`}):mShown.map((t,k)=>row(t,k,k))).join("")||`<p class="box" style="margin-top:12px">${packBusy||tpBusy?"ટેસ્ટ લોડ થાય છે…":"આ વિષયની ટેસ્ટ લાવવા ઇન્ટરનેટ ચાલુ કરીને ફરી ખોલો."}</p>`}
+  ${(G?G.map((g,j)=>{const T=g.tests||[],on=j===mGrp,d=g.from!=null?Object.keys(best).filter(k=>{const m=k.startsWith("subtest-"+mSub+"|")&&k.match(/ (\d+)$/);return m&&+m[1]>g.from&&+m[1]<=g.from+g.n}).length:T.filter(t=>best[t.id]!=null).length,h=T.map((t,k)=>row(t,i+k,(g.from||0)+k)).join("");i+=T.length;
+    return`<section class="mgs${on?" on":""}"><button class="mgh" data-g="${j}" aria-expanded="${on}"><span><b>${esc(g.name)}</b><small>${g.sub}${d?` · ${d} આપી`:""}</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.500l6 6 6-6"/></svg></button>${on?h||none(mxBusy||packBusy):""}</section>`}):mShown.map((t,k)=>row(t,k,k))).join("")||none(packBusy||tpBusy)}
   <p class="small" style="margin-top:14px">${byT?"":"દરેક ટેસ્ટમાં 25 પ્રશ્ન છે. "}જવાબ અને સમજૂતી ટેસ્ટ પૂરી થયા પછી મળે છે.</p></div>`;
 }
 const mShut=()=>{mOpen=false;if(!Q&&view()==="mcq")renderMcq()};
@@ -1068,7 +1082,7 @@ onBtn("mGrid",b=>{mSub=b.dataset.s;mOpen=true;mPart="topic";mGrp=0;mTop=scrollY;
 onBtn("tTabs",b=>{mkTab=+b.dataset.i;renderTest()});
 onBtn("tList",b=>{if(b.dataset.demo!=null){MC.dk=b.dataset.demo;mhDemo=b.dataset.demo?mhEv(mhId()).s+(mhEv(mhId()).res+1)*MIN-Date.now():0;return renderTest()}if(b.dataset.t)mkStart(b.dataset.t,!!b.dataset.new)});
 onBtn("mOne",b=>{if(b.dataset.a==="back")return history.back();
-  if(b.dataset.p){mPart=b.dataset.p;return renderMcq()}
+  if(b.dataset.p){mPart=b.dataset.p;mGrp=0;return renderMcq()}
   if(b.dataset.g){const g=+b.dataset.g;mGrp=mGrp===g?-1:g;renderMcq();const h=$("mOne").querySelector(`[data-g="${g}"]`);if(h&&h.getBoundingClientRect().top<70)h.scrollIntoView({block:"start"});return}
   const t=mShown[+b.dataset.i];if(t)start({id:t.id,title:mSub+" · "+t.name,qs:shuffle(t.qs),mode:"test",total:t.qs.length*45,back:"mcq"})});
 for(const id of["plExam","plDate","plHours"])$(id).addEventListener("change",()=>{const P=S.plan,d=$("plDate").value;P.exam=$("plExam").value.replace(/\s+/g," ").trim().slice(0,40);P.date=isISO(d)?d:"";P.hours=+$("plHours").value||4;save();renderPlanner()});
