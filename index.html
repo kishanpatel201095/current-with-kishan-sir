@@ -125,14 +125,15 @@ header .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
 .brand img{width:42px;height:42px;border-radius:50%;object-fit:cover;background:#fff;border:2px solid #ff8a00;box-shadow:0 3px 0 #c85400;flex:none}
 .stk{display:flex;align-items:center;gap:6px;background:var(--card);border:1.5px solid var(--line);box-shadow:var(--sh);border-radius:99px;padding:5px 14px 5px 8px;font-weight:700}
 .stk svg{width:22px;height:22px}.stk span{font-weight:400;font-size:14px;color:var(--mute)}
-.hr{display:flex;align-items:center;gap:8px;flex:none}
+.hr{display:flex;align-items:center;gap:8px;flex:none}#repBtn{position:relative;color:light-dark(#c2410c,#fdba74)}#repBtn[hidden]{display:none}#repN{position:absolute;top:-5px;right:-5px;min-width:21px;height:21px;border-radius:99px;padding:0 5px;box-sizing:border-box;background:#dc2626;color:#fff;font-style:normal;font-size:13px;font-weight:700;line-height:21px;text-align:center}#repN[hidden]{display:none}
+@media(max-width:430px){.rep .hr{gap:6px}.rep .stk{padding:5px 9px 5px 5px;gap:3px}.rep header .wrap{gap:8px}.rep .brand{gap:7px;font-size:clamp(13.5px,3.9vw,17px)}}@media(max-width:375px){.rep .brand img{width:34px;height:34px}.rep .hr{gap:4px}.rep .thm{width:41px;height:41px}}@media(max-width:345px){.rep .stk{display:none}}
 .thm{width:44px;height:44px;min-height:0;padding:0;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--card);border:1.5px solid var(--line);box-shadow:var(--sh);color:light-dark(#3a46a8,#ffc533);cursor:pointer}.thm svg{width:22px;height:22px;display:block}.thm:active{transform:scale(.93)}#setBtn{color:light-dark(#3a46a8,#c9d2ff)}#setBtn[aria-current]{background:linear-gradient(135deg,#4a68ff,#2236c9);color:#fff;border-color:transparent}
 .thm .sun,.dk .thm .moon{display:none}.dk .thm .sun{display:block}
 @media (max-width:430px){.stk span{display:none}.stk{padding-right:12px}.brand{gap:8px;text-wrap:balance}header .wrap{gap:8px}}@media (max-width:380px){.hr{gap:6px}.stk{gap:4px;padding:5px 10px 5px 6px}.brand img{width:38px;height:38px}}@media (max-width:345px){.brand{font-size:13px;gap:6px}.brand img{width:32px;height:32px}.thm{width:40px;height:40px}.stk{padding:4px 8px 4px 5px;font-size:15px}.stk svg{width:18px;height:18px}}
 </style>
 <header><div class="wrap">
   <div class="brand"><img src="logo-192.png" alt="" width="42" height="42">Current With Kishan Sir</div>
-  <div class="hr"><div class="stk" title="સ્ટ્રીક"><svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="fl" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ff4d00"/><stop offset="1" stop-color="#ffc533"/></linearGradient></defs><path d="M12 2c1.5 4.5 7 6.5 7 12.5a7 7 0 0 1-14 0c0-3 1.5-5 3-6.5 0 2.3 1.2 3.5 2.3 3.9C9.6 7.8 11.2 4.6 12 2z" fill="url(#fl)"/></svg><b id="streakN">0</b><span>દિવસ</span></div><button class="thm" id="thmBtn" type="button"><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.500 14.200A8.600 8.600 0 0 1 9.800 3.500a.6.600 0 0 0-.8-.7 9.700 9.700 0 1 0 12.200 12.200.6.600 0 0 0-.7-.8z" fill="currentColor"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.600" fill="currentColor"/><path d="M12 2.200v2.400M12 19.400v2.400M2.200 12h2.400M19.400 12h2.400M5.100 5.100l1.700 1.700M17.200 17.200l1.700 1.700M5.100 18.900l1.700-1.700M17.200 6.800l1.700-1.700" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"/></svg></button><a class="thm" id="setBtn" href="#settings" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M10.03 4.87L10.31 2.14L13.69 2.14L13.97 4.87L15.65 5.56L17.77 3.83L20.17 6.23L18.44 8.35L19.13 10.03L21.86 10.31L21.86 13.69L19.13 13.97L18.44 15.65L20.17 17.77L17.77 20.17L15.65 18.44L13.97 19.13L13.69 21.86L10.31 21.86L10.03 19.13L8.35 18.44L6.23 20.17L3.83 17.77L5.56 15.65L4.87 13.97L2.14 13.69L2.14 10.31L4.87 10.03L5.56 8.35L3.83 6.23L6.23 3.83L8.35 5.56z"/><circle cx="12" cy="12" r="3"/></svg></a></div>
+  <div class="hr"><div class="stk" title="સ્ટ્રીક"><svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="fl" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ff4d00"/><stop offset="1" stop-color="#ffc533"/></linearGradient></defs><path d="M12 2c1.5 4.5 7 6.5 7 12.5a7 7 0 0 1-14 0c0-3 1.5-5 3-6.5 0 2.3 1.2 3.5 2.3 3.9C9.6 7.8 11.2 4.6 12 2z" fill="url(#fl)"/></svg><b id="streakN">0</b><span>દિવસ</span></div><button class="thm" id="thmBtn" type="button"><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.500 14.200A8.600 8.600 0 0 1 9.800 3.500a.6.600 0 0 0-.8-.7 9.700 9.700 0 1 0 12.200 12.200.6.600 0 0 0-.7-.8z" fill="currentColor"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.600" fill="currentColor"/><path d="M12 2.200v2.400M12 19.400v2.400M2.200 12h2.400M19.400 12h2.400M5.100 5.100l1.700 1.700M17.200 17.200l1.700 1.700M5.100 18.900l1.700-1.700M17.200 6.800l1.700-1.700" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"/></svg></button><button class="thm" id="repBtn" type="button" aria-label="જણાવેલી ભૂલ" title="જણાવેલી ભૂલ" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4M5 4h13l-3 4.500 3 4.500H5"/></svg><i id="repN" hidden></i></button><a class="thm" id="setBtn" href="#settings" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M10.03 4.87L10.31 2.14L13.69 2.14L13.97 4.87L15.65 5.56L17.77 3.83L20.17 6.23L18.44 8.35L19.13 10.03L21.86 10.31L21.86 13.69L19.13 13.97L18.44 15.65L20.17 17.77L17.77 20.17L15.65 18.44L13.97 19.13L13.69 21.86L10.31 21.86L10.03 19.13L8.35 18.44L6.23 20.17L3.83 17.77L5.56 15.65L4.87 13.97L2.14 13.69L2.14 10.31L4.87 10.03L5.56 8.35L3.83 6.23L6.23 3.83L8.35 5.56z"/><circle cx="12" cy="12" r="3"/></svg></a></div>
 </div></header>
 
 <!-- HOME -->
@@ -188,7 +189,6 @@ header .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
     <button class="go" id="startBtn" style="margin-top:16px">આજનું Current Affairs વાંચો</button>
   </div></section>
   <div class="wrap">
-    <button id="hRep" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4zM8.500 10.500l2.500 2.500 4.500-5"/></svg><span><b>તમે જણાવેલી ભૂલનો જવાબ આવ્યો</b><small><i id="hRepN" style="font-style:normal"></i> જવાબ · જોવા માટે દબાવો</small></span></button>
     <a class="mhc" id="mhHome" href="#maha" hidden></a>
     <a class="exm" id="hExam" href="#settings" hidden><b id="hExamN"></b><span><strong id="hExamT"></strong><small id="hExamD"></small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
     <section class="dcard" id="dCard" aria-labelledby="dT" hidden><div class="dtop"><span class="dleaf"><small id="dMon"></small><b id="dDay"></b></span><h2 id="dT">આજનો દિવસ</h2></div><div id="dRows"></div></section>
@@ -610,7 +610,6 @@ main{zoom:var(--z,1)}:root[data-text=s]{--z:.92}:root[data-text=l]{--z:1.17}@med
       <button class="sw" id="swT" role="switch"><span><b>ટાઇમર</b><small>બંધ કરો તો સમયની મર્યાદા નહીં રહે</small></span><i></i></button>
       <button class="sw" id="swN" role="switch"><span><b>નેગેટિવ માર્ક</b><small>ખોટા જવાબે 0.25 ગુણ કપાય, પરીક્ષાની જેમ</small></span><i></i></button>
     </section>
-    <section class="sbox" id="sRep" hidden><h2>મેં જણાવેલી ભૂલ</h2><p class="small" id="sRepN"></p><button class="ghost" id="sRepB" style="margin-top:10px;width:100%">જવાબ જુઓ</button></section>
     <section class="sbox"><h2>પ્રગતિ ભૂંસો</h2><p class="small">ટેસ્ટ અને ગેમના જૂના સ્કોર કાઢીને ફરી શૂન્યથી શરૂ કરો.</p>
       <button class="danger" id="sReset">પ્રગતિ ભૂંસો</button>
       <div class="dz" id="sSure" hidden><p><b>ખરેખર ભૂંસવું છે?</b><br>ટેસ્ટના પરિણામ, વિષયની પ્રગતિ અને ગેમના સ્કોર કાયમ માટે જતા રહેશે. સ્ટ્રીક, સેવ કરેલા સમાચાર અને સ્ટડી પ્લાનર સચવાઈ રહેશે.</p><div class="row"><button class="yes" id="sYes">હા, ભૂંસી નાખો</button><button class="ghost" id="sNo">ના</button></div></div>
@@ -863,22 +862,42 @@ nav a[aria-current]::before{content:"";position:absolute;inset:0;border-radius:1
 #pop{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:20px;background:rgba(8,13,38,.62);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);animation:pop-bg .25s ease-out}
 .pop-card{position:relative;width:100%;max-width:400px;max-height:calc(100dvh - 40px);overflow:auto;background:var(--card);border-radius:28px;box-shadow:0 24px 60px rgba(0,0,0,.45);animation:pop-in .38s cubic-bezier(.2,1.4,.4,1)}
 .pop-top{position:relative;overflow:hidden;padding:26px 22px 20px;color:#fff;text-align:center;background:radial-gradient(circle at 88% -10%,rgba(255,255,255,.35),transparent 45%),linear-gradient(135deg,#5b21b6,#2f47e6 60%,#0891b2)}
-#pop[data-kind=update] .pop-top{background:radial-gradient(circle at 88% -10%,rgba(255,255,255,.35),transparent 45%),linear-gradient(135deg,#0f766e,#16a34a 60%,#84cc16)}
-#pop[data-kind=review] .pop-top{background:radial-gradient(circle at 88% -10%,rgba(255,255,255,.35),transparent 45%),linear-gradient(135deg,#9d174d,#7c3aed 60%,#2f47e6)}
-#pop[data-kind=ads] .pop-top{background:radial-gradient(circle at 88% -10%,rgba(255,255,255,.35),transparent 45%),linear-gradient(135deg,#1d2c9c,#2f47e6 60%,#0891b2)}
 #adRow,#adRow:active:not(:disabled),#adRow:disabled{display:grid;grid-template-columns:44px minmax(0,1fr) 22px;gap:12px;align-items:center;width:100%;margin-top:16px;padding:12px 14px;border-radius:20px;background:var(--card);border:1px solid var(--line);box-shadow:var(--sh);color:var(--ink);text-align:start;opacity:1}#adRow[hidden]{display:none}
 #adRow i{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,#4a68ff,#2236c9)}#adRow svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#adRow .ar{width:22px;height:22px;stroke:var(--mute)}
 #adRow b,#adRow small{display:block;line-height:1.35}#adRow b{font-size:17px}#adRow small{font-size:14px;font-weight:400;color:var(--mute)}#adRow.free i{background:linear-gradient(135deg,#16a34a,#0f766e)}#adRow.free .ar{display:none}
-.pop-top::before,.pop-top::after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.12)}
-.pop-top::before{width:120px;height:120px;left:-40px;bottom:-60px}.pop-top::after{width:70px;height:70px;right:24px;bottom:-30px}
-.pop-ic{position:relative;z-index:1;width:68px;height:68px;margin:0 auto 10px;border-radius:22px;display:grid;place-items:center;background:linear-gradient(135deg,#ffc533,#ff7a00);box-shadow:0 5px 0 #c85400,0 12px 22px rgba(0,0,0,.25);animation:pop-wig 1.6s .4s ease-in-out 2}
-.pop-ic svg{width:36px;height:36px;fill:none;stroke:#3a1a00;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pop-ic{position:relative;z-index:1;margin:0 auto 8px}
 .pop-k{position:relative;z-index:1;display:inline-block;font-size:13px;font-weight:700;letter-spacing:.08em;background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.35);border-radius:99px;padding:2px 12px}
 .pop-top h3{position:relative;z-index:1;margin:8px 0 0;font-size:23px;line-height:1.25}
 #popL{list-style:none;margin:0;padding:18px 20px 4px;display:grid;gap:12px}
 #popL li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:start;line-height:1.45}
 #popL li::before{content:"";width:26px;height:26px;border-radius:50%;margin-top:1px;box-shadow:0 2px 0 #0a5c33;background:center/cover url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='12' fill='%2316a34a'/%3E%3Cpath d='M7 12.5l3.2 3.2L17 9' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
 .pop-b{display:grid;gap:12px;padding:16px 20px 22px}
+#popH{padding:18px 20px 0;display:grid;gap:10px}#popH:empty{display:none}#popH p{margin:0;font-size:17px;line-height:1.5}
+.pq{padding:10px 14px;border-radius:16px;background:var(--soft)}.pq small{display:block;font-size:13px;font-weight:700;color:var(--mute)}.pq b{font-size:16.5px;line-height:1.4;font-weight:600}#popH .pm{font-weight:700;color:light-dark(#14602f,#86efac)}
+.pop-ic svg{width:100%;height:auto;fill:initial;stroke:initial;stroke-width:initial}
+/* new features: violet, picture beside the title, numbered lines */
+#pop[data-kind=news] .pop-top{display:grid;grid-template-columns:minmax(0,1fr) 112px;column-gap:10px;text-align:start;align-items:center;padding:22px 18px 20px 22px;background:linear-gradient(135deg,#4c1d95,#7c3aed)}
+#pop[data-kind=news] .pop-ic{grid-area:1/2/3/3;margin:34px 0 0}#pop[data-kind=news] .pop-k{justify-self:start;align-self:end}#pop[data-kind=news] h3{align-self:start}
+#pop[data-kind=news] #popL{counter-reset:n}#pop[data-kind=news] #popL li::before{counter-increment:n;content:counter(n);background:light-dark(#ede9fe,#3b2a75);color:light-dark(#5b21b6,#ddd6fe);box-shadow:none;font-weight:700;font-size:15px;line-height:26px;text-align:center}
+#pop[data-kind=news] .go{background:#7c3aed;color:#fff;box-shadow:0 5px 0 #4c1d95}
+/* app update: light sky, phone in a progress ring */
+#pop[data-kind=update] .pop-top{background:light-dark(#e0f2fe,#0b2f47);color:light-dark(#0c4a6e,#e0f2fe);padding-top:24px}#pop[data-kind=update] .pop-ic{width:140px}
+#pop[data-kind=update] .pop-k{background:light-dark(#fff,#0c4a6e);border-color:light-dark(#7dd3fc,#38bdf8)}#pop[data-kind=update] #popL li::before{box-shadow:none;background-color:transparent;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='7' fill='%230284c7'/%3E%3Cpath d='M12 6v9M8 11.5l4 4 4-4M8 18.500h8' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+#pop[data-kind=update] .go{background:#0284c7;color:#fff;box-shadow:0 5px 0 #075985}
+/* review: warm paper, speech bubble and pencil, centred text */
+#pop[data-kind=review] .pop-card{background:light-dark(#fffaf0,#2a2010)}#pop[data-kind=review] .pop-top{background:none;color:light-dark(#5b3305,#fdecc8);padding:30px 22px 4px}#pop[data-kind=review] .pop-ic{width:190px}
+#pop[data-kind=review] .pop-k{background:none;border:0;color:light-dark(#a0460a,#fcd34d);padding:0}#pop[data-kind=review] #popL{padding-top:8px;gap:4px;text-align:center}#pop[data-kind=review] #popL li{display:block;color:light-dark(#5b4a33,#e9d9b8)}#pop[data-kind=review] #popL li::before{display:none}
+/* rewarded ad: the whole card is a calm night */
+#pop[data-kind=ads] .pop-card{background:#0b2a33;color:#e6fffb}#pop[data-kind=ads] .pop-top{padding:0 0 4px;background:none}#pop[data-kind=ads] .pop-ic{width:100%;margin:0 0 14px;background:linear-gradient(#0a1a33,#12404a)}
+#pop[data-kind=ads] .pop-ic svg{display:block;height:138px}#pop[data-kind=ads] .pop-k{background:none;border-color:#2dd4bf;color:#99f6e4}#pop[data-kind=ads] h3{padding:0 20px}#pop[data-kind=ads] #popL{counter-reset:n}
+#pop[data-kind=ads] #popL li{background:#123c46;border-radius:14px;padding:10px 12px}#pop[data-kind=ads] #popL li::before{counter-increment:n;content:counter(n);background:#2dd4bf;color:#063b37;box-shadow:none;font-weight:700;font-size:15px;line-height:26px;text-align:center}
+#pop[data-kind=ads] .go{background:#2dd4bf;color:#063b37;box-shadow:0 5px 0 #0f766e}#pop[data-kind=ads] .ghost{background:transparent;color:#cffafe;border-color:#2c6570}
+/* the answer to a report: green when the app was corrected, royal blue when the app was right */
+#pop[data-kind=fixed] .pop-top{background:#15803d}#pop[data-kind=fixed] .pop-ic{width:104px}#pop[data-kind=fixed] .go{background:#15803d;color:#fff;box-shadow:0 5px 0 #14532d}
+#pop[data-kind=right] .pop-top{background:#1e40af;border-bottom:6px solid #fde047}#pop[data-kind=right] .pop-ic{width:140px}#pop[data-kind=right] .go{background:#1e40af;color:#fff;box-shadow:0 5px 0 #172554}
+/* report sent: small plain card */
+#pop[data-kind=sent] .pop-card{max-width:330px}#pop[data-kind=sent] .pop-top{background:none;color:var(--ink);padding:30px 22px 0}#pop[data-kind=sent] .pop-ic{width:120px}#pop[data-kind=sent] #popH{text-align:center;padding-top:8px}#pop[data-kind=sent] .go{background:#2563eb;color:#fff;box-shadow:0 5px 0 #1e3a8a}
+#pop:is([data-kind=update],[data-kind=review],[data-kind=sent]) .pop-x{color:var(--ink);background:light-dark(rgba(255,255,255,.7),rgba(0,0,0,.25));border-color:light-dark(rgba(12,30,70,.2),rgba(255,255,255,.3))}
 .pop-x,.pop-x:active:not(:disabled){position:absolute;z-index:2;top:10px;right:10px;width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.35);color:#fff;font-size:24px;line-height:1;box-shadow:none}
 #errF,#repF{position:fixed;inset:0;z-index:31;display:grid;place-items:center;padding:16px;background:rgba(8,13,38,.62);animation:pop-bg .2s ease-out}#errF[hidden],#repF[hidden]{display:none}
 .er-c{position:relative;width:100%;max-width:440px;max-height:calc(100dvh - 32px);overflow:auto;background:var(--card);color:var(--ink);border-radius:24px;padding:20px;display:grid;gap:12px;box-shadow:0 24px 60px rgba(0,0,0,.45)}
@@ -892,10 +911,8 @@ nav a[aria-current]::before{content:"";position:absolute;inset:0;border-radius:1
 .rp{border:1.5px solid var(--line);border-inline-start:6px solid #f59e0b;border-radius:18px;padding:12px 14px;margin-top:10px}.rp.fixed{border-inline-start-color:#16a34a}.rp.right{border-inline-start-color:#2f63f0}
 .rp b{display:block;font-size:16.5px;line-height:1.4}.rp p{margin:6px 0 0;font-size:15.5px;line-height:1.5}.rph{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:6px}.rph span{font-weight:700;font-size:14.5px;border-radius:99px;padding:2px 12px;background:light-dark(#fef3c7,#4a3208);color:light-dark(#7c4a03,#fde68a)}.rph small{color:var(--mute);font-size:13px}
 .rp.fixed .rph span{background:light-dark(#dcfce7,#0c3b22);color:light-dark(#14602f,#86efac)}.rp.right .rph span{background:light-dark(#dbe6ff,#16275e);color:light-dark(#1b3bab,#b9ccff)}.rp .rpm{font-weight:700;color:light-dark(#14602f,#86efac)}
-#hRep,#hRep:active:not(:disabled){width:100%;display:flex;align-items:center;gap:12px;text-align:start;margin-top:14px;padding:12px 16px;border-radius:20px;background:light-dark(#e9fbef,#0d2f20);border:1.5px solid light-dark(#86d9a5,#1f7a48);color:var(--ink);box-shadow:var(--sh)}#hRep[hidden]{display:none}#hRep svg{flex:none;width:24px;height:24px;fill:none;stroke:light-dark(#14803c,#86efac);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}#hRep b{display:block;font-size:17px;line-height:1.3}#hRep small{font-size:14px;color:var(--mute);font-weight:500}#hRep span{flex:1}
 @keyframes pop-bg{from{opacity:0}}
 @keyframes pop-in{from{opacity:0;transform:translateY(30px) scale(.9)}}
-@keyframes pop-wig{0%,100%{transform:none}25%{transform:rotate(-9deg)}75%{transform:rotate(9deg)}}
 </style>
 <style>
 #coach{position:fixed;inset:0;z-index:29;overflow:hidden;animation:pop-bg .3s ease-out}#coach[hidden]{display:none}
@@ -914,6 +931,7 @@ nav a[aria-current]::before{content:"";position:absolute;inset:0;border-radius:1
 <div id="pop" hidden><div class="pop-card" role="dialog" aria-modal="true" aria-labelledby="popT">
   <button class="pop-x" id="popX" aria-label="બંધ કરો">×</button>
   <div class="pop-top"><div class="pop-ic" id="popIc"></div><div class="pop-k" id="popK"></div><h3 id="popT"></h3></div>
+  <div id="popH"></div>
   <ul id="popL"></ul>
   <div class="pop-b"><button class="go" id="popGo"></button><button class="ghost" id="popLater">પછી</button></div>
 </div></div>

@@ -142,7 +142,7 @@ function show(v){
   for(const m of document.querySelectorAll("main"))m.hidden=m.id!==v;
   $("nav").hidden=v==="run";
   for(const a of document.querySelectorAll("nav a"))a.toggleAttribute("aria-current",a.getAttribute("href")==="#"+v);
-  $("setBtn").toggleAttribute("aria-current",v==="settings");$("setBtn").hidden=v==="run";
+  $("setBtn").toggleAttribute("aria-current",v==="settings");$("setBtn").hidden=v==="run";$("repBtn").hidden=v==="run"||!document.body.classList.contains("rep");
   clearInterval(rfT);
   window.scrollTo(0,0);
   if(RENDER[v])RENDER[v]();
@@ -1218,30 +1218,44 @@ async function errGo(){if(eBusy)return;
   if(!ok)try{ok=(await fetch(MC.api+"/report",{method:"POST",body:JSON.stringify(x),signal:AbortSignal.timeout(12000)})).ok}catch(e){}
   eBusy=false;$("erGo").textContent="મોકલો";
   if(!ok){$("erM").textContent="મોકલાયું નહીં. ઇન્ટરનેટ ચાલુ કરીને ફરી દબાવો.";return}
-  reps().unshift({...x,d,at:Date.now()});S.rep=S.rep.slice(0,40);save();errClose();toast("મળી ગયું! તપાસીને જવાબ આ એપમાં જ મોકલીશું.");repShow()}
+  reps().unshift({...x,d,at:Date.now()});S.rep=S.rep.slice(0,40);save();errClose();repShow();openPop({kind:"sent",title:"મળી ગયું!",lines:[],html:"<p>તમારો મેસેજ મળ્યો છે. તપાસીને જવાબ <b>આ એપમાં જ</b> મોકલીશું.</p>",btn:"બરાબર",later:""})}
 /* the student's own reports with the answers */
-let rpD="";
-const RP_DEMO={fixed:["fixed","તમે સાચા હતા. સાચો જવાબ: (અહીં નવો સાચો જવાબ આવશે). ચકાસીને એપમાં સુધારી દીધું છે. આભાર!"],right:["right","કારણ: (અહીં ચકાસેલી ટૂંકી સમજૂતી આવશે, જેથી શંકા દૂર થાય)."]};
-const repState=r=>{const a=MC&&MC.demo?RP_DEMO[rpD]&&{s:RP_DEMO[rpD][0],a:RP_DEMO[rpD][1]}:r.ans;return a||null};
+const repHead=(r,a)=>a.s==="fixed"?"ભૂલ હતી, સુધારી દીધી":r.w==="MCQ"?"એપનો જવાબ સાચો છે":"એપની માહિતી સાચી છે";
+const RP_DEMO={fixed:"સાચો જવાબ: (અહીં નવો સાચો જવાબ આવશે). ચકાસીને એપમાં સુધારી દીધું છે. ધ્યાન દોરવા બદલ આભાર!",right:"કારણ: (અહીં ચકાસેલી ટૂંકી સમજૂતી આવશે, જેથી શંકા દૂર થાય)."};
 function repShow(){
-  const l=reps(),wait=l.some(r=>!r.ans);$("hRep").hidden=!(repNew()||MC&&MC.demo&&rpD&&l.length);$("hRepN").textContent=MC&&MC.demo?l.length:repNew();
-  $("sRep").hidden=!l.length;$("sRepN").textContent=l.length+" ભૂલ જણાવી"+(wait?" · તપાસ બાકી":"");
+  const l=reps(),n=repNew();$("repBtn").hidden=!document.body.classList.contains("rep")||view()==="run";$("repN").hidden=!n;$("repN").textContent=n;
+  $("repBtn").setAttribute("aria-label",n?"જણાવેલી ભૂલ, "+n+" નવા જવાબ":"જણાવેલી ભૂલ");
   if($("repF").hidden)return;
-  $("rpD").innerHTML=MC.demo?`<div class="mhd"><b>ખાનગી preview: કયો જવાબ જોવો છે?</b><div>${[["","તપાસ બાકી"],["fixed","ભૂલ હતી"],["right","આપણે સાચા હતા"]].map(([k,n])=>`<button data-p="${k}" aria-pressed="${rpD===k}">${n}</button>`).join("")}</div></div>`:"";
-  $("rpL").innerHTML=l.map(r=>{const a=repState(r);return`<article class="rp ${a?a.s:"wait"}"><div class="rph"><span>${a?a.s==="fixed"?"✓ ભૂલ હતી, સુધારી દીધી":r.w==="MCQ"?"એપનો જવાબ સાચો છે":"એપની માહિતી સાચી છે":"તપાસ બાકી"}</span><small>${esc(gDate(r.d))}</small></div><b>${esc(r.i)}</b><p class="small">તમે લખ્યું: ${esc(r.k)}. ${esc(r.t)}</p>${a?`${a.s==="right"&&r.m?`<p class="rpm">${esc(r.m)}</p>`:""}<p>${esc(a.a)}</p>`:""}</article>`}).join("")||'<p class="box">તમે હજુ કોઈ ભૂલ જણાવી નથી.</p>';
+  $("rpD").innerHTML=MC&&MC.demo?`<div class="mhd"><b>ખાનગી preview: કયું pop-up જોવું છે?</b><div>${[["sent","ભૂલ મોકલી"],["fixed","ભૂલ સુધરી"],["right","આપણે સાચા"],["news","નવા Features"],["update","અપડેટ"],["review","Play Store Review"],["ads","Reward Ad"]].map(([k,n])=>`<button data-p="${k}">${n}</button>`).join("")}</div></div>`:"";
+  $("rpL").innerHTML=l.map(r=>{const a=r.ans;return`<article class="rp ${a?a.s:"wait"}"><div class="rph"><span>${a?(a.s==="fixed"?"✓ ":"")+repHead(r,a):"તપાસ બાકી"}</span><small>${esc(gDate(r.d))}</small></div><b>${esc(r.i)}</b><p class="small">તમે લખ્યું: ${esc(r.k)}. ${esc(r.t)}</p>${a?`${a.s==="right"&&r.m?`<p class="rpm">${esc(r.m)}</p>`:""}<p>${esc(a.a)}</p>`:""}</article>`}).join("")||'<p class="box">તમે હજુ કોઈ ભૂલ જણાવી નથી. MCQ, કરંટ અફેર્સ, ભરતી કે રિઝલ્ટ નીચેનું "ભૂલ જણાવો" દબાવીને મોકલી શકો.</p>';
 }
+/* the answer comes up by itself when the app is opened, one report at a time, only on the phone that sent it */
+let rpT=null;
+function repPop(r,a,left,next){openPop({kind:a.s,title:repHead(r,a),lines:[],btn:left?"આગળનો જવાબ ("+left+" બાકી)":"સમજાઈ ગયું",later:left?"પછી":"",act:next,
+  html:`<div class="pq"><small>${esc(r.w)}</small><b>${esc(r.i)}</b></div>${a.s==="right"&&r.m?`<p class="pm">${esc(r.m)}</p>`:""}<p>${esc(a.a)}</p>`})}
+function repTry(){clearTimeout(rpT);const w=reps().filter(r=>r.ans&&!r.seen);if(!w.length)return;
+  if(!$("pop").hidden||!$("errF").hidden||!$("repF").hidden||!$("coach").hidden||Q&&!Q.done||document.hidden||Date.now()-popAt<700){rpT=setTimeout(repTry,1200);return}
+  const r=w[0];r.seen=1;save();repShow();repPop(r,r.ans,w.length-1,w.length>1?()=>{popAt=0;repTry()}:null)}
+const RP_POP={
+  sent:()=>openPop({kind:"sent",title:"મળી ગયું!",lines:[],html:"<p>તમારો મેસેજ મળ્યો છે. તપાસીને જવાબ <b>આ એપમાં જ</b> મોકલીશું.</p>",btn:"બરાબર",later:""}),
+  news:()=>openPop({kind:"news",title:"એપમાં નવું ઉમેરાયું",lines:["બંધારણ, ઇતિહાસ અને અંગ્રેજીની ટોપિક વાઇઝ ટેસ્ટ","રોજના સમાચાર અને Current Affairs Test","કોઈ ભૂલ દેખાય તો \"ભૂલ જણાવો\" દબાવો"],btn:"જોઈએ"}),
+  update:()=>openPop({kind:"update",title:"એપની નવી અપડેટ આવી છે",lines:["નવી સુવિધા અને સુધારા મેળવો","તમારો સ્કોર અને સેવ કરેલું બધું સચવાઈ રહેશે"],btn:"અપડેટ કરો"}),
+  review:()=>openPop({kind:"review",title:"એપ ઉપયોગી લાગી?",lines:["Play Store પર તમારો અભિપ્રાય આપો","તમારા સૂચનથી એપ વધુ સારી બનશે"],btn:"Review આપો"}),
+  ads:()=>openPop({kind:"ads",title:adH()+" Ads વગર શાંતિથી વાંચો",lines:["એક Ad પૂરી જુઓ","પછી "+adH()+" સુધી એપમાં એકેય Ad નહીં"],btn:"Ad જુઓ",later:"અત્યારે નહીં"})};
+function rpDemo(k){repClose();if(RP_POP[k])return RP_POP[k]();const r=reps()[0]||{w:"MCQ",i:"ભારતના બંધારણના ઘડવૈયા કોણ કહેવાય છે?",m:"એપમાં સાચો જવાબ: ડૉ. બી. આર. આંબેડકર"};repPop(r,{s:k,a:RP_DEMO[k]},0)}
 function repOpen(){$("repF").hidden=false;for(const r of reps())if(r.ans)r.seen=1;repShow();save();$("rpX").focus()}
 function repClose(){if($("repF").hidden)return;$("repF").hidden=true;repShow()}
 async function repAsk(){ // answers are looked up only by a phone that is waiting for one
-  if(!MC||MC.demo||!reps().some(r=>!r.ans))return repShow();
-  const d=await getJSON("replies.json");if(d)for(const r of reps()){const a=d[r.id];if(!r.ans&&a&&/^(fixed|right)$/.test(a.s)&&str(a.a))r.ans={s:a.s,a:str(a.a)}}save();repShow()}
+  if(MC&&MC.demo)reps().forEach((r,i)=>{if(!r.ans)r.ans={s:i%2?"right":"fixed",a:RP_DEMO[i%2?"right":"fixed"]}}); // preview: opening the app again brings a sample answer
+  if(!MC||MC.demo||!reps().some(r=>!r.ans)){repShow();return afterSplash(repTry)}
+  const d=await getJSON("replies.json");if(d)for(const r of reps()){const a=d[r.id];if(!r.ans&&a&&/^(fixed|right)$/.test(a.s)&&str(a.a))r.ans={s:a.s,a:str(a.a)}}save();repShow();afterSplash(repTry)}
 function repOn(){document.body.classList.toggle("rep",!!(MC&&(MC.demo||MC.report)));repAsk()}
 document.addEventListener("click",e=>{const a=e.target.closest("button.err");if(a)errOpen(a)});
 $("erK").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;eK=b.textContent;$("erM").textContent="";[...$("erK").children].forEach(x=>x.setAttribute("aria-pressed",x===b))});
 $("erGo").addEventListener("click",errGo);$("erX").addEventListener("click",errClose);$("rpX").addEventListener("click",repClose);
 $("errF").addEventListener("click",e=>{if(e.target===$("errF"))errClose()});$("repF").addEventListener("click",e=>{if(e.target===$("repF"))repClose()});
-$("rpD").addEventListener("click",e=>{const b=e.target.closest("[data-p]");if(b){rpD=b.dataset.p;repShow()}});
-$("hRep").addEventListener("click",repOpen);$("sRepB").addEventListener("click",repOpen);
+$("rpD").addEventListener("click",e=>{const b=e.target.closest("[data-p]");if(b)rpDemo(b.dataset.p)});
+$("repBtn").addEventListener("click",repOpen);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){errClose();repClose()}});addEventListener("hashchange",()=>{errClose();repClose()});
 function toast(t){const el=$("toast");el.textContent=t;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{el.hidden=true},3500)}
 document.addEventListener("click",async e=>{
@@ -1259,18 +1273,23 @@ document.addEventListener("click",async e=>{
    news  = shown once per id, to everyone.
    update = shown only inside the Android app whose version is lower than "version" (the app adds CWKS/<n> to its user agent); once a day, or every time when force is true. */
 const APPV=(()=>{const m=/\bCWKS\/(\d+)/.exec(navigator.userAgent||"");return m?+m[1]:0})();
-const POP_IC={ads:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="2.5"/><path d="M10.5 8.6v4.8l4-2.4zM8 20.500h8"/></svg>',
-  news:'<svg viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8zM5 3l.6 1.4L7 5l-1.4.6L5 7l-.6-1.4L3 5l1.4-.6z"/></svg>',
-  update:'<svg viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5"/><path d="M5 19h14"/></svg>',
-  review:'<svg viewBox="0 0 24 24"><path d="M12 3.2l2.7 5.6 6.1.8-4.500 4.200 1.100 6.100L12 16.900l-5.400 3 1.100-6.100L3.200 9.600l6.100-.8z"/></svg>'};
-const POP_K={ads:"તમારી પસંદગી",news:"નવું",update:"અપડેટ",review:"અભિપ્રાય"};
+/* every pop-up has its own picture, colours and layout (styles: #pop[data-kind]) */
+const POP_IC={
+  news:'<svg viewBox="0 0 150 120" aria-hidden="true"><rect x="18" y="20" width="70" height="86" rx="13" fill="#fff" opacity=".22" transform="rotate(-9 53 63)"/><rect x="36" y="12" width="76" height="96" rx="14" fill="#fff"/><rect x="46" y="24" width="56" height="20" rx="7" fill="#c4b5fd"/><rect x="46" y="51" width="25" height="24" rx="7" fill="#fcd34d"/><rect x="77" y="51" width="25" height="24" rx="7" fill="#86efac"/><rect x="46" y="82" width="25" height="16" rx="6" fill="#93c5fd"/><rect x="77" y="82" width="25" height="16" rx="6" fill="#fda4af"/><circle cx="117" cy="26" r="19" fill="#fb7185"/><path d="M117 17v18M108 26h18" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg>',
+  update:'<svg viewBox="0 0 150 120" aria-hidden="true"><circle cx="75" cy="60" r="56" fill="#7dd3fc" opacity=".35"/><circle cx="75" cy="60" r="56" fill="none" stroke="#0284c7" stroke-width="5" stroke-linecap="round" stroke-dasharray="250 110" transform="rotate(-90 75 60)"/><rect x="50" y="16" width="50" height="88" rx="11" fill="#0c4a6e"/><rect x="55" y="25" width="40" height="66" rx="4" fill="#e0f2fe"/><circle cx="75" cy="97.500" r="3" fill="#7dd3fc"/><path d="M75 36v30M62 54l13 13 13-13M62 78h26" fill="none" stroke="#0284c7" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  review:'<svg viewBox="0 0 190 104" aria-hidden="true"><path d="M26 8h112a16 16 0 0 1 16 16v38a16 16 0 0 1-16 16H72L48 98V78H26a16 16 0 0 1-16-16V24A16 16 0 0 1 26 8z" fill="#fff" stroke="#f0b429" stroke-width="3"/><path d="M42 25l5.500 11.500 12.500 1.700-9.200 8.700 2.300 12.400L42 53.200l-11.100 6.100 2.300-12.400-9.200-8.700 12.500-1.700z" fill="#f59e0b"/><path d="M74 34h62M74 46h48M74 58h30" stroke="#e7c98b" stroke-width="5" stroke-linecap="round"/><path d="M182 40l-38 42-13 5 3.500-13.500 38-42z" fill="#be185d"/><path d="M172.500 31.500l9.500 8.500 4-4.500a6.400 6.400 0 0 0-9.500-8.500z" fill="#f9a8d4"/><path d="M134.500 73.500l9.500 8.500-13 5z" fill="#fde7c4"/></svg>',
+  ads:'<svg viewBox="0 0 320 130" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g fill="#fff"><circle cx="36" cy="30" r="1.800"/><circle cx="136" cy="16" r="1.300"/><circle cx="228" cy="42" r="1.600"/><circle cx="196" cy="18" r="1.500"/><circle cx="256" cy="24" r="1.200"/><circle cx="292" cy="78" r="1.500"/></g><path d="M92 18a25 25 0 1 0 20 38A21.500 21.500 0 0 1 92 18z" fill="#fde68a"/><path d="M0 104c50-26 96-22 150-6s112 14 170-10v42H0z" fill="#134e4a"/><path d="M0 118c70-16 120-8 170-4s100 2 150-8v24H0z" fill="#0f3d3a"/><path d="M160 72c-14-10-32-12-50-8v42c18-4 36-2 50 8 14-10 32-12 50-8V64c-18-4-36-2-50 8z" fill="#f0fdfa"/><path d="M160 72v42" stroke="#5eead4" stroke-width="3"/><path d="M120 76c10-1.500 20 0 30 5M120 88c10-1.500 20 0 30 5M200 76c-10-1.500-20 0-30 5M200 88c-10-1.500-20 0-30 5" fill="none" stroke="#99c9c4" stroke-width="3" stroke-linecap="round"/></svg>',
+  fixed:'<svg viewBox="0 0 120 100" aria-hidden="true"><path d="M60 4l11 8 13.500-1.500 5.500 12.500 12.500 5.500L101 42l8 11-8 11 1.500 13.500L90 83l-5.500 12.500L71 94l-11 6-11-6-13.500 1.500L30 83l-12.500-5.500L19 64l-8-11 8-11-1.500-13.500L30 23l5.500-12.500L49 12z" fill="#fff" opacity=".96"/><path d="M39 53l14 14 28-29" fill="none" stroke="#15803d" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  right:'<svg viewBox="0 0 150 100" aria-hidden="true"><path d="M75 40C59 29 38 27 14 31v54c24-4 45-2 61 9 16-11 37-13 61-9V31c-24-4-45-2-61 9z" fill="#fff"/><path d="M75 40v54" stroke="#93b4ff" stroke-width="3.500"/><path d="M27 46c13-1.500 25 0 36 5M27 60c13-1.500 25 0 36 5M123 60c-13-1.500-25 0-36 5" fill="none" stroke="#b6c9f7" stroke-width="4" stroke-linecap="round"/><circle cx="106" cy="26" r="22" fill="#fde047"/><path d="M96 26l7.500 7.500L117 19" fill="none" stroke="#1e3a8a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  sent:'<svg viewBox="0 0 120 100" aria-hidden="true"><path d="M8 82c18 10 30-2 24-12s-16 2-6 10c12 9 26 2 34-10" fill="none" stroke="#94a3b8" stroke-width="3" stroke-dasharray="2 8" stroke-linecap="round"/><path d="M112 10L34 44l26 11z" fill="#60a5fa"/><path d="M112 10L60 55l7 27z" fill="#2563eb"/><path d="M60 55l7 27 9-17z" fill="#1e3a8a"/><path d="M112 10L76 65l18 11z" fill="#93c5fd"/></svg>'};
+const POP_K={ads:"તમારી પસંદગી",news:"એપમાં નવું",update:"અપડેટ",review:"તમારો અભિપ્રાય",fixed:"તમારી ભૂલનો જવાબ",right:"તમારી ભૂલનો જવાબ",sent:""};
 let popBack=null,popAct=null,popForce=false,popSeen=false,popAt=0; // popAt = when the last pop-up was opened or closed
 const lines=x=>(Array.isArray(x)?x:[]).map(str).filter(Boolean).slice(0,6);
 function openPop(o){
   coachEnd(false);
-  $("pop").dataset.kind=o.kind;$("popIc").innerHTML=POP_IC[o.kind];$("popK").textContent=POP_K[o.kind];popSeen=popSeen||o.kind!=="ads";popAt=Date.now();
-  $("popT").textContent=o.title;$("popL").innerHTML=o.lines.map(l=>"<li><span>"+esc(l)+"</span></li>").join("");$("popL").hidden=!o.lines.length;
-  $("popGo").textContent=o.btn;popAct=o.act;popForce=!!o.force;$("popX").hidden=$("popLater").hidden=popForce;$("popLater").textContent=o.later||"પછી";
+  $("pop").dataset.kind=o.kind;$("popIc").innerHTML=POP_IC[o.kind];$("popK").textContent=POP_K[o.kind];popSeen=popSeen||!/^(ads|sent|fixed|right)$/.test(o.kind);popAt=Date.now();
+  $("popT").textContent=o.title;$("popK").hidden=!POP_K[o.kind];$("popH").innerHTML=o.html||"";$("popL").innerHTML=o.lines.map(l=>"<li><span>"+esc(l)+"</span></li>").join("");$("popL").hidden=!o.lines.length;
+  $("popGo").textContent=o.btn;popAct=o.act;popForce=!!o.force;$("popX").hidden=popForce;$("popLater").hidden=popForce||o.later==="";$("popLater").textContent=o.later||"પછી";
   popBack=document.activeElement;$("pop").hidden=false;$("popGo").focus();
 }
 function closePop(){if($("pop").hidden)return;$("pop").hidden=true;popAt=Date.now();if(popBack&&popBack.focus)try{popBack.focus()}catch(e){}}
