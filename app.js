@@ -549,7 +549,7 @@ function mkRow(id,i,name){
 function mkGroup(g){
   const up=g.tests.filter(id=>mhPhase(id)!=="done"),old=g.tests.filter(id=>mhPhase(id)==="done"),n=g.papers.length;
   return(up.length?`<h2>${esc(g.live)}</h2>`+up.slice(0,1).map(id=>mkCard(id)||mkNext(mhEv(id))).join(""):"")
-  +`<h2>ગમે ત્યારે આપો</h2>`+g.papers.map((e,i)=>mkRow(e.id,i+1,e.title)).join("")+old.map((id,i)=>mkRow(id,n+i+1,"LIVE ટેસ્ટ · "+mhDate(mhEv(id)))).join("")
+  +`<h2>ગમે ત્યારે આપો</h2>`+g.papers.map((e,i)=>mkRow(e.id,i+1,e.title)).join("")+old.map((id,i)=>mkRow(id,n+i+1,mhEv(id).title)).join("")
   +(g.subs.length?`<h2>શું પૂછાશે?</h2><div class="box"><div class="mhq"><div>${g.subs.map(([s,k])=>`<span>${esc(s)}: ${k} પ્રશ્ન</span>`).join("")}</div></div></div>`:"")
   +`<p class="small" style="margin-top:12px">સાચો જવાબ +1, ખોટો −0.25. સબમિટ કરતાં જ ગુણ, સાચા જવાબ અને સમજૂતી દેખાશે. ગુજરાતનો રેન્ક ફક્ત LIVE ટેસ્ટમાં આવે છે.</p>`;
 }
