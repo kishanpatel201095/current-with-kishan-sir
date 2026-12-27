@@ -540,8 +540,8 @@ function mkCard(id){
   <div class="box" style="margin-top:14px">${e.parts.map(q=>`<div class="mhq"><div><b>${esc(q.name)} · ${q.n} ગુણ</b>${(q.subs||[]).map(([n,k])=>`<span>${esc(n)}: ${k} પ્રશ્ન</span>`).join("")}</div></div>`).join("")}</div>
   <p class="small" style="margin-top:12px">સબમિટ કરતાં જ ગુણ, સાચા જવાબ અને સમજૂતી દેખાશે. ગુજરાતનો રેન્ક ફક્ત live ટેસ્ટમાં આવે છે.</p>`;
 }
-/* the next live test when another one still counts on the home page: no clock */
-const mkNext=e=>`<section class="mhc ${mhSkin(e.id)}">${mhMap}${mhFace(e,`<span class="mhk"><span>${mhDate(e)}, ${mhWeek(e)}<br>${mhAt(e,0)} થી ${mhTill(e)}</span></span><h2 class="h2">${esc(e.title)}</h2>${e.sub?`<p class="mhu">${esc(e.sub)}</p>`:""}`)}<p>આખું ગુજરાત એકસાથે આપશે. જાણો ગુજરાતમાં તમારો રેન્ક.</p></section>`;
+/* the next live test when another one still counts on the home page: the same card with its own clock */
+const mkNext=e=>`<section class="mhc ${mhSkin(e.id)}">${mhMap}${mhFace(e,`<span class="mhk"><span>${mhDate(e)}, ${mhWeek(e)}<br>${mhAt(e,0)} થી ${mhTill(e)}</span></span><h2 class="h2">${esc(e.title)}</h2>${e.sub?`<p class="mhu">${esc(e.sub)}</p>`:""}`)}<p>આખું ગુજરાત એકસાથે આપશે. જાણો ગુજરાતમાં તમારો રેન્ક.</p>${mhBoxes(e.id)}<div class="mhm"><span>${e.n} પ્રશ્ન · ${e.min} મિનિટ · Free</span></div></section>`;
 function mkRow(id,i,name){
   const e=mhEv(id),h=S.history.filter(x=>x.mode==="test"&&x.set==="maha-"+id),half=mkHalf(id),t=mhMine(id);
   return`<div class="tst"><i>${i}</i><div><b>${esc(name)}</b><span class="small">${e.n} પ્રશ્ન · ${e.min} મિનિટ${half?`<br><span class="best">અધૂરી: ${half.ans.filter(v=>v!=null).length} જવાબ આપ્યા</span>`:h.length?`<br><span class="best">શ્રેષ્ઠ ${fmt(Math.max(...h.map(x=>x.score)))}/${e.n}</span>`:""}${t&&t.r?`<br><span class="best">Live રેન્ક ${mhNum(t.r.rank)}</span>`:""}</span></div><button class="go" data-t="${id}">${half?"ચાલુ રાખો":h.length?"ફરી આપો":"ટેસ્ટ આપો"}</button></div>`;
@@ -557,7 +557,7 @@ function renderTest(){
   const g=mkTabs();$("tSoon").hidden=!!g.length;$("tMock").hidden=!g.length;if(!g.length)return;
   mkTab=Math.min(mkTab,g.length-1);
   $("tTabs").innerHTML=g.map((x,i)=>`<button class="chip" role="tab" data-i="${i}" aria-pressed="${i===mkTab}">${esc(x.name)}</button>`).join("");
-  $("tList").innerHTML=(MC.demo?`<div class="mhd"><b>ખાનગી preview: કયો સમય જોવો છે?</b><div>${[["","અત્યારે"],["done","પરિણામ પછી"]].map(([k,n])=>`<button data-demo="${k}" aria-pressed="${(MC.dk||"")===k}">${n}</button>`).join("")}</div></div>`:"")+(g[mkTab].papers.length?mkGroup(g[mkTab]):g[mkTab].tests.map(mkCard).reverse().join(""));
+  $("tList").innerHTML=(MC.demo?`<div class="mhd"><b>ખાનગી preview: કયો સમય જોવો છે?</b><div>${[["","અત્યારે"],["sat","હોમ: શનિવાર સવારે"],["on","હોમ: ટેસ્ટ ચાલુ"],["done","પરિણામ પછી"]].map(([k,n])=>`<button data-demo="${k}" aria-pressed="${(MC.dk||"")===k}">${n}</button>`).join("")}</div></div>`:"")+(g[mkTab].papers.length?mkGroup(g[mkTab]):g[mkTab].tests.map(mkCard).reverse().join(""));
   mhTickSoon();
 }
 async function mkStart(id,fresh){
@@ -1095,7 +1095,7 @@ onBtn("uList",b=>{if(b.dataset.more){uMore+=JOB_PAGE;renderUpd();return}
 onBtn("fTabs",b=>{fTab=b.dataset.t;renderPdf()});
 onBtn("mGrid",b=>{mSub=b.dataset.s;mOpen=true;mPart="topic";mGrp=0;mTop=scrollY;try{history.pushState({ms:1},"")}catch(e){}renderMcq();window.scrollTo(0,0)});
 onBtn("tTabs",b=>{mkTab=+b.dataset.i;renderTest()});
-onBtn("tList",b=>{if(b.dataset.demo!=null){MC.dk=b.dataset.demo;mhDemo=b.dataset.demo?mhEv(mhId()).s+(mhEv(mhId()).res+1)*MIN-Date.now():0;return renderTest()}if(b.dataset.t)mkStart(b.dataset.t,!!b.dataset.new)});
+onBtn("tList",b=>{if(b.dataset.demo!=null){MC.dk=b.dataset.demo;mhDemo=0;const e=mhEv(mhId());if(MC.dk)mhDemo=(MC.dk==="sat"?mhDay(e.s)+600*MIN:MC.dk==="on"?e.s+5*MIN:e.s+(e.res+1)*MIN)-Date.now();return/sat|on/.test(MC.dk)?go("home"):renderTest()}if(b.dataset.t)mkStart(b.dataset.t,!!b.dataset.new)});
 onBtn("mOne",b=>{if(b.dataset.a==="back")return history.back();
   if(b.dataset.p){mPart=b.dataset.p;mGrp=0;return renderMcq()}
   if(b.dataset.g){const g=+b.dataset.g;mGrp=mGrp===g?-1:g;renderMcq();const h=$("mOne").querySelector(`[data-g="${g}"]`);if(h&&h.getBoundingClientRect().top<70)h.scrollIntoView({block:"start"});return}
@@ -1533,7 +1533,7 @@ const mhDate=e=>new Date(e.s+IST).toLocaleDateString("gu-IN",{day:"numeric",mont
 const mhAt=(e,m)=>{const d=new Date(e.s+m*MIN+IST),h=d.getUTCHours();return(h<12?"સવારે ":h<16?"બપોરે ":h<20?"સાંજે ":"રાત્રે ")+((h+11)%12+1)+":"+String(d.getUTCMinutes()).padStart(2,"0")};
 const mhTill=e=>{const a=mhAt(e,0).split(" "),b=mhAt(e,e.min).split(" ");return a[0]===b[0]?b[1]:b.join(" ")}; // રાત્રે 9:00 થી 10:00
 const mhClock=t=>{t=Math.max(0,Math.ceil(t/1000));return new Date((t%86400)*1000).toISOString().slice(t%86400<3600?14:11,19)};
-const mhBoxes=()=>`<div class="mht" role="timer">${["દિવસ","કલાક","મિનિટ","સેકન્ડ"].map(n=>`<div><b></b><span>${n}</span></div>`).join("")}</div>`;
+const mhBoxes=id=>`<div class="mht" role="timer" data-k="${id}">${["દિવસ","કલાક","મિનિટ","સેકન્ડ"].map(n=>`<div><b></b><span>${n}</span></div>`).join("")}</div>`;
 const mhAr='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>',mhMap=`<svg class="mhmap" viewBox="0 0 96 80" aria-hidden="true"><path d="M76.6 63.6L77.5 61.9L81.5 64.5L84.4 60.2L83.6 58.8L83 57.8L82.4 57.6L82.3 57.3L81.4 56.5L84.4 53.1L85 49.7L82.8 49.7L84.4 44.2L86.6 42L87 35.7L86.1 33.6L90.8 32.3L92 29.5L88.8 23.7L85 21.7L82.8 19.9L79.7 19.7L80.2 16.8L75.8 14.1L76.2 12.3L70.1 5.1L57.4 0.3L54 1.1L48.5 0L45.8 1L43.2 0.1L41.4 1.3L41.4 5L38.8 7.3L35.3 6.8L35.4 4.1L28.6 6.1L27.4 8.1L23.1 8.1L21.1 6.1L15.3 7L9.1 6.1L8.9 11.3L2.9 11.3L1 12.8L0 17.1L2.4 17.5L5.9 21L7.1 23.9L14.4 28.5L21.9 29.8L28.2 27.8L31.6 23.2L37.1 24.7L34.3 27.6L32.8 28.1L28.9 33.6L23.5 35.7L17.4 37.3L12.6 35.4L12 38.6L15.6 42.9L18.3 44L17.9 44.9L22.8 49.5L26.8 54.2L30.5 57.9L33.5 60.1L39.1 62.6L44.6 60.9L51.4 57.8L57.8 54.7L57.7 53.1L60.6 48.1L59 46.1L59.7 42.3L61.6 37.3L69.9 37.7L68.8 38.9L64.4 39.4L63.5 43.1L64 46.4L66.8 50.4L64.8 52.9L65.2 56.2L67.1 56.8L68.6 61.6L69 66.1L74.3 71.3L76.8 70.2Z"/></svg>`;
 async function mhBoot(){
   const c=await getJSON("maha/config.json");
@@ -1552,18 +1552,20 @@ function mhTick(){
   if(p==="done"&&!Q&&(!t||!t.r)&&!mhAsking)mhResult(id);
   const o=Q||Date.now()<mhLateAt?0:mhLate(id);if(o){mhLateAt=Date.now()+15e3;const x=mhMine(o);if(!x.done)mhSweep(o);else if(!x.sent)mhSend(o);else if(!mhAsking&&p!=="done")mhResult(o)}
   if(k!==mhPh){mhPh=k;if(!Q&&/^(home|maha|test)$/.test(view()))return view()==="home"?mhHome():RENDER[view()]()}
-  const ms=mhTo(id,p),s=Math.max(0,Math.ceil(ms/1000)),v=[Math.floor(s/86400),Math.floor(s/3600)%24,Math.floor(s/60)%60,s%60];
-  for(const b of document.querySelectorAll("main:not([hidden]) .mht"))[...b.querySelectorAll("b")].forEach((e,i)=>{const x=i?String(v[i]).padStart(2,"0"):String(v[i]);if(e.textContent!==x)e.textContent=x});
+  const ms=mhTo(id,p);
+  for(const b of document.querySelectorAll("main:not([hidden]) .mht")){const s=Math.max(0,Math.ceil(mhTo(b.dataset.k,"pre")/1000)),v=[Math.floor(s/86400),Math.floor(s/3600)%24,Math.floor(s/60)%60,s%60];[...b.querySelectorAll("b")].forEach((e,i)=>{const x=i?String(v[i]).padStart(2,"0"):String(v[i]);if(e.textContent!==x)e.textContent=x})}
   for(const e of document.querySelectorAll("main:not([hidden]) .mhs"))e.textContent=mhClock(ms);
 }
 /* the card: on the home page, and at the top of its own page */
 const mhPic={police:["pol","police.svg"],bus:["pol bus","conductor.svg"]},mhSkin=id=>(mhPic[mhEv(id).theme]||[""])[0]; // theme: [class of the card, picture in maha/]
 const mhFace=(e,x)=>mhPic[e.theme]?`<div class="mhw"><div>${x}</div><span class="mhf"><img src="${BASE()}maha/${mhPic[e.theme][1]}" alt="" width="126" height="143"></span></div>`:x;
+/* the big start button: on the home page the whole card is the link */
+const mhGo=(x,home)=>{const T=home?"span":"button";return`<${T} class="mhgo"${home?"":' data-a="start"'}><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6a1 1 0 0 0 1.5.86l11-6.8a1 1 0 0 0 0-1.72l-11-6.8A1 1 0 0 0 8 5.2z"/></svg></i><b>${x}</b>${mhAr}</${T}>`};
 function mhCard(id,home){
   const e=mhEv(id),p=mhPhase(id),t=mhMine(id),kick=(x,dot)=>`<span class="mhk">${dot?"<i></i>":""}<span>${x}</span></span>`,more=x=>home?`<div class="mhm"><span>${x}</span>${mhAr}</div>`:"",H=home?"span":"h2",T=x=>`<${H} class="h2">${x}</${H}>`,name=esc(e.title),sub=e.sub?`<p class="mhu">${esc(e.sub)}</p>`:"",
     top=(a,b)=>mhFace(e,a+b+sub);
-  if(p==="pre")return top(kick(mhDate(e)+", "+mhWeek(e)+(mhPic[e.theme]?"<br>":" · ")+mhAt(e,0)+" થી "+mhTill(e)),T(name))+`<p>આખું ગુજરાત એકસાથે આપશે. જાણો ગુજરાતમાં તમારો રેન્ક.</p>`+mhBoxes()+more(e.n+" પ્રશ્ન · "+e.min+" મિનિટ · Free");
-  if(p==="live"&&!(t&&t.done))return top(kick("અત્યારે ચાલુ છે",1),T(name))+`<p>આખું ગુજરાત અત્યારે ટેસ્ટ આપી રહ્યું છે.</p><div class="mhr mhn"><b class="mhs"></b><span>બાકી</span></div>`+(home?`<span class="btn go">${t?"ટેસ્ટ ચાલુ રાખો":"ટેસ્ટ શરૂ કરો"}</span>`:`<button class="go" data-a="start">${t?"ટેસ્ટ ચાલુ રાખો":"ટેસ્ટ શરૂ કરો"}</button>`);
+  if(p==="pre")return top(kick(mhDate(e)+", "+mhWeek(e)+(mhPic[e.theme]?"<br>":" · ")+mhAt(e,0)+" થી "+mhTill(e)),T(name))+`<p>આખું ગુજરાત એકસાથે આપશે. જાણો ગુજરાતમાં તમારો રેન્ક.</p>`+mhBoxes(id)+more(e.n+" પ્રશ્ન · "+e.min+" મિનિટ · Free");
+  if(p==="live"&&!(t&&t.done))return top(kick("અત્યારે ચાલુ છે",1),T(name))+`<p>આખું ગુજરાત અત્યારે ટેસ્ટ આપી રહ્યું છે.</p><div class="mhr mhn"><b class="mhs"></b><span>બાકી</span></div>`+mhGo(t?"ટેસ્ટ ચાલુ રાખો":"ટેસ્ટ શરૂ કરો",home);
   if(p==="live"||p==="wait")return kick(name+" · "+(t&&t.done?"તમારી ટેસ્ટ જમા થઈ ગઈ":"સમય પૂરો થયો"))+T(t&&t.done?"ગુજરાતમાં તમારો રેન્ક "+mhAt(e,e.res)+" વાગ્યે":"પરિણામ "+mhAt(e,e.res)+" વાગ્યે")+(p==="wait"?`<p>પરિણામ આવવામાં <b class="mhs"></b> બાકી</p>`:`<p>બધા વિદ્યાર્થીઓની ટેસ્ટ પૂરી થાય પછી રેન્ક ગણાશે.</p>`)+more("વિગત જુઓ");
   if(t&&t.r)return kick(name+" · "+mhDate(e))+T("ગુજરાતમાં તમારો રેન્ક")+`<div class="mhr"><b>${mhNum(t.r.rank)}</b><span>${mhNum(t.r.n)} વિદ્યાર્થીઓમાંથી</span></div>`+(t.r.pct?`<span class="mhp">તમે ${t.r.pct}% વિદ્યાર્થીઓથી આગળ</span>`:"")+more("પૂરું પરિણામ જુઓ");
   if(t&&t.done)return kick(name+" · "+mhDate(e))+T("ગુજરાતનો રેન્ક ગણાઈ રહ્યો છે…")+`<p>ઇન્ટરનેટ ચાલુ રાખો, રેન્ક થોડી વારમાં દેખાશે.</p>`+more("તમારા ગુણ જુઓ");
@@ -1598,7 +1600,7 @@ function renderMaha(){
 }
 /* ---------- questions ---------- */
 const mhB=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-const mhFile=id=>MF[id]??=getJSON("maha/"+(MC.demo?"demo":id)+".json").then(f=>{if(!f)delete MF[id];return f});
+const mhFile=id=>MF[id]??=getJSON("maha/"+(MC.demo&&!MC.papers.some(e=>e.id===id)?"demo":id)+".json").then(f=>{if(!f)delete MF[id];return f});
 async function mhLoad(id){
   if(MQ[id])return MQ[id];let L=null;
   if(!MC.demo)try{const k=JSON.parse(localStorage.getItem("tk_mq")||"null");if(k&&k.id===id)L=k.L}catch(e){} // opened once: a restart needs no internet
