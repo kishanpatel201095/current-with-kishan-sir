@@ -60,5 +60,5 @@ def build(src, dst):
             sm.set_seq1(b)
             if sm.real_quick_ratio() < lim or sm.quick_ratio() < lim or sm.ratio() < lim or difflib.SequenceMatcher(None, nz(an), A).ratio() <= .8: continue
             bad += 1; print("REPEATED" if own else "in the app's MCQ:", i, q[0], "||", t, "=", an); break
-    json.dump({"q": out, "g": {}}, open(dst, "w", encoding="utf-8"), ensure_ascii=False); print("OK", dst, collections.Counter(a), bad, "like an older question")
+    json.dump({"q": out, "g": {}}, open(dst, "w", encoding="utf-8"), ensure_ascii=False); print("OK", dst, collections.Counter(q[2] for q in out), bad, "like an older question")
 if __name__ == "__main__": {"build": build, "unlock": unlock}[sys.argv[1]](*sys.argv[2:4])
