@@ -1,17 +1,19 @@
 name: Notifications
-# 08:00 current affairs · 13:30 GK puzzle · 19:00 the day's test (IST). See tools/notify.py.
+# 07:00 current affairs · 11:00 recruitment · 17:00 GK game · 21:00 quiz or test (IST), and 10 minutes before every live test. See tools/notify.py.
 # GitHub starts scheduled work up to an hour late, so each run starts about 1 h 40 min early and tools/notify.py waits for the exact minute.
 on:
   schedule:
-    - cron: "47 0 * * *"    # 06:17 IST, sends at 08:00
-    - cron: "17 6 * * *"    # 11:47 IST, sends at 13:30
-    - cron: "47 11 * * *"   # 17:17 IST, sends at 19:00
+    - cron: "47 23 * * *"   # 05:17 IST, sends at 07:00
+    - cron: "47 3 * * *"    # 09:17 IST, sends at 11:00
+    - cron: "17 7 * * *"    # 12:47 IST, only for a live test in the afternoon
+    - cron: "47 9 * * *"    # 15:17 IST, sends at 17:00
+    - cron: "47 13 * * *"   # 19:17 IST, sends at 21:00
   workflow_dispatch:
     inputs:
       slot:
         description: "check = build today's pictures and let Google check the messages, nothing is delivered. The others send for real (within 3 hours after their time)."
         type: choice
-        options: [check, morning, afternoon, evening]
+        options: [check, morning, jobs, live, game, night]
         default: check
 permissions:
   contents: write
@@ -20,7 +22,7 @@ concurrency:
 jobs:
   notify:
     runs-on: ubuntu-latest
-    timeout-minutes: 170
+    timeout-minutes: 345
     steps:
       - uses: actions/checkout@v4
         with:
@@ -32,9 +34,11 @@ jobs:
           MANUAL: ${{ inputs.slot }}
         run: |
           case "$SCHEDULE" in
-            "47 0 * * *") s=morning ;;
-            "17 6 * * *") s=afternoon ;;
-            "47 11 * * *") s=evening ;;
+            "47 23 * * *") s=morning ;;
+            "47 3 * * *") s=jobs ;;
+            "17 7 * * *") s=live ;;
+            "47 9 * * *") s=game ;;
+            "47 13 * * *") s=night ;;
             *) s="${MANUAL:-check}" ;;
           esac
           echo "slot=$s" >> "$GITHUB_OUTPUT"

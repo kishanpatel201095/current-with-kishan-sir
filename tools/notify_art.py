@@ -26,11 +26,12 @@ h2{font-weight:700;line-height:1.28;color:#1b2150}
 .o div:nth-child(1){background:#e11d48}.o div:nth-child(2){background:#2563eb}.o div:nth-child(3){background:#d97706}.o div:nth-child(4){background:#15803d}
 ol{list-style:none;padding:0;display:grid;gap:13px;width:100%}li{display:flex;gap:16px;font-weight:700;line-height:1.3;align-items:center}li i{font-style:normal;flex:none;width:1.5em;height:1.5em;border-radius:50%;background:#7c3aed;color:#fff;display:grid;place-items:center;font-size:.9em;line-height:1;padding-top:.08em}
 li:nth-child(2) i{background:#e11d48}li:nth-child(3) i{background:#0891b2}li:nth-child(4) i{background:#d97706}li:nth-child(5) i{background:#15803d}
+.jb li span{flex:1;min-width:0}.jb b{display:block;line-height:1.25}.jb small{display:block;font-size:27px;line-height:1.3;font-weight:600;color:#4b5280}.jb em{flex:none;font-style:normal;font-size:27px;line-height:1.3;padding:8px 16px 4px;border-radius:99px;background:#dcfce7;color:#14532d;white-space:nowrap}.jb i{font-size:32px}
 .logo{position:absolute;right:22px;top:22px;width:82px;height:82px;border-radius:50%;border:5px solid #fff;box-shadow:0 4px 10px #0004}"""
 # The text of .fit starts at data-max px and shrinks until it fits its space.
 FIT = """<script>document.fonts.ready.then(()=>{for(const f of document.querySelectorAll('.fit')){let s=+f.dataset.max||80;const t=f.querySelectorAll('.fs');
 const set=()=>t.forEach(x=>x.style.fontSize=s+'px');set();const over=()=>f.scrollHeight>f.clientHeight+1||[...f.querySelectorAll('*')].some(x=>x.scrollWidth>x.clientWidth+2&&getComputedStyle(x).display!=='inline');
-while(s>26&&over()){s-=2;set()}for(const x of document.querySelectorAll('.os')){let z=35;while(z>22&&(x.offsetHeight>(z>27?50:90)||x.scrollWidth>x.clientWidth+1)){z--;x.style.fontSize=z+'px'}}document.title=s+(over()?' OVER':' ok')}})</script>"""
+while(s>24&&over()){s-=2;set()}for(const x of document.querySelectorAll('.os')){let z=35;while(z>22&&(x.offsetHeight>(z>27?50:90)||x.scrollWidth>x.clientWidth+1)){z--;x.style.fontSize=z+'px'}}document.title=s+(over()?' OVER':' ok')}})</script>"""
 e = lambda t: html.escape(str(t))
 
 
@@ -61,7 +62,16 @@ def body(s):
     if t == "ask":
         c = THINK[n % 7]
         near = [T(770, 520, .95, 0, P.tea()), T(806, 500, .8, 14, P.bulb()), T(790, 530, .9, -34, P.pencil()), T(780, 535, .8, -6, P.book("#7c3aed"))][n % 4]
-        return page("night" if s.get("cls") else "morning", who(c) + (near if c[1]["pose"] == "think" else T(1140, 250, .7, 12, P.bulb())), say(760, 372, 74, f'<h2 class="fs">{e(s["q"])}</h2>') + go)
+        return page("night" if s.get("cls") else "morning", who(c) + (T(850, 190, .75, -12, P.horn()) if s.get("prop") == "horn" else near if c[1]["pose"] == "think" else T(1140, 250, .7, 12, P.bulb())), say(760, 372, 74, f'<h2 class="fs">{e(s["q"])}</h2>') + go)
+    if t == "jobs":
+        c = [("boy", dict(pose="point")), ("girl", dict(pose="cheer", say="wow")), ("lion", dict(pose="thumb", mood="wink")), ("owl", dict(pose="point"))][n % 4]
+        rows = "".join(f'<li><i>{i + 1}</i><span><b class="fs">{e(a)}</b><small>{e(b)}</small></span>' + (f'<em>{e(v)}</em>' if v else "") + "</li>" for i, (a, b, v) in enumerate(s["list"]))
+        return page("game", who(c, "", 812) + T(1130, 520, .72, 6, P.bag()) + T(850, 168, .62, -12, P.horn()), say(772, 410, 38, f'<ol class="jb">{rows}</ol>', "no") + go)
+    if t == "live":
+        c = [("girl", dict(pose="cheer", say="wow")), ("boy", dict(pose="cheer")), ("lion", dict(pose="cheer"))][n % 3]
+        dot = '<g transform="translate(700 452)"><circle r="17" fill="#fff"/><circle r="10" fill="#dc2626"/></g>' if s["tag"].startswith("LIVE") else ""
+        return page("last" if dot else "night", who(c, "", 800, 148) + T(742, 500, .42, -6, P.clock("grin")),
+                    say(700, 372, 80, f'<h2 class="fs" style="line-height:1.2">{e(s["q"])}</h2><p style="font-size:52px;line-height:1.3;font-weight:700;margin-top:12px;color:#dc2626">{e(s["sub"])}</p><p style="font-size:34px;line-height:1.4;font-weight:700;color:#4b5280">{e(s["sub2"])}</p>') + go)
     if t == "week":
         hold = ("boy", dict(pose="hold", mood="happy")) if n // 7 % 2 else ("girl", dict(pose="hold", mood="happy"))
         short = sorted(sorted(range(len(s["list"])), key=lambda i: len(s["list"][i]))[:3])       # three of the five, large enough to read on a phone

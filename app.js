@@ -152,7 +152,7 @@ addEventListener("hashchange",()=>{clearInterval(timer);Q=null;snap();show(view(
 function snap(){const h=(window.claude||{}).hot;if(h&&h.snapshot)h.snapshot(()=>({Q}))}
 
 /* ---------- opened from a notification ----------
-   #puzzle: the afternoon's puzzle · #daytest: today's test · #week: Sunday's 5 stories. App version 1.0 passes on only links made of letters.
+   #puzzle: the day's puzzle · #daytest: today's test · #quiz: the night's 10 questions · #week: Sunday's 5 stories. App version 1.0 passes on only links made of letters.
    When the thing is not there (no network, an old notification), the nearest screen opens instead. */
 const okPuzzle=p=>!!p&&["map","who","odd","sort"].includes(p.type)&&!!str(p.q)&&Array.isArray(p.o)&&p.o.length>1&&p.o.every(x=>typeof x==="string")&&Number.isInteger(p.a)&&p.a>=0&&p.a<p.o.length;
 async function loadPlan(){const p=await getJSON("n/plan.json");if(p&&isISO(p.date))PLAN=p;return PLAN}
@@ -160,6 +160,7 @@ const until=async f=>{for(let i=0;i<48&&!f();i++)await new Promise(r=>setTimeout
 const DEEP={
   puzzle:["games",async()=>{await loadPlan();if(PLAN&&okPuzzle(PLAN.puzzle)&&view()==="games")gOpen("nq")}],
   daytest:["ca",async()=>{await Promise.all([loadPlan(),until(()=>ready)]);const d=caDates()[0];if(view()!=="ca"||Q)return;if(d&&dayTest(d).length)afterSplash(()=>startDay(d,"ca"))}],
+  quiz:["mcq",async()=>{await loadPlan();const z=PLAN&&PLAN.quiz,qs=z&&isISO(z.date)&&Array.isArray(z.qs)?normPack({tests:[{q:z.qs}]},str(z.sub)):[];if(qs.length&&view()==="mcq"&&!Q)afterSplash(()=>{if(!Q)start({id:"quiz-"+z.date,title:"રાત્રિ ક્વિઝ: "+str(z.sub),qs,mode:"test",total:qs.length*48,back:"mcq"})})}],
   week:["ca",async()=>{await loadPlan();const w=PLAN&&Array.isArray(PLAN.week)?PLAN.week.filter(x=>x&&isISO(x.d)).flatMap(x=>{const n=normCA({items:[x.it]});return n?[{d:x.d,it:n.items[0]}]:[]}):[];if(w.length&&view()==="ca"){caWeek=w;caSavedOnly=false;caScope="world";await until(()=>ready);renderCA()}}]
 };
 function deepLink(){const h=location.hash.slice(1),d=DEEP[h];if(!d)return;history.replaceState(null,"","#"+d[0]);show(d[0]);d[1]()}

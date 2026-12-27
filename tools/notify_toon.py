@@ -72,6 +72,14 @@ def bulb():
     return '<g stroke="#fde047" stroke-width="9" stroke-linecap="round"><path d="M0 -84v-22M58 -60l16 -16M-58 -60l-16 -16M82 -4h22M-82 -4h-22"/></g><path d="M0 -62a54 54 0 0 1 32 98q-8 8 -8 22h-48q0 -14 -8 -22a54 54 0 0 1 32 -98z" fill="#fde047"/><path d="M-26 -22q4 -20 24 -24" stroke="#fff" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M-22 66h44M-16 80h32" stroke="#94a3b8" stroke-width="11" stroke-linecap="round"/>'
 
 
+def horn():
+    return '<path d="M-64 -20h38l74 -46v132l-74 -46h-38q-16 0 -16 -20t16 -20z" fill="#ef4444"/><path d="M-26 -20l74 -46v40l-74 30z" fill="#fff" opacity=".25"/><path d="M-50 20h26l10 48h-26z" fill="#7f1d1d"/><ellipse cx="50" cy="0" rx="16" ry="66" fill="#fbbf24"/><g stroke="#fde047" stroke-width="10" stroke-linecap="round"><path d="M84 -34l30 -20M92 0h36M84 34l30 20"/></g>'
+
+
+def bag():
+    return '<path d="M-30 -46v-18q0 -14 14 -14h32q14 0 14 14v18" fill="none" stroke="#5b2a0c" stroke-width="12"/><rect x="-84" y="-48" width="168" height="112" rx="18" fill="#9a4a16"/><path d="M-84 -2q84 34 168 0v-28q0 -18 -18 -18h-132q-18 0 -18 18z" fill="#b8611f"/><rect x="-16" y="-4" width="32" height="28" rx="6" fill="#fbbf24"/>'
+
+
 def dice(c="#fff", d="#dc2626"):
     return f'<path d="M-40 -22L0 -44L40 -22L0 0z" fill="{c}"/><path d="M-40 -22L0 0V46L-40 24z" fill="#dbe1f0"/><path d="M40 -22L0 0V46L40 24z" fill="#b9c2da"/><ellipse cy="-22" rx="9" ry="5.500" fill="{d}"/><g fill="{d}"><ellipse cx="-28" cy="-4" rx="4.500" ry="6"/><ellipse cx="-12" cy="28" rx="4.500" ry="6"/><ellipse cx="20" cy="12" rx="5" ry="7"/></g>'
 
