@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 230 262">
+<defs>
+<linearGradient id="k" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d2ae72"/><stop offset="1" stop-color="#a87f42"/></linearGradient>
+<linearGradient id="s" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d99a66"/><stop offset="1" stop-color="#bd7843"/></linearGradient>
+<linearGradient id="c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9b77c"/><stop offset="1" stop-color="#b38a4c"/></linearGradient>
+</defs>
+<g stroke-linecap="round" stroke-linejoin="round" fill="none">
+<!-- arm at the side, on the cash bag -->
+<path d="M178 206L160 236" stroke="#b9743f" stroke-width="20"/>
+<path d="M166 164Q180 180 180 212" stroke="#9f763b" stroke-width="35"/>
+<path d="M163 222l34 -4" stroke="#7d5a28" stroke-width="4"/>
+<!-- body -->
+<path d="M64 262V176Q64 146 96 140L138 140Q172 146 172 176V262Z" fill="url(#k)"/>
+<!-- neck, open collar -->
+<path d="M101 118V142Q118 160 135 142V118Z" fill="#b06b3a"/>
+<path d="M100 138L118 158L136 138L149 146L128 170L118 159L108 170L87 146Z" fill="#dab77c" stroke="#94702f" stroke-width="2"/>
+<path d="M118 160V262" stroke="#8a682c" stroke-width="2.200"/>
+<g fill="#6d4c18"><circle cx="123" cy="181" r="2.600"/><circle cx="123" cy="201" r="2.600"/><circle cx="123" cy="221" r="2.600"/><circle cx="123" cy="241" r="2.600"/></g>
+<!-- pockets, brass badge on his left -->
+<g stroke="#8a682c" stroke-width="2.200" fill="#c39c5c"><path d="M77 188H106V212Q106 218 100 218H83Q77 218 77 212Z"/><path d="M77 188H106V196L91.500 202L77 196Z"/><path d="M133 188H162V212Q162 218 156 218H139Q133 218 133 212Z"/><path d="M133 188H162V196L147.500 202L133 196Z"/></g>
+<circle cx="148" cy="176" r="9" fill="#f2c23e" stroke="#a8781a" stroke-width="2.200"/><path d="M143.500 174H152.500M144.500 178.500H151.500" stroke="#7a5210" stroke-width="2"/>
+<!-- strap and cash bag -->
+<path d="M88 143Q120 190 158 232" stroke="#5b3210" stroke-width="7"/>
+<path d="M124 232H190V246Q188 266 157 266Q126 266 124 246Z" fill="#7a4319" stroke="#4a260c" stroke-width="2.600"/><path d="M124 232H190V240Q157 256 124 240Z" fill="#935425" stroke="#4a260c" stroke-width="2.200"/><circle cx="157" cy="247" r="4" fill="#f2c23e" stroke="#a8781a" stroke-width="1.600"/>
+<path d="M151 226Q160 222 168 229L170 238Q160 243 152 238Z" fill="#c9844e" stroke="#a9683a" stroke-width="1.600"/>
+<!-- head -->
+<ellipse cx="80" cy="92" rx="8" ry="11" fill="#bd7843"/><ellipse cx="156" cy="92" rx="8" ry="11" fill="#b06b3a"/>
+<path d="M82 52H154V94Q154 130 118 134Q82 130 82 94Z" fill="url(#s)"/>
+<path d="M80 88Q72 40 100 30Q126 18 148 32Q164 44 156 88Q152 82 150 68Q128 70 112 56Q104 68 88 70Q85 82 80 88Z" fill="#1a1310"/>
+<path d="M96 40Q116 28 138 38" stroke="#3a2d26" stroke-width="3"/>
+<path d="M94 82Q101 78 109 81M127 81Q135 78 142 82" stroke="#1a1310" stroke-width="4"/>
+<ellipse cx="102" cy="92" rx="6.500" ry="6" fill="#fff"/><ellipse cx="134" cy="92" rx="6.500" ry="6" fill="#fff"/><circle cx="102" cy="92.500" r="3.900" fill="#24160e"/><circle cx="133" cy="92.500" r="3.900" fill="#24160e"/><circle cx="103.300" cy="91" r="1.300" fill="#fff"/><circle cx="134.300" cy="91" r="1.300" fill="#fff"/>
+<path d="M118 92Q114 102 116 104Q118 105.500 121 104" stroke="#9c5c2e" stroke-width="2.800"/>
+<path d="M104 113Q118 126 132 113Q129 125 118 125.500Q107 125 104 113Z" fill="#fff" stroke="#7c2f1d" stroke-width="1.800"/>
+<!-- arm with the ticket machine -->
+<path d="M56 206L46 176" stroke="#c9844e" stroke-width="20"/>
+<path d="M76 168Q58 178 57 208" stroke="#c19a5b" stroke-width="34"/>
+<path d="M41 206l33 6" stroke="#7d5a28" stroke-width="4"/>
+<path d="M22 108L48 102L51 136L27 141Z" fill="#fff" stroke="#9aa3b5" stroke-width="2"/><path d="M28 114L43 110.500M29 121L44 117.500M30 128L40 125.700" stroke="#0f766e" stroke-width="2.600"/>
+<path d="M18 138L56 130L64 176L27 184Z" fill="#26324a" stroke="#141c2c" stroke-width="2.600"/><path d="M24 145L52 139L54.500 152L26.500 158Z" fill="#9fe3d6"/>
+<g fill="#f2c23e"><circle cx="33" cy="166" r="2.600"/><circle cx="42" cy="164" r="2.600"/><circle cx="51" cy="162" r="2.600"/></g><g fill="#e8edf7"><circle cx="35" cy="174" r="2.600"/><circle cx="44" cy="172" r="2.600"/><circle cx="53" cy="170" r="2.600"/></g>
+<path d="M60 150Q70 152 68 162L62 188Q50 194 40 186L42 180Q52 182 57 172Z" fill="#dda06c" stroke="#a9683a" stroke-width="1.800"/>
+</g></svg>

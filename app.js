@@ -523,10 +523,11 @@ addEventListener("hashchange",()=>{if(view()!=="mcq"){mOpen=false}});
 document.addEventListener("click",e=>{const a=e.target.closest('a[href="#mcq"]');if(a&&mOpen&&!Q&&view()==="mcq"){e.preventDefault();history.back()}});
 let mTop=0;
 
-/* ---------- mock tests: "mocks" in maha/config.json = [{name: the tab, tests: ids of events}].
+/* ---------- mock tests: "mocks" in maha/config.json = [{name: the tab, tests: ids of events, papers: [{id, title, n, min}] = tests for practice at any time (maha/<id>.json, not locked), live: the heading of the live test, subs: [[subject, questions]]}].
+   A tab with papers shows its next live test on top and every test as one row.
    A test that all of Gujarat took together stays here afterwards, for whoever missed it; before its result this page shows its countdown card ---------- */
 let mkTab=0,mkBusy=false;
-const mkTabs=()=>mhOn()?(Array.isArray(MC.mocks)?MC.mocks:[]).map(g=>({name:str(g.name),tests:(Array.isArray(g.tests)?g.tests:[]).filter(id=>MC.events.some(e=>e.id===id))})).filter(g=>g.name&&g.tests.length):[];
+const mkTabs=()=>mhOn()?(Array.isArray(MC.mocks)?MC.mocks:[]).map(g=>({name:str(g.name),tests:(Array.isArray(g.tests)?g.tests:[]).filter(id=>MC.events.some(e=>e.id===id)),papers:MC.papers.filter(e=>(g.papers||[]).includes(e)),subs:g.subs||[],live:str(g.live)||"LIVE મોક ટેસ્ટ"})).filter(g=>g.name&&(g.tests.length||g.papers.length)):[];
 const mkHalf=id=>{const m=(S.mock||{})[id];return m&&Array.isArray(m.ans)&&m.ans.some(v=>v!=null)?m:null};
 const mkKeep=()=>{S.mock=S.mock||{};S.mock[Q.mk]={ans:Q.ans.map(v=>v??null),left:Q.free?0:Math.max(60,left)};save()};
 function mkCard(id){
@@ -539,11 +540,24 @@ function mkCard(id){
   <div class="box" style="margin-top:14px">${e.parts.map(q=>`<div class="mhq"><div><b>${esc(q.name)} · ${q.n} ગુણ</b>${(q.subs||[]).map(([n,k])=>`<span>${esc(n)}: ${k} પ્રશ્ન</span>`).join("")}</div></div>`).join("")}</div>
   <p class="small" style="margin-top:12px">સબમિટ કરતાં જ ગુણ, સાચા જવાબ અને સમજૂતી દેખાશે. ગુજરાતનો રેન્ક ફક્ત live ટેસ્ટમાં આવે છે.</p>`;
 }
+/* the next live test when another one still counts on the home page: no clock */
+const mkNext=e=>`<section class="mhc ${mhSkin(e.id)}">${mhMap}${mhFace(e,`<span class="mhk"><span>${mhDate(e)}, ${mhWeek(e)}<br>${mhAt(e,0)} થી ${mhTill(e)}</span></span><h2 class="h2">${esc(e.title)}</h2>${e.sub?`<p class="mhu">${esc(e.sub)}</p>`:""}`)}<p>આખું ગુજરાત એકસાથે આપશે. જાણો ગુજરાતમાં તમારો રેન્ક.</p></section>`;
+function mkRow(id,i,name){
+  const e=mhEv(id),h=S.history.filter(x=>x.mode==="test"&&x.set==="maha-"+id),half=mkHalf(id),t=mhMine(id);
+  return`<div class="tst"><i>${i}</i><div><b>${esc(name)}</b><span class="small">${e.n} પ્રશ્ન · ${e.min} મિનિટ${half?`<br><span class="best">અધૂરી: ${half.ans.filter(v=>v!=null).length} જવાબ આપ્યા</span>`:h.length?`<br><span class="best">શ્રેષ્ઠ ${fmt(Math.max(...h.map(x=>x.score)))}/${e.n}</span>`:""}${t&&t.r?`<br><span class="best">Live રેન્ક ${mhNum(t.r.rank)}</span>`:""}</span></div><button class="go" data-t="${id}">${half?"ચાલુ રાખો":h.length?"ફરી આપો":"ટેસ્ટ આપો"}</button></div>`;
+}
+function mkGroup(g){
+  const up=g.tests.filter(id=>mhPhase(id)!=="done"),old=g.tests.filter(id=>mhPhase(id)==="done"),n=g.papers.length;
+  return(up.length?`<h2>${esc(g.live)}</h2>`+up.slice(0,1).map(id=>mkCard(id)||mkNext(mhEv(id))).join(""):"")
+  +`<h2>ગમે ત્યારે આપો</h2>`+g.papers.map((e,i)=>mkRow(e.id,i+1,e.title)).join("")+old.map((id,i)=>mkRow(id,n+i+1,"LIVE ટેસ્ટ · "+mhDate(mhEv(id)))).join("")
+  +(g.subs.length?`<h2>શું પૂછાશે?</h2><div class="box"><div class="mhq"><div>${g.subs.map(([s,k])=>`<span>${esc(s)}: ${k} પ્રશ્ન</span>`).join("")}</div></div></div>`:"")
+  +`<p class="small" style="margin-top:12px">સાચો જવાબ +1, ખોટો −0.25. સબમિટ કરતાં જ ગુણ, સાચા જવાબ અને સમજૂતી દેખાશે. ગુજરાતનો રેન્ક ફક્ત LIVE ટેસ્ટમાં આવે છે.</p>`;
+}
 function renderTest(){
   const g=mkTabs();$("tSoon").hidden=!!g.length;$("tMock").hidden=!g.length;if(!g.length)return;
   mkTab=Math.min(mkTab,g.length-1);
   $("tTabs").innerHTML=g.map((x,i)=>`<button class="chip" role="tab" data-i="${i}" aria-pressed="${i===mkTab}">${esc(x.name)}</button>`).join("");
-  $("tList").innerHTML=(MC.demo?`<div class="mhd"><b>ખાનગી preview: કયો સમય જોવો છે?</b><div>${[["","અત્યારે"],["done","રવિવારે સાંજે 6:15 પછી"]].map(([k,n])=>`<button data-demo="${k}" aria-pressed="${(MC.dk||"")===k}">${n}</button>`).join("")}</div></div>`:"")+g[mkTab].tests.map(mkCard).reverse().join("");
+  $("tList").innerHTML=(MC.demo?`<div class="mhd"><b>ખાનગી preview: કયો સમય જોવો છે?</b><div>${[["","અત્યારે"],["done","પરિણામ પછી"]].map(([k,n])=>`<button data-demo="${k}" aria-pressed="${(MC.dk||"")===k}">${n}</button>`).join("")}</div></div>`:"")+(g[mkTab].papers.length?mkGroup(g[mkTab]):g[mkTab].tests.map(mkCard).reverse().join(""));
   mhTickSoon();
 }
 async function mkStart(id,fresh){
@@ -1498,21 +1512,26 @@ function renderSocial(){
 
 /* ---------- a test that all students take together: LRD mock test, મહા ટેસ્ટ ----------
    All get the same questions at the same time; after the result time each one sees the rank in Gujarat.
-   maha/config.json switches it on: {on, api and api2: addresses of the server, demo, events:[{id, title, sub: small line under the title, theme: "police" = its own colours with the constable, start, min, res: minutes after the start when the result opens, n, parts:[{name,n,subs:[[name,n]]}], pass: % needed in every part, topics}]}.
+   maha/config.json switches it on: {on, api and api2: addresses of the server, demo, events:[{id, title, sub: small line under the title, theme: "police" (constable) or "bus" (conductor) = its own colours and picture, start, min, res: minutes after the start when the result opens, n, parts:[{name,n,subs:[[name,n]]}], pass: % needed in every part, topics}]}.
    Nothing is shown while the file is missing, "on" is false, or there is neither a server nor "demo". demo = private preview: sample numbers, always labelled so.
    The phone marks the test. It sends only the number of right and wrong answers of each part and a random number kept on the phone (so that one phone counts once). No name, no number, no login.
    Questions come early but locked (maha/<id>.json, made by tools/make_event.py); the server gives the key from the start. */
 let MC=null,mhOff=0,mhDemo=0,mhT=null,mhPh="",mhSending=false,mhAsking=false;const MQ={},MF={};
 const MIN=6e4,IST=330*MIN,DAY=864e5,mhNow=()=>Date.now()+mhOff+mhDemo,mhNum=n=>Number(n).toLocaleString("en-IN");
 const mhState=()=>{const m=S.maha=S.maha&&typeof S.maha==="object"?S.maha:{};if(!m.u)m.u=[...crypto.getRandomValues(new Uint8Array(12))].map(x=>x.toString(16).padStart(2,"0")).join("");m.t=m.t||{};return m};
-const mhMine=id=>mhState().t[id],mhEv=id=>MC.events.find(e=>e.id===id)||(mhMine(id)||{}).ev;
-/* the test that counts now: until a day and a half after its result, then the next one */
-const mhId=()=>(MC.events.find(e=>mhNow()<e.s+e.res*MIN+1.5*DAY)||MC.events[MC.events.length-1]).id;
-const mhOn=()=>!!MC,mhShow=()=>{if(!MC)return false;const e=mhEv(mhId());return mhNow()<e.s+7*DAY};
+const mhMine=id=>mhState().t[id],mhEv=id=>MC.events.find(e=>e.id===id)||MC.papers.find(e=>e.id===id)||(mhMine(id)||{}).ev;
+/* The home page shows a test from 6 in the morning of its day until 8 in the morning after its result; then the next test counts */
+const mhDay=t=>Math.floor((t+IST)/DAY)*DAY-IST,mhEnd=e=>mhDay(e.s+e.res*MIN)+DAY+480*MIN;
+const mhId=()=>(MC.events.find(e=>mhNow()<mhEnd(e))||MC.events[MC.events.length-1]).id;
+const mhOn=()=>!!MC,mhShow=()=>{if(!MC)return false;const e=mhEv(mhId()),t=mhNow();return t>=mhDay(e.s)+360*MIN&&t<mhEnd(e)};
+let mhLateAt=0;
+/* an earlier test of this phone whose marks or rank have not come yet: the app was closed until the next morning */
+const mhLate=id=>Object.keys(mhState().t).find(k=>{const t=mhMine(k),e=mhEv(k);return k!==id&&e&&e.s&&mhPhase(k)==="done"&&mhNow()<e.s+30*DAY&&!t.busy&&!(t.done&&t.r)});
 function mhPhase(id){const e=mhEv(id),t=mhNow()-e.s;return t<0?"pre":t<e.min*MIN?"live":t<e.res*MIN?"wait":"done"}
 const mhTo=(id,p)=>{const e=mhEv(id);return e.s+(p==="pre"?0:p==="live"?e.min:e.res)*MIN-mhNow()};
 const mhDate=e=>new Date(e.s+IST).toLocaleDateString("gu-IN",{day:"numeric",month:"long",timeZone:"UTC"}),mhWeek=e=>new Date(e.s+IST).toLocaleDateString("gu-IN",{weekday:"long",timeZone:"UTC"});
 const mhAt=(e,m)=>{const d=new Date(e.s+m*MIN+IST),h=d.getUTCHours();return(h<12?"સવારે ":h<16?"બપોરે ":h<20?"સાંજે ":"રાત્રે ")+((h+11)%12+1)+":"+String(d.getUTCMinutes()).padStart(2,"0")};
+const mhTill=e=>{const a=mhAt(e,0).split(" "),b=mhAt(e,e.min).split(" ");return a[0]===b[0]?b[1]:b.join(" ")}; // રાત્રે 9:00 થી 10:00
 const mhClock=t=>{t=Math.max(0,Math.ceil(t/1000));return new Date((t%86400)*1000).toISOString().slice(t%86400<3600?14:11,19)};
 const mhBoxes=()=>`<div class="mht" role="timer">${["દિવસ","કલાક","મિનિટ","સેકન્ડ"].map(n=>`<div><b></b><span>${n}</span></div>`).join("")}</div>`;
 const mhAr='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>',mhMap=`<svg class="mhmap" viewBox="0 0 96 80" aria-hidden="true"><path d="M76.6 63.6L77.5 61.9L81.5 64.5L84.4 60.2L83.6 58.8L83 57.8L82.4 57.6L82.3 57.3L81.4 56.5L84.4 53.1L85 49.7L82.8 49.7L84.4 44.2L86.6 42L87 35.7L86.1 33.6L90.8 32.3L92 29.5L88.8 23.7L85 21.7L82.8 19.9L79.7 19.7L80.2 16.8L75.8 14.1L76.2 12.3L70.1 5.1L57.4 0.3L54 1.1L48.5 0L45.8 1L43.2 0.1L41.4 1.3L41.4 5L38.8 7.3L35.3 6.8L35.4 4.1L28.6 6.1L27.4 8.1L23.1 8.1L21.1 6.1L15.3 7L9.1 6.1L8.9 11.3L2.9 11.3L1 12.8L0 17.1L2.4 17.5L5.9 21L7.1 23.9L14.4 28.5L21.9 29.8L28.2 27.8L31.6 23.2L37.1 24.7L34.3 27.6L32.8 28.1L28.9 33.6L23.5 35.7L17.4 37.3L12.6 35.4L12 38.6L15.6 42.9L18.3 44L17.9 44.9L22.8 49.5L26.8 54.2L30.5 57.9L33.5 60.1L39.1 62.6L44.6 60.9L51.4 57.8L57.8 54.7L57.7 53.1L60.6 48.1L59 46.1L59.7 42.3L61.6 37.3L69.9 37.7L68.8 38.9L64.4 39.4L63.5 43.1L64 46.4L66.8 50.4L64.8 52.9L65.2 56.2L67.1 56.8L68.6 61.6L69 66.1L74.3 71.3L76.8 70.2Z"/></svg>`;
@@ -1521,27 +1540,29 @@ async function mhBoot(){
   if(c&&location.hostname==="current.teachingkishan.com")c.demo=false; // sample numbers never on the real site
   if(!c||c.on!==true||!Array.isArray(c.events)||!(c.demo===true||/^https:\/\//.test(c.api||"")))return;
   c.events=c.events.filter(e=>{e.s=Date.parse(e.start);e.parts=Array.isArray(e.parts)?e.parts:[];return e.s&&e.id&&e.n>0&&e.min>0&&e.res>e.min}).sort((a,b)=>a.s-b.s);if(!c.events.length)return;
+  c.papers=(Array.isArray(c.mocks)?c.mocks:[]).flatMap(g=>Array.isArray(g.papers)?g.papers:[]).filter(e=>e.id&&e.n>0&&e.min>0);for(const e of c.papers){e.s=0;e.parts=Array.isArray(e.parts)?e.parts:[]}
   // the phone's clock may be wrong: the web server's clock decides
   if(c.demo!==true)try{const r=await fetch(BASE()+"maha/config.json?t="+Date.now(),{method:"HEAD",cache:"no-store"}),d=Date.parse(r.headers.get("date")||"");if(d&&Math.abs(d-Date.now())>15e3)mhOff=d-Date.now()}catch(e){}
   MC=c;repOn();mhState();mhTick();clearInterval(mhT);mhT=setInterval(mhTick,1000);if(!Q&&/^(home|maha|test)$/.test(view()))RENDER[view()]();
 }
 function mhTick(){
-  if(!mhOn())return;const id=mhId(),p=mhPhase(id),t=mhMine(id),k=id+p+(t?[t.done,t.sent,!!t.r].join():"");
+  if(!mhOn())return;const id=mhId(),p=mhPhase(id),t=mhMine(id),k=id+p+mhShow()+(t?[t.done,t.sent,!!t.r].join():"");
   if(!Q&&p!=="pre"&&p!=="live"&&t&&!t.done&&!t.busy)mhSweep(id);
   if(t&&t.done&&!t.sent)mhSend(id);
   if(p==="done"&&!Q&&(!t||!t.r)&&!mhAsking)mhResult(id);
+  const o=Q||Date.now()<mhLateAt?0:mhLate(id);if(o){mhLateAt=Date.now()+15e3;const x=mhMine(o);if(!x.done)mhSweep(o);else if(!x.sent)mhSend(o);else if(!mhAsking&&p!=="done")mhResult(o)}
   if(k!==mhPh){mhPh=k;if(!Q&&/^(home|maha|test)$/.test(view()))return view()==="home"?mhHome():RENDER[view()]()}
   const ms=mhTo(id,p),s=Math.max(0,Math.ceil(ms/1000)),v=[Math.floor(s/86400),Math.floor(s/3600)%24,Math.floor(s/60)%60,s%60];
   for(const b of document.querySelectorAll("main:not([hidden]) .mht"))[...b.querySelectorAll("b")].forEach((e,i)=>{const x=i?String(v[i]).padStart(2,"0"):String(v[i]);if(e.textContent!==x)e.textContent=x});
   for(const e of document.querySelectorAll("main:not([hidden]) .mhs"))e.textContent=mhClock(ms);
 }
 /* the card: on the home page, and at the top of its own page */
-const mhSkin=id=>mhEv(id).theme==="police"?"pol":"";
-const mhFace=(e,x)=>e.theme==="police"?`<div class="mhw"><div>${x}</div><span class="mhf"><img src="${BASE()}maha/police.svg" alt="" width="126" height="143"></span></div>`:x;
+const mhPic={police:["pol","police.svg"],bus:["pol bus","conductor.svg"]},mhSkin=id=>(mhPic[mhEv(id).theme]||[""])[0]; // theme: [class of the card, picture in maha/]
+const mhFace=(e,x)=>mhPic[e.theme]?`<div class="mhw"><div>${x}</div><span class="mhf"><img src="${BASE()}maha/${mhPic[e.theme][1]}" alt="" width="126" height="143"></span></div>`:x;
 function mhCard(id,home){
   const e=mhEv(id),p=mhPhase(id),t=mhMine(id),kick=(x,dot)=>`<span class="mhk">${dot?"<i></i>":""}<span>${x}</span></span>`,more=x=>home?`<div class="mhm"><span>${x}</span>${mhAr}</div>`:"",H=home?"span":"h2",T=x=>`<${H} class="h2">${x}</${H}>`,name=esc(e.title),sub=e.sub?`<p class="mhu">${esc(e.sub)}</p>`:"",
     top=(a,b)=>mhFace(e,a+b+sub);
-  if(p==="pre")return top(kick(mhDate(e)+", "+mhWeek(e)+(e.theme==="police"?"<br>":" · ")+mhAt(e,0)+" થી "+mhAt(e,e.min)),T(name))+`<p>આખું ગુજરાત એકસાથે આપશે. જાણો ગુજરાતમાં તમારો રેન્ક.</p>`+mhBoxes()+more(e.n+" પ્રશ્ન · "+e.min+" મિનિટ · Free");
+  if(p==="pre")return top(kick(mhDate(e)+", "+mhWeek(e)+(mhPic[e.theme]?"<br>":" · ")+mhAt(e,0)+" થી "+mhTill(e)),T(name))+`<p>આખું ગુજરાત એકસાથે આપશે. જાણો ગુજરાતમાં તમારો રેન્ક.</p>`+mhBoxes()+more(e.n+" પ્રશ્ન · "+e.min+" મિનિટ · Free");
   if(p==="live"&&!(t&&t.done))return top(kick("અત્યારે ચાલુ છે",1),T(name))+`<p>આખું ગુજરાત અત્યારે ટેસ્ટ આપી રહ્યું છે.</p><div class="mhr mhn"><b class="mhs"></b><span>બાકી</span></div>`+(home?`<span class="btn go">${t?"ટેસ્ટ ચાલુ રાખો":"ટેસ્ટ શરૂ કરો"}</span>`:`<button class="go" data-a="start">${t?"ટેસ્ટ ચાલુ રાખો":"ટેસ્ટ શરૂ કરો"}</button>`);
   if(p==="live"||p==="wait")return kick(name+" · "+(t&&t.done?"તમારી ટેસ્ટ જમા થઈ ગઈ":"સમય પૂરો થયો"))+T(t&&t.done?"ગુજરાતમાં તમારો રેન્ક "+mhAt(e,e.res)+" વાગ્યે":"પરિણામ "+mhAt(e,e.res)+" વાગ્યે")+(p==="wait"?`<p>પરિણામ આવવામાં <b class="mhs"></b> બાકી</p>`:`<p>બધા વિદ્યાર્થીઓની ટેસ્ટ પૂરી થાય પછી રેન્ક ગણાશે.</p>`)+more("વિગત જુઓ");
   if(t&&t.r)return kick(name+" · "+mhDate(e))+T("ગુજરાતમાં તમારો રેન્ક")+`<div class="mhr"><b>${mhNum(t.r.rank)}</b><span>${mhNum(t.r.n)} વિદ્યાર્થીઓમાંથી</span></div>`+(t.r.pct?`<span class="mhp">તમે ${t.r.pct}% વિદ્યાર્થીઓથી આગળ</span>`:"")+more("પૂરું પરિણામ જુઓ");
@@ -1549,7 +1570,7 @@ function mhCard(id,home){
   return kick(name+" · "+mhDate(e))+T("ટેસ્ટ પૂરી થઈ")+`<p>રહી ગયા હો તો પ્રેક્ટિસ માટે આપી શકો છો.</p>`+more("પ્રેક્ટિસ માટે આ ટેસ્ટ આપો");
 }
 function mhHome(){const e=$("mhHome");e.hidden=!mhShow();if(e.hidden)return;e.className="mhc "+mhSkin(mhId());e.innerHTML=mhMap+mhCard(mhId(),true);mhPh="";mhTickSoon()}
-const mhTickSoon=()=>{const id=mhId(),t=mhMine(id);mhPh=id+mhPhase(id)+(t?[t.done,t.sent,!!t.r].join():"");mhTick()};
+const mhTickSoon=()=>{const id=mhId(),t=mhMine(id);mhPh=id+mhPhase(id)+mhShow()+(t?[t.done,t.sent,!!t.r].join():"");mhTick()};
 const mhMark=([c,w])=>c-w*NEG,mhNeed=(e,x)=>(e.pass||0)*x.n/100;
 const mhPart=(e,v)=>e.parts.map((q,i)=>{const y=v[i]>=mhNeed(e,q);return`<div class="mhq"><div><b>${esc(q.name)}: ${fmt(v[i])} / ${q.n}</b><span>પાસ થવા ${fmt(mhNeed(e,q))} ગુણ જોઈએ (${e.pass}%)</span></div><i class="${y?"y":"n"}">${y?"પાસ":"નાપાસ"}</i></div>`}).join("");
 function mhRes(id){
