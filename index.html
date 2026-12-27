@@ -426,6 +426,11 @@ header .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
 .mhl{margin:12px 0 0;padding:0;list-style:none;display:grid;gap:10px}.mhl li{position:relative;padding-inline-start:30px;font-size:16px;line-height:1.5}.mhl li::before{content:"";position:absolute;left:2px;top:4px;width:18px;height:18px;border-radius:50%;background:light-dark(#e0e7ff,#273a8a)}.mhl li::after{content:"";position:absolute;left:8.500px;top:7.500px;width:4px;height:8px;border:solid light-dark(#3730a3,#c7d2fe);border-width:0 2.200px 2.200px 0;transform:rotate(42deg)}
 .mhb{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px;align-items:end;height:120px;margin-top:14px}.mhb i{display:block;border-radius:6px 6px 0 0;background:light-dark(#c7d2fe,#31418f);min-height:3px}.mhb i.me{background:#f59a1c}.mhx{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);border-top:1.5px solid var(--line);padding-top:4px}
 .mhq{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.mhq:last-child{border:0}.mhq>div{flex:1;min-width:0}.mhq b{font-size:17px}.mhq span{display:block;font-size:14.5px;line-height:1.4;color:var(--mute)}.mhq i{flex:none;font-style:normal;font-weight:700;font-size:15px;padding:4px 12px;border-radius:99px}.mhq .y{background:light-dark(#dcfce7,#12351f);color:light-dark(#166534,#86efac)}.mhq .n{background:light-dark(#fee2e2,#3d1717);color:light-dark(#991b1b,#fca5a5)}
+.mhn1{display:flex;align-items:center;gap:12px;margin-top:14px;padding:12px 14px}.mhn1>div{flex:1;min-width:0}.mhn1 span{display:block;font-size:14px;line-height:1.4;color:var(--mute)}.mhn1 b{display:block;font-size:19px;line-height:1.35;overflow-wrap:anywhere}.mhn1 .ghost{flex:none;margin:0;width:auto;min-height:46px;padding:6px 16px;font-size:16px}
+.mh3{display:grid;gap:6px;margin-top:12px}.mh3>div{display:flex;align-items:center;gap:10px;padding:7px 12px 7px 8px;border-radius:14px;background:#fff;color:#17204f;border:1.5px solid #e3d3a4}.mh3 .me{border-color:#16a34a;box-shadow:0 0 0 1.5px #16a34a}
+.mh3 i{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;font-style:normal;font-weight:700;font-size:19px;line-height:1;color:#4a3200;background:linear-gradient(145deg,#ffe58a,#e8a90c);box-shadow:inset 0 0 0 2px #fff8}.mh3 .r2 i{color:#2b3340;background:linear-gradient(145deg,#f1f4f8,#a9b4c2)}.mh3 .r3 i{color:#fff;background:linear-gradient(145deg,#e0a06a,#a2592a)}
+.mh3 b{flex:1;min-width:0;font-size:17.5px;line-height:1.35;overflow-wrap:anywhere}.mh3 b small{font-size:14px;font-weight:600;color:#5a6286}.mh3 em{font-style:normal;font-size:13px;font-weight:700;padding:1px 9px;border-radius:99px;background:#16a34a;color:#fff;white-space:nowrap}.mh3>div>span{flex:none;font-size:17px;font-weight:700;text-align:right;color:#17204f}.mh3>div>span small{font-size:12.5px;font-weight:600;margin-left:4px;color:#5a6286}
+.mh3b{margin-top:14px}.mh3b h2{margin:0}.mhc .mh3+p{margin-top:10px}
 .mhd{margin:14px 0 0;padding:10px 12px 12px;border-radius:18px;border:1.500px dashed #f59a1c;background:light-dark(#fff7ea,#2a1f0a)}.mhd b{font-size:14.500px}.mhd div{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.mhd button,.mhd button:active:not(:disabled){min-height:38px;padding:4px 12px;border-radius:99px;font-size:14.500px;background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:none;transform:none}.mhd button[aria-pressed=true]{background:#7c2d12;color:#fff;border-color:#7c2d12}
 </style>
 <main id="maha" hidden>
@@ -917,7 +922,7 @@ nav a[aria-current]::before{content:"";position:absolute;inset:0;border-radius:1
 #pop[data-kind=sent] .pop-card{max-width:330px}#pop[data-kind=sent] .pop-top{background:none;color:var(--ink);padding:30px 22px 0}#pop[data-kind=sent] .pop-ic{width:120px}#pop[data-kind=sent] #popH{text-align:center;padding-top:8px}#pop[data-kind=sent] .go{background:#2563eb;color:#fff;box-shadow:0 5px 0 #1e3a8a}
 #pop:is([data-kind=update],[data-kind=review],[data-kind=sent]) .pop-x{color:var(--ink);background:light-dark(rgba(255,255,255,.7),rgba(0,0,0,.25));border-color:light-dark(rgba(12,30,70,.2),rgba(255,255,255,.3))}
 .pop-x,.pop-x:active:not(:disabled){position:absolute;z-index:2;top:10px;right:10px;width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.35);color:#fff;font-size:24px;line-height:1;box-shadow:none}
-#errF,#repF{position:fixed;inset:0;z-index:31;display:grid;place-items:center;padding:16px;background:rgba(8,13,38,.62);animation:pop-bg .2s ease-out}#errF[hidden],#repF[hidden]{display:none}
+#errF,#repF,#nmF{position:fixed;inset:0;z-index:31;display:grid;place-items:center;padding:16px;background:rgba(8,13,38,.62);animation:pop-bg .2s ease-out}#errF[hidden],#repF[hidden],#nmF[hidden]{display:none}
 .er-c{position:relative;width:100%;max-width:440px;max-height:calc(100dvh - 32px);overflow:auto;background:var(--card);color:var(--ink);border-radius:24px;padding:20px;display:grid;gap:12px;box-shadow:0 24px 60px rgba(0,0,0,.45)}
 .er-c h3{margin:0;padding-right:48px;font-size:22px}.er-c label,.er-c .er-l{font-weight:700;font-size:15.5px}
 .er-x,.er-x:active:not(:disabled){position:absolute;top:10px;right:10px;width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;background:transparent;border:1px solid var(--line);color:inherit;font-size:24px;line-height:1;box-shadow:none}
@@ -925,7 +930,7 @@ nav a[aria-current]::before{content:"";position:absolute;inset:0;border-radius:1
 #erK{display:flex;flex-wrap:wrap;gap:8px}#erK button{min-height:44px;padding:6px 14px;border-radius:99px;font-size:15px;font-weight:600;background:transparent;border:1.5px solid var(--line);color:inherit;box-shadow:none}
 #erK button[aria-pressed=true]{background:#2f47e6;border-color:#2f47e6;color:#fff}
 #erT{width:100%;box-sizing:border-box;min-height:92px;padding:10px 12px;border-radius:14px;border:1.5px solid var(--line);background:transparent;color:inherit;font:inherit;font-size:16px;resize:vertical}
-#erM{margin:0;font-weight:600;font-size:15px;line-height:1.45;color:light-dark(#b83a0a,#fdba74)}#erM:empty{display:none}.er-c>.small{margin:0}
+#erM,#nmM{margin:0;font-weight:600;font-size:15px;line-height:1.45;color:light-dark(#b83a0a,#fdba74)}#erM:empty,#nmM:empty{display:none}.er-c>.small{margin:0}
 .rp{border:1.5px solid var(--line);border-inline-start:6px solid #f59e0b;border-radius:18px;padding:12px 14px;margin-top:10px}.rp.fixed{border-inline-start-color:#16a34a}.rp.right{border-inline-start-color:#2f63f0}
 .rp b{display:block;font-size:16.5px;line-height:1.4}.rp p{margin:6px 0 0;font-size:15.5px;line-height:1.5}.rph{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:6px}.rph span{font-weight:700;font-size:14.5px;border-radius:99px;padding:2px 12px;background:light-dark(#fef3c7,#4a3208);color:light-dark(#7c4a03,#fde68a)}.rph small{color:var(--mute);font-size:13px}
 .rp.fixed .rph span{background:light-dark(#dcfce7,#0c3b22);color:light-dark(#14602f,#86efac)}.rp.right .rph span{background:light-dark(#dbe6ff,#16275e);color:light-dark(#1b3bab,#b9ccff)}.rp .rpm{font-weight:700;color:light-dark(#14602f,#86efac)}
@@ -998,6 +1003,14 @@ nav a[aria-current]::before{content:"";position:absolute;inset:0;border-radius:1
   <p id="erM" role="alert"></p>
   <button class="go" id="erGo">મોકલો</button>
   <p class="small">નામ, મોબાઇલ નંબર કે Email ન લખો. જવાબ આ એપમાં જ મળશે.</p>
+</div></div>
+<div id="nmF" hidden><div class="er-c" role="dialog" aria-modal="true" aria-labelledby="nmH">
+  <button class="er-x" id="nmX" aria-label="બંધ કરો">×</button>
+  <h3 id="nmH">તમારું નામ</h3>
+  <input type="text" id="nmT" maxlength="30" autocomplete="name" aria-labelledby="nmH" placeholder="દા.ત. રાહુલ પટેલ">
+  <p id="nmM" role="alert"></p>
+  <p class="small">તમે પહેલા 3 રેન્કમાં આવો તો <b>આ નામ બધાના ફોનમાં દેખાશે</b>. નામ લખવું ફરજિયાત નથી. મોબાઇલ નંબર ન લખો.</p>
+  <button class="go" id="nmOk">ટેસ્ટ શરૂ કરો</button><button class="ghost" id="nmNo">નામ વગર ટેસ્ટ આપો</button>
 </div></div>
 <div id="repF" hidden><div class="er-c" role="dialog" aria-modal="true" aria-labelledby="rpH">
   <button class="er-x" id="rpX" aria-label="બંધ કરો">×</button>

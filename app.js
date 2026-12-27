@@ -1246,7 +1246,7 @@ let rpT=null;
 function repPop(r,a,left,next){openPop({kind:a.s,title:repHead(r,a),lines:[],btn:left?"આગળનો જવાબ ("+left+" બાકી)":"સમજાઈ ગયું",later:left?"પછી":"",act:next,
   html:`<div class="pq"><small>${esc(r.w)}</small><b>${esc(r.i)}</b></div>${a.s==="right"&&r.m?`<p class="pm">${esc(r.m)}</p>`:""}<p>${esc(a.a)}</p>`})}
 function repTry(){clearTimeout(rpT);const w=reps().filter(r=>r.ans&&!r.seen);if(!w.length)return;
-  if(!$("pop").hidden||!$("errF").hidden||!$("repF").hidden||!$("coach").hidden||Q&&!Q.done||document.hidden||Date.now()-popAt<700){rpT=setTimeout(repTry,1200);return}
+  if(!$("pop").hidden||!$("errF").hidden||!$("repF").hidden||!$("nmF").hidden||!$("coach").hidden||Q&&!Q.done||document.hidden||Date.now()-popAt<700){rpT=setTimeout(repTry,1200);return}
   const r=w[0];r.seen=1;save();repShow();repPop(r,r.ans,w.length-1,w.length>1?()=>{popAt=0;repTry()}:null)}
 const RP_POP={
   sent:()=>openPop({kind:"sent",title:"મળી ગયું!",lines:[],html:"<p>તમારો મેસેજ મળ્યો છે. તપાસીને જવાબ <b>આ એપમાં જ</b> મોકલીશું.</p>",btn:"OK",later:""}),
@@ -1383,7 +1383,7 @@ window.tkAds=(s,ev)=>{
 function adOffer(){adAsked=true;openPop({kind:"ads",title:adH()+" Ads વગર શાંતિથી વાંચો",lines:["એક Ad પૂરી જુઓ","પછી "+adH()+" સુધી એપમાં એકેય Ad નહીં"],btn:"Ad જુઓ",later:"અત્યારે નહીં",act:()=>ADW.show()})}
 const AD_WAIT=120,AD_AWAY=18e5; // seconds of use before the question; half an hour in the background counts as opening the app anew
 let adSec=0,adAsked=false,adHid=0;
-const adBusy=()=>!!Q||!$("pop").hidden||!$("errF").hidden||!$("repF").hidden||(view()==="games"&&!$("gBack").hidden)||/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||"");
+const adBusy=()=>!!Q||!$("pop").hidden||!$("errF").hidden||!$("repF").hidden||!$("nmF").hidden||(view()==="games"&&!$("gBack").hidden)||/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||"");
 function adTick(){
   if(adFree()){adSec=0;adAsked=false;return}
   if(document.hidden||!AD.on)return;
@@ -1485,7 +1485,7 @@ function coachPlace(){
 }
 function coachTry(){
   if(coachDone())return;
-  if(view()!=="home"||Q||document.hidden||!$("pop").hidden||!$("errF").hidden||!$("repF").hidden||scrollY>30||Date.now()-popAt<1200)return void setTimeout(coachTry,900);
+  if(view()!=="home"||Q||document.hidden||!$("pop").hidden||!$("errF").hidden||!$("repF").hidden||!$("nmF").hidden||scrollY>30||Date.now()-popAt<1200)return void setTimeout(coachTry,900);
   coachPlace();$("coach").hidden=false;popAt=Date.now()+9e3;coachT=setTimeout(()=>coachEnd(true),9e3); // other pop-ups wait
 }
 $("coach").addEventListener("click",e=>{
@@ -1514,7 +1514,7 @@ function renderSocial(){
    All get the same questions at the same time; after the result time each one sees the rank in Gujarat.
    maha/config.json switches it on: {on, api and api2: addresses of the server, demo, events:[{id, title, sub: small line under the title, theme: "police" (constable) or "bus" (conductor) = its own colours and picture, start, min, res: minutes after the start when the result opens, n, parts:[{name,n,subs:[[name,n]]}], pass: % needed in every part, topics}]}.
    Nothing is shown while the file is missing, "on" is false, or there is neither a server nor "demo". demo = private preview: sample numbers, always labelled so.
-   The phone marks the test. It sends only the number of right and wrong answers of each part and a random number kept on the phone (so that one phone counts once). No name, no number, no login.
+   The phone marks the test. It sends only the number of right and wrong answers of each part and a random number kept on the phone (so that one phone counts once), and the name if the student writes one: it is optional and shown to everybody only for ranks 1 to 3 (event.hide = [id] hides one). No number, no login.
    Questions come early but locked (maha/<id>.json, made by tools/make_event.py); the server gives the key from the start. */
 let MC=null,mhOff=0,mhDemo=0,mhT=null,mhPh="",mhSending=false,mhAsking=false;const MQ={},MF={};
 const MIN=6e4,IST=330*MIN,DAY=864e5,mhNow=()=>Date.now()+mhOff+mhDemo,mhNum=n=>Number(n).toLocaleString("en-IN");
@@ -1525,6 +1525,16 @@ const mhDay=t=>Math.floor((t+IST)/DAY)*DAY-IST,mhEnd=e=>mhDay(e.s+e.res*MIN)+DAY
 const mhId=()=>(MC.events.find(e=>mhNow()<mhEnd(e))||MC.events[MC.events.length-1]).id;
 const mhOn=()=>!!MC,mhShow=()=>{if(!MC)return false;const e=mhEv(mhId()),t=mhNow();return t>=mhDay(e.s)+360*MIN&&t<mhEnd(e)};
 let mhLateAt=0;
+/* ranks 1 to 3 with names, the same on every phone: tp = {id, l: [[rank, students with these marks, marks, [[name, id]]]]} */
+const mhNaam=x=>String(x||"").replace(/[^A-Za-z.\u0900-\u0963\u0970-\u097f\u0a81-\u0ae3\u0af9-\u0aff\u200c\u200d ]+/g," ").replace(/ +/g," ").trim().slice(0,30).trim(),mhNameOk=x=>(x.match(/[A-Za-z\u0904-\u0939\u0a85-\u0ab9]/g)||[]).length>1;
+const mhTop3=id=>{const t=mhState().tp;return t&&t.id===id?t.l:null};
+const mhNeedTop=id=>!mhTop3(id)&&(mhShow()||view()==="maha")&&mhNow()<mhEv(id).s+30*DAY;
+function mhTopOf(d,n){const l=[];if(!Array.isArray(d.top)||!d.top.length)return l;for(let k=d.h.length-1,up=0;k>=0&&up<3;k--)if(d.h[k]){l.push([up+1,d.h[k],(k-n)/4,d.top.filter(x=>x[0]===k).map(x=>[str(x[1]),str(x[2])])]);up+=d.h[k]}return l}
+function mhPod(id){
+  const l=mhTop3(id)||[],e=mhEv(id),t=mhMine(id),hide=Array.isArray(e.hide)?e.hide:[];if(!l.length)return"";
+  return`<div class="mh3" role="list">${l.map(([r,c,m,nm])=>{const a=nm.filter(x=>x[0]&&!hide.includes(x[1])).map(x=>esc(x[0])).slice(0,5),me=t&&t.r&&t.sent===1&&t.r.rank===r,z=c-a.length;
+    return`<div role="listitem" class="r${r}${me?" me":""}"><i>${r}</i><b>${a.join(", ")}${z>0?(a.length?` <small>+ બીજા ${mhNum(z)}</small>`:`<small>${c>1?mhNum(c)+" વિદ્યાર્થી":"નામ લખ્યું નથી"}</small>`):""}${me?" <em>તમે</em>":""}</b><span>${fmt(m)}<small>ગુણ</small></span></div>`}).join("")}</div>`;
+}
 /* an earlier test of this phone whose marks or rank have not come yet: the app was closed until the next morning */
 const mhLate=id=>Object.keys(mhState().t).find(k=>{const t=mhMine(k),e=mhEv(k);return k!==id&&e&&e.s&&mhPhase(k)==="done"&&mhNow()<e.s+30*DAY&&!t.busy&&!(t.done&&t.r)});
 function mhPhase(id){const e=mhEv(id),t=mhNow()-e.s;return t<0?"pre":t<e.min*MIN?"live":t<e.res*MIN?"wait":"done"}
@@ -1546,10 +1556,10 @@ async function mhBoot(){
   MC=c;repOn();mhState();mhTick();clearInterval(mhT);mhT=setInterval(mhTick,1000);if(!Q&&/^(home|maha|test)$/.test(view()))RENDER[view()]();
 }
 function mhTick(){
-  if(!mhOn())return;const id=mhId(),p=mhPhase(id),t=mhMine(id),k=id+p+mhShow()+(t?[t.done,t.sent,!!t.r].join():"");
+  if(!mhOn())return;const id=mhId(),p=mhPhase(id),t=mhMine(id),k=id+p+mhShow()+(t?[t.done,t.sent,!!t.r].join():"")+!!mhTop3(id);
   if(!Q&&p!=="pre"&&p!=="live"&&t&&!t.done&&!t.busy)mhSweep(id);
   if(t&&t.done&&!t.sent)mhSend(id);
-  if(p==="done"&&!Q&&(!t||!t.r)&&!mhAsking)mhResult(id);
+  if(p==="done"&&!Q&&!mhAsking&&(t&&t.done&&!t.r||mhNeedTop(id)))mhResult(id);
   const o=Q||Date.now()<mhLateAt?0:mhLate(id);if(o){mhLateAt=Date.now()+15e3;const x=mhMine(o);if(!x.done)mhSweep(o);else if(!x.sent)mhSend(o);else if(!mhAsking&&p!=="done")mhResult(o)}
   if(k!==mhPh){mhPh=k;if(!Q&&/^(home|maha|test)$/.test(view()))return view()==="home"?mhHome():RENDER[view()]()}
   const ms=mhTo(id,p);
@@ -1567,12 +1577,12 @@ function mhCard(id,home){
   if(p==="pre")return top(kick(mhDate(e)+", "+mhWeek(e)+(mhPic[e.theme]?"<br>":" · ")+mhAt(e,0)+" થી "+mhTill(e)),T(name))+`<p><span class="mhl1">આખું ગુજરાત એકસાથે આપશે. </span>જાણો ગુજરાતમાં તમારો રેન્ક.</p>`+mhBoxes(id)+more(e.n+" પ્રશ્ન · "+e.min+" મિનિટ · Free");
   if(p==="live"&&!(t&&t.done))return top(kick("અત્યારે ચાલુ છે",1),T(name))+`<p>આખું ગુજરાત અત્યારે ટેસ્ટ આપી રહ્યું છે.</p><div class="mhr mhn"><b class="mhs"></b><span>બાકી</span></div>`+mhGo(t?"ટેસ્ટ ચાલુ રાખો":"ટેસ્ટ શરૂ કરો",home);
   if(p==="live"||p==="wait")return kick(name+" · "+(t&&t.done?"તમારી ટેસ્ટ જમા થઈ ગઈ":"સમય પૂરો થયો"))+T(t&&t.done?"ગુજરાતમાં તમારો રેન્ક "+mhAt(e,e.res)+" વાગ્યે":"પરિણામ "+mhAt(e,e.res)+" વાગ્યે")+(p==="wait"?`<p>પરિણામ આવવામાં <b class="mhs"></b> બાકી</p>`:`<p>બધા વિદ્યાર્થીઓની ટેસ્ટ પૂરી થાય પછી રેન્ક ગણાશે.</p>`)+more("વિગત જુઓ");
-  if(t&&t.r)return kick(name+" · "+mhDate(e))+T("ગુજરાતમાં તમારો રેન્ક")+`<div class="mhr"><b>${mhNum(t.r.rank)}</b><span>${mhNum(t.r.n)} વિદ્યાર્થીઓમાંથી</span></div>`+(t.r.pct?`<span class="mhp">તમે ${t.r.pct}% વિદ્યાર્થીઓથી આગળ</span>`:"")+more("પૂરું પરિણામ જુઓ");
-  if(t&&t.done)return kick(name+" · "+mhDate(e))+T("ગુજરાતનો રેન્ક ગણાઈ રહ્યો છે…")+`<p>ઇન્ટરનેટ ચાલુ રાખો, રેન્ક થોડી વારમાં દેખાશે.</p>`+more("તમારા ગુણ જુઓ");
-  return kick(name+" · "+mhDate(e))+T("ટેસ્ટ પૂરી થઈ")+`<p>રહી ગયા હો તો પ્રેક્ટિસ માટે આપી શકો છો.</p>`+more("પ્રેક્ટિસ માટે આ ટેસ્ટ આપો");
+  if(t&&t.r)return kick(name+" · "+mhDate(e))+T("ગુજરાતમાં તમારો રેન્ક")+`<div class="mhr"><b>${mhNum(t.r.rank)}</b><span>${mhNum(t.r.n)} વિદ્યાર્થીઓમાંથી</span></div>`+(t.r.pct?`<span class="mhp">તમે ${t.r.pct}% વિદ્યાર્થીઓથી આગળ</span>`:"")+(home?mhPod(id):"")+more("પૂરું પરિણામ જુઓ");
+  if(t&&t.done)return kick(name+" · "+mhDate(e))+T("ગુજરાતનો રેન્ક ગણાઈ રહ્યો છે…")+`<p>ઇન્ટરનેટ ચાલુ રાખો, રેન્ક થોડી વારમાં દેખાશે.</p>`+(home?mhPod(id):"")+more("તમારા ગુણ જુઓ");
+  return kick(name+" · "+mhDate(e))+T((mhTop3(id)||[]).length?"ગુજરાતમાં પહેલા 3":"ટેસ્ટ પૂરી થઈ")+(home?mhPod(id):"")+`<p>રહી ગયા હો તો પ્રેક્ટિસ માટે આપી શકો છો.</p>`+more("પ્રેક્ટિસ માટે આ ટેસ્ટ આપો");
 }
 function mhHome(){const e=$("mhHome");e.hidden=!mhShow();if(e.hidden)return;e.className="mhc "+mhSkin(mhId());e.innerHTML=mhMap+mhCard(mhId(),true);mhPh="";mhTickSoon()}
-const mhTickSoon=()=>{const id=mhId(),t=mhMine(id);mhPh=id+mhPhase(id)+mhShow()+(t?[t.done,t.sent,!!t.r].join():"");mhTick()};
+const mhTickSoon=()=>{const id=mhId(),t=mhMine(id);mhPh=id+mhPhase(id)+mhShow()+(t?[t.done,t.sent,!!t.r].join():"")+!!mhTop3(id);mhTick()};
 const mhMark=([c,w])=>c-w*NEG,mhNeed=(e,x)=>(e.pass||0)*x.n/100;
 const mhPart=(e,v)=>e.parts.map((q,i)=>{const y=v[i]>=mhNeed(e,q);return`<div class="mhq"><div><b>${esc(q.name)}: ${fmt(v[i])} / ${q.n}</b><span>પાસ થવા ${fmt(mhNeed(e,q))} ગુણ જોઈએ (${e.pass}%)</span></div><i class="${y?"y":"n"}">${y?"પાસ":"નાપાસ"}</i></div>`}).join("");
 function mhRes(id){
@@ -1588,13 +1598,14 @@ function renderMaha(){
   const id=mhId(),e=mhEv(id),p=mhPhase(id),t=mhMine(id),old=Object.keys(mhState().t).filter(k=>k!==id&&mhMine(k).r&&mhMine(k).p&&mhEv(k)).sort((a,b)=>mhEv(a).s-mhEv(b).s).pop();
   $("mhTop").innerHTML=(MC.demo?`<div class="mhd"><b>ખાનગી preview: કયો સમય જોવો છે? (વિદ્યાર્થીઓના આંકડા નમૂનાના છે)</b><div>${[["","સાચો સમય"],["pre","શરૂ થવાની 10 સેકન્ડ પહેલાં"],["live","ટેસ્ટ ચાલુ"],["wait","પરિણામની રાહ"],["done","પરિણામ"]].map(([k,n])=>`<button data-a="demo" data-k="${k}" aria-pressed="${(MC.dk||"")===k}">${n}</button>`).join("")}</div></div>`:"")+`<section class="mhc ${mhSkin(id)}">${mhMap}${mhCard(id)}</section>`;
   let b="";
+  if(p==="done"&&mhPod(id))b+=`<section class="box mh3b"><h2>પહેલા 3 રેન્ક</h2>${mhPod(id)}</section>`;
   if(p==="done"&&t&&t.done)b+=mhRes(id);
   if(p==="done"&&!(t&&t.done))b+='<button class="go" data-a="prac" style="margin-top:16px">પ્રેક્ટિસ માટે આ ટેસ્ટ આપો</button><p class="small" style="text-align:center">પ્રેક્ટિસમાં રેન્ક આવતો નથી.</p>';
   if((p==="live"||p==="wait")&&t&&t.done)b+=`<p class="note">${t.sent===1?"તમારા ગુણ મોકલાઈ ગયા છે.":t.sent===-1?"તમારા ગુણ સમયસર મોકલી શકાયા નથી.":"તમારા ગુણ મોકલાઈ રહ્યા છે. ઇન્ટરનેટ ચાલુ રાખો."} સાચા જવાબ પણ પરિણામ સાથે દેખાશે.</p>`;
-  if(p==="pre"||p==="live"&&!(t&&t.done))b+=`<div class="mhg"><div><b>${e.n}</b><span>પ્રશ્ન</span></div><div><b>${e.min}</b><span>મિનિટ</span></div><div><b>+1</b><span>સાચો જવાબ</span></div><div><b>−0.25</b><span>ખોટો જવાબ</span></div></div>
-    <h2>કેવી રીતે આપવી?</h2><ul class="mhl"><li>${mhWeek(e)}ે ${mhAt(e,0)} વાગ્યે એપ ખોલો અને "ટેસ્ટ શરૂ કરો" દબાવો.</li><li>ટેસ્ટ બધા માટે ${mhAt(e,e.min)} વાગ્યે પૂરી થશે. મોડા આવશો તો ઓછો સમય મળશે.</li><li>એપ બંધ થઈ જાય તો ચિંતા નહીં, જવાબ સચવાયેલા રહે છે. ફરી ખોલીને "ટેસ્ટ ચાલુ રાખો" દબાવો.</li><li>${mhAt(e,e.res)} વાગ્યે ગુજરાતમાં તમારો રેન્ક, સાચા જવાબ અને સમજૂતી દેખાશે.</li><li>એક ફોનથી એક જ વાર ટેસ્ટ આપી શકાશે. સરખા ગુણવાળાનો રેન્ક સરખો ગણાશે.</li></ul>
+  if(p==="pre"||p==="live"&&!(t&&t.done))b+=mhNameRow()+`<div class="mhg"><div><b>${e.n}</b><span>પ્રશ્ન</span></div><div><b>${e.min}</b><span>મિનિટ</span></div><div><b>+1</b><span>સાચો જવાબ</span></div><div><b>−0.25</b><span>ખોટો જવાબ</span></div></div>
+    <h2>કેવી રીતે આપવી?</h2><ul class="mhl"><li>${mhWeek(e)}ે ${mhAt(e,0)} વાગ્યે એપ ખોલો અને "ટેસ્ટ શરૂ કરો" દબાવો.</li><li>ટેસ્ટ બધા માટે ${mhAt(e,e.min)} વાગ્યે પૂરી થશે. મોડા આવશો તો ઓછો સમય મળશે.</li><li>એપ બંધ થઈ જાય તો ચિંતા નહીં, જવાબ સચવાયેલા રહે છે. ફરી ખોલીને "ટેસ્ટ ચાલુ રાખો" દબાવો.</li><li>${mhAt(e,e.res)} વાગ્યે ગુજરાતમાં તમારો રેન્ક, સાચા જવાબ અને સમજૂતી દેખાશે.</li><li>પહેલા 3 રેન્કવાળાનાં નામ બધાના ફોનમાં દેખાશે.</li><li>એક ફોનથી એક જ વાર ટેસ્ટ આપી શકાશે. સરખા ગુણવાળાનો રેન્ક સરખો ગણાશે.</li></ul>
     <h2>શું પૂછાશે?</h2><div class="box">${e.parts.map(q=>`<div class="mhq"><div><b>${esc(q.name)} · ${q.n} ગુણ</b>${(q.subs||[]).map(([n,k])=>`<span>${esc(n)}: ${k} પ્રશ્ન</span>`).join("")}</div></div>`).join("")}${e.topics?esc(e.topics):""}${e.pass&&e.parts.length?`<p class="small" style="margin:8px 0 0">દરેક Part માં ઓછામાં ઓછા ${e.pass}% ગુણ જરૂરી: ${e.parts.map(q=>esc(q.name)+" માં "+fmt(mhNeed(e,q))).join(", ")}.</p>`:""}</div>
-    <p class="small" style="margin-top:14px">આ પ્રેક્ટિસ માટેની ટેસ્ટ છે, સત્તાવાર પરીક્ષા નથી. નામ, મોબાઇલ નંબર કે login માંગતા નથી. રેન્ક એપમાં ટેસ્ટ આપનાર વિદ્યાર્થીઓમાં ગણાય છે. ફક્ત સાચા-ખોટા જવાબની સંખ્યા અને ફોનમાં બનેલો એક random નંબર મોકલાય છે.</p>`;
+    <p class="small" style="margin-top:14px">આ પ્રેક્ટિસ માટેની ટેસ્ટ છે, સત્તાવાર પરીક્ષા નથી. મોબાઇલ નંબર કે login માંગતા નથી. રેન્ક એપમાં ટેસ્ટ આપનાર વિદ્યાર્થીઓમાં ગણાય છે. ફક્ત સાચા-ખોટા જવાબની સંખ્યા, ફોનમાં બનેલો એક random નંબર અને તમે લખ્યું હોય તો નામ મોકલાય છે. નામ પહેલા 3 રેન્ક બતાવવા માટે જ વપરાય છે.</p>`;
   if(p!=="done"&&old)b+=`<h2>${esc(mhEv(old).title)}: તમારું પરિણામ</h2><section class="mhc"><span class="mhk">ગુજરાતમાં તમારો રેન્ક</span><div class="mhr"><b>${mhNum(mhMine(old).r.rank)}</b><span>${mhNum(mhMine(old).r.n)} વિદ્યાર્થીઓમાંથી</span></div>${mhMine(old).r.pct?`<span class="mhp">તમે ${mhMine(old).r.pct}% વિદ્યાર્થીઓથી આગળ</span>`:""}</section><div class="row"><button class="ghost" data-a="rev" data-k="${old}">જવાબ અને સમજૂતી</button></div>`;
   $("mhBody").innerHTML=b;mhTickSoon();if(p==="pre"&&mhTo(id,p)<20*MIN)mhFile(id); // the locked file comes before the crowd
 }
@@ -1616,9 +1627,20 @@ async function mhLoad(id){
   if(!L||!Array.isArray(L.q)||L.q.length!==mhEv(id).n)return null;const g=L.g||{};
   return MQ[id]=L.q.map(q=>({sub:str(q[4]),q:str(q[0]),options:q[1].map(str),answer:+q[2],exp:str(q[3]),...(q[5]&&g[q[5]]?{grp:g[q[5]]}:{})}));
 }
+/* ---------- the name for ranks 1 to 3: written before the test, optional, kept on the phone ---------- */
+let nmGo=false,nmBy=null;
+const mhNameRow=()=>{const n=mhState().nm;return`<div class="box mhn1"><div><span>${n?"તમારું નામ":"પહેલા 3 રેન્કમાં આવો તો નામ બધાના ફોનમાં દેખાશે."}</span><b>${n?esc(n):"તમારું નામ લખો"}</b></div><button class="ghost" data-a="name">${n?"બદલો":"નામ લખો"}</button></div>`};
+function nmOpen(go){nmGo=go;nmBy=document.activeElement;$("nmT").value=mhState().nm||"";$("nmM").textContent="";$("nmOk").textContent=go?"ટેસ્ટ શરૂ કરો":"સાચવો";$("nmNo").textContent=go?"નામ વગર ટેસ્ટ આપો":"નામ કાઢી નાખો";$("nmNo").hidden=!go&&!mhState().nm;$("nmF").hidden=false;$("nmT").focus()}
+function nmClose(){if($("nmF").hidden)return;$("nmF").hidden=true;if(nmBy)try{nmBy.focus({preventScroll:true})}catch(e){}}
+function nmSave(no){const n=no?"":mhNaam($("nmT").value);if(!no&&!mhNameOk(n)){$("nmM").textContent="તમારું નામ લખો (ફક્ત અક્ષર, નંબર નહીં).";return $("nmT").focus()}
+  mhState().nm=n;save();nmClose();if(view()==="maha"&&!Q)renderMaha();if(nmGo)mhStart(true)}
+$("nmOk").addEventListener("click",()=>nmSave());$("nmNo").addEventListener("click",()=>nmSave(1));$("nmX").addEventListener("click",nmClose);
+$("nmT").addEventListener("keydown",e=>{if(e.key==="Enter")nmSave()});$("nmF").addEventListener("click",e=>{if(e.target===$("nmF"))nmClose()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")nmClose()});addEventListener("hashchange",nmClose);
 let mhBusy=false;
-async function mhStart(){
+async function mhStart(named){
   if(mhBusy)return;const id=mhId(),e=mhEv(id);if(mhPhase(id)!=="live"||(mhMine(id)||{}).done)return renderMaha();
+  if(!named&&!mhMine(id)&&!mhState().nm)return nmOpen(true);
   mhBusy=true;const w=setTimeout(()=>toast("પ્રશ્નો ખૂલી રહ્યા છે…"),700),qs=await mhLoad(id);clearTimeout(w);mhBusy=false;
   if(Q||view()!=="maha")return;if(!qs)return toast("પ્રશ્નો ખૂલ્યા નહીં. ઇન્ટરનેટ ચાલુ કરીને ફરી દબાવો.");
   if(mhPhase(id)!=="live")return renderMaha();
@@ -1639,7 +1661,7 @@ async function mhSweep(id){const t=mhMine(id);t.busy=1;const qs=await mhLoad(id)
 /* ---------- the server ---------- */
 /* api: on the app's own address. api2: the server's other address, tried when the first one cannot be reached or is not working */
 const mhFetch=async(p,o)=>{let r=null;try{r=await fetch(MC.api+p,o)}catch(e){}if((!r||r.status>=404&&r.status!==410)&&MC.api2)r=await fetch(MC.api2+p,o);if(!r)throw 0;return r};
-const mhBody=(id,t)=>JSON.stringify({id,u:mhState().u,p:t.p});
+const mhBody=(id,t)=>JSON.stringify({id,u:mhState().u,p:t.p,m:mhState().nm||undefined});
 let mhWaitTo=0,mhTry=0;
 async function mhSend(id){
   const t=mhMine(id),e=mhEv(id);if(mhSending||t.sent)return;
@@ -1657,10 +1679,10 @@ function mhRank(h,t,n0,pass){ // h[k]: how many students have k = 4 x marks + n0
   return{n,rank:up+1,pct:n<100?0:Math.floor(lo/n*100),avg:Math.round(sum/Math.max(1,n)*10)/10,top:Math.max(top,(k-n0)/4),h:g,me:bin(k),pass:pass==null?-1:pass};
 }
 async function mhResult(id){
-  const t=mhMine(id),e=mhEv(id),n=e.n;if(!t||!t.done)return;mhAsking=true;let d=null;
-  if(MC.demo){const h=Array(5*n+1).fill(0),mean=.44*n*4+n,sd=.17*n*4;let a=0;for(let k=0;k<h.length;k++)a+=h[k]=Math.round(52480*Math.exp(-.5*((k-mean)/sd)**2)/(sd*2.5066));h[4*t.c-t.w+n]++;d={h,pass:Math.round(a*.46)}}
+  const t=mhMine(id),e=mhEv(id),n=e.n,mine=t&&t.done;if(!mine&&!mhNeedTop(id))return;mhAsking=true;let d=null;
+  if(MC.demo){const h=Array(5*n+1).fill(0),mean=.44*n*4+n,sd=.17*n*4;let a=0;for(let k=0;k<h.length;k++)a+=h[k]=Math.round(52480*Math.exp(-.5*((k-mean)/sd)**2)/(sd*2.5066));if(mine)h[4*t.c-t.w+n]++;d={h,pass:Math.round(a*.46)};d.top=[];for(let k=h.length-1;k>=0&&d.top.length<3;k--)for(let i=0;i<h[k]&&d.top.length<3;i++)d.top.push([k,["રાહુલ પટેલ (નમૂનો)","મીરા શાહ (નમૂનો)","વિજય ઠાકોર (નમૂનો)"][d.top.length],"x"+k+i])}
   else{await new Promise(r=>setTimeout(r,Math.random()*12000));try{const r=await mhFetch("/result?id="+id);if(r.ok)d=await r.json()}catch(x){}}
-  if(d&&Array.isArray(d.h)&&d.h.length===5*n+1){t.r=mhRank(d.h,t,n,d.pass);save()}else await new Promise(r=>setTimeout(r,Math.min(300,10*2**mhTry++)*1e3));
+  if(d&&Array.isArray(d.h)&&d.h.length===5*n+1){if(mine)t.r=mhRank(d.h,t,n,d.pass);mhState().tp={id,l:mhTopOf(d,n)};save()}else await new Promise(r=>setTimeout(r,Math.min(300,10*2**mhTry++)*1e3));
   mhAsking=false;mhTick();
 }
 async function mhReview(id){
@@ -1668,12 +1690,12 @@ async function mhReview(id){
   Q={id:"maha-"+id,seen:true,title:e.title,qs,ans:mhMine(id).ans||[],mode:"test",neg:NEG,total:e.min*60,back:"maha",i:0};finish();
 }
 $("maha").addEventListener("click",ev=>{const b=ev.target.closest("[data-a]");if(!b)return;const a=b.dataset.a,k=b.dataset.k;
-  if(a==="start")mhStart();if(a==="prac")mkStart(mhId());if(a==="rev")mhReview(k);
+  if(a==="start")mhStart();if(a==="name")nmOpen(false);if(a==="prac")mkStart(mhId());if(a==="rev")mhReview(k);
   if(a==="share"){const x=mhMine(k),r=x.r,e=mhEv(k);waShare("🏆 *"+e.title+"*"+(MC.demo?" (નમૂનો)":"")+"\nમારા ગુણ: *"+fmt(x.c-x.w*NEG)+"/"+e.n+"*\nગુજરાતમાં મારો રેન્ક: *"+mhNum(r.rank)+"* ("+mhNum(r.n)+" વિદ્યાર્થીઓમાંથી)"+(r.pct?"\nહું "+r.pct+"% વિદ્યાર્થીઓથી આગળ છું.":"")+"\nઆવી ટેસ્ટ Free માં આપો Current With Kishan Sir app માં:")}
   if(a==="demo")mhPreview(k)
 });
 /* private preview only: jump to a moment of the test */
-async function mhPreview(k){MC.dk=k;mhDemo=0;const id=mhId(),e=mhEv(id),m=mhState(),at={pre:-10e3,live:5e3,wait:(e.min+3)*MIN,done:(e.res+1)*MIN}[k];if(k)mhDemo=e.s+at-Date.now();if(!k||k==="pre"||k==="live")delete m.t[id];
+async function mhPreview(k){MC.dk=k;mhDemo=0;const id=mhId(),e=mhEv(id),m=mhState(),at={pre:-10e3,live:5e3,wait:(e.min+3)*MIN,done:(e.res+1)*MIN}[k];if(k)mhDemo=e.s+at-Date.now();if(!k||k==="pre"||k==="live")delete m.t[id];if(k!=="done")delete m.tp;
     if((k==="wait"||k==="done")&&!(m.t[id]&&(m.t[id].done||m.t[id].ans.some(v=>v!=null)))){const qs=await mhLoad(id)||[],l=S.history.length;mhDone(id,qs,qs.map((q,i)=>i%7===5?null:i%4===3?(q.answer+1)%4:q.answer));S.history.length=l;m.t[id].sent=1}
   save();if(!Q&&view()==="maha"){renderMaha();window.scrollTo(0,0)}}
 
