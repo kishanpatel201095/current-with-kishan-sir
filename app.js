@@ -1012,6 +1012,7 @@ function runTimer(){
 const grpHtml=g=>`<p>${esc(g[0])}</p>${g[1]||""}`; // passage or table that belongs to several questions
 const answered=i=>Q.ans[i]!==undefined&&Q.ans[i]!==null;
 const state=(q,a)=>a===q.answer?1:(typeof a==="number"&&a>=0&&a<NA?-1:0); // a cleared answer is null: not attempted, no negative mark
+function quitAsk(c){const b=$("quitBtn");b.dataset.c=c;b.lastElementChild.textContent=c?"ખાતરી છે? ફરી દબાવો":"બહાર નીકળો"} // the first press only asks
 function renderQ(){
   const q=Q.qs[Q.i],n=Q.qs.length,test=Q.mode==="test";
   $("qn").textContent=Q.title+" · પ્રશ્ન "+(Q.i+1)+" / "+n;
@@ -1024,7 +1025,7 @@ function renderQ(){
   $("ring").hidden=!test||Q.free;
   $("tNote").hidden=!test||!(Q.free||!Q.neg);$("tNote").textContent=[Q.free?"ટાઇમર બંધ":"",Q.neg?"":"નેગેટિવ માર્ક બંધ"].filter(Boolean).join(" · ")+" (Settings પ્રમાણે)";
   $("pal").hidden=$("prevBtn").hidden=$("subBtn").hidden=!test;$("palN").hidden=true;
-  $("subBtn").textContent="ટેસ્ટ સબમિટ કરો";$("subBtn").dataset.c="";
+  $("subBtn").textContent="ટેસ્ટ સબમિટ કરો";$("subBtn").dataset.c="";quitAsk("");
   if(test){
     $("prevBtn").disabled=Q.i===0;
     $("nextBtn").hidden=Q.i===n-1;$("nextBtn").textContent="આગળ";
@@ -1199,7 +1200,7 @@ onBtn("pal",b=>{Q.i=+b.dataset.i;renderQ();snap()});
 $("prevBtn").addEventListener("click",()=>{if(Q.i>0){Q.i--;renderQ();snap()}});
 $("nextBtn").addEventListener("click",()=>{if(Q.i<Q.qs.length-1){Q.i++;renderQ();snap();window.scrollTo(0,0)}else finish()});
 $("subBtn").addEventListener("click",()=>{const b=$("subBtn");if(b.dataset.c!=="1"){const r=Q.qs.filter((_,i)=>!answered(i)).length;b.dataset.c="1";b.textContent=(r?r+" પ્રશ્નમાં કોઈ વિકલ્પ પસંદ નથી. ":"")+"ખાતરી છે? ફરી દબાવો";return}finish()});
-$("quitBtn").addEventListener("click",()=>go(Q?Q.back:"home"));
+$("quitBtn").addEventListener("click",()=>{if($("quitBtn").dataset.c!=="1")return quitAsk("1");go(Q?Q.back:"home")});
 $("homeBtn").addEventListener("click",()=>{go(Q?Q.back:"home");if(revDue)reviewSoon(900)});
 $("againBtn").addEventListener("click",()=>{const c=Q;start({id:c.id,title:c.title,qs:c.id==="rev"?Object.values(S.wrong):c.qs,mode:c.mode,total:c.total,back:c.back,...(c.mk?{mk:c.mk,name:c.name,parts:c.parts,pass:c.pass}:{})});if(!Q||Q.done)go(c.back)});
 $("shareBtn").addEventListener("click",async()=>{
