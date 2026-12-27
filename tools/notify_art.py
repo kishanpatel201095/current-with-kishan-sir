@@ -67,10 +67,18 @@ def body(s):
         c = [("boy", dict(pose="point")), ("girl", dict(pose="cheer", say="wow")), ("lion", dict(pose="thumb", mood="wink")), ("owl", dict(pose="point"))][n % 4]
         rows = "".join(f'<li><i>{i + 1}</i><span><b class="fs">{e(a)}</b><small>{e(b)}</small></span>' + (f'<em>{e(v)}</em>' if v else "") + "</li>" for i, (a, b, v) in enumerate(s["list"]))
         return page("game", who(c, "", 812) + T(1130, 520, .72, 6, P.bag()) + T(850, 168, .62, -12, P.horn()), say(772, 410, 38, f'<ol class="jb">{rows}</ol>', "no") + go)
+    if t == "result":
+        step = lambda x, y, w, c, d, k: f'<path d="M{x} {y}h{w}v{620 - y}h{-w}z" fill="{c}"/><path d="M{x} {y}h{w}l-14 -20h{28 - w}z" fill="{d}"/><text x="{x + w / 2}" y="{y + 84}" text-anchor="middle" font-family="HV" font-weight="700" font-size="78" fill="#fff">{k}</text>'
+        on = lambda c, x, y, z: f'<svg x="{x}" y="{y}" width="{400 * z:.0f}" height="{452 * z:.0f}" viewBox="0 0 400 452">{toon.WHO[c[0]](**c[1])}</svg>'
+        top = ["lion", "girl", "boy"][n // 7 % 3:] + ["lion", "girl", "boy"][:n // 7 % 3]
+        art = (on((top[1], dict(pose="thumb", mood="happy")), 700, 232, .42) + on((top[2], dict(pose="", mood="open", look=(-2, -8))), 1034, 268, .42)
+               + step(706, 424, 156, "#94a3b8", "#cbd5e1", 2) + step(1030, 460, 156, "#b45309", "#d97706", 3) + on((top[0], dict(pose="cheer", mood="happy")), 848, 104, .52) + step(856, 340, 180, "#eab308", "#fde047", 1)
+               + T(1108, 196, .8, 10, P.trophy()) + T(760, 170, .7, -14, P.star()) + T(830, 90, .5, 10, P.star()))
+        return page("game", art, say(604, 356, 70, f'<h2 class="fs" style="line-height:1.2">{e(s["q"])}</h2><p style="font-size:44px;line-height:1.3;font-weight:700;margin-top:12px;color:#dc2626">{e(s["sub"])}</p><p style="font-size:32px;line-height:1.4;font-weight:700;color:#4b5280">{e(s["sub2"])}</p>', "no") + go)
     if t == "live":
-        c = [("girl", dict(pose="cheer", say="wow")), ("boy", dict(pose="cheer")), ("lion", dict(pose="cheer"))][n % 3]
+        c = [("girl", dict(pose="cheer", say="wow")), ("boy", dict(pose="cheer")), ("lion", dict(pose="cheer"))][(n + bool(s.get("scene"))) % 3]
         dot = '<g transform="translate(700 452)"><circle r="17" fill="#fff"/><circle r="10" fill="#dc2626"/></g>' if s["tag"].startswith("LIVE") else ""
-        return page("last" if dot else "night", who(c, "", 800, 148) + T(742, 500, .42, -6, P.clock("grin")),
+        return page(s.get("scene") or ("last" if dot else "night"), who(c, "", 800, 148) + T(742, 500, .42, -6, P.clock("grin")),
                     say(700, 372, 80, f'<h2 class="fs" style="line-height:1.2">{e(s["q"])}</h2><p style="font-size:52px;line-height:1.3;font-weight:700;margin-top:12px;color:#dc2626">{e(s["sub"])}</p><p style="font-size:34px;line-height:1.4;font-weight:700;color:#4b5280">{e(s["sub2"])}</p>') + go)
     if t == "week":
         hold = ("boy", dict(pose="hold", mood="happy")) if n // 7 % 2 else ("girl", dict(pose="hold", mood="happy"))

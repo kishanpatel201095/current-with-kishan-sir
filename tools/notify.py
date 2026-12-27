@@ -9,7 +9,8 @@
 11:00 jobs     new recruitment: the last day of a big one, else the day's new ones, else a new call letter / result / answer key, else one closing soon, else the day's test
 17:00 game     a GK puzzle from the game zone; opening it asks the same puzzle in the app
 21:00 night    something to try: a quick quiz of 10 questions from one subject, the day's test, or a mock test (left out while a live test is running)
-10 minutes before every live test of maha/config.json: "it starts in 10 minutes"
+A day with a live test (maha/config.json): at 11:00 "tonight at 9", 10 minutes before the start "it starts in 10 minutes", and a minute after the result opens "your rank is here".
+A big recruitment that closes tomorrow then goes out at 17:00 in place of the game.
 
 n/plan.json holds the day's messages, the puzzle, the quiz and the week's stories. The app reads it when a notification is opened
 (links #puzzle, #daytest, #week, #quiz; app version 1.0 accepts only links of letters). Pictures stay in n/ for a few days.
@@ -28,6 +29,7 @@ AT = {"morning": (7, 0), "jobs": (11, 0), "game": (17, 0), "night": (21, 0)}
 # Which run looks after the reminders of live tests: (from, to) as minutes of the day. The extra run "live" only fills the long gap of the afternoon.
 WATCH = {"morning": (385, 625), "jobs": (625, 840), "live": (840, 985), "game": (985, 1225), "night": (1225, 1440)}
 LIVE_MIN = 10        # minutes before the start of a live test
+RES_MIN = 1          # minutes after its result opens
 LEAD_MIN = 14        # the plan is built and put online this many minutes before the time
 KEEP_DAYS = 4
 GU_MONTH = ["જાન્યુઆરી", "ફેબ્રુઆરી", "માર્ચ", "એપ્રિલ", "મે", "જૂન", "જુલાઈ", "ઓગસ્ટ", "સપ્ટેમ્બર", "ઓક્ટોબર", "નવેમ્બર", "ડિસેમ્બર"]
@@ -285,6 +287,31 @@ def live(t, ev):
             {"type": "live", "tag": "LIVE મોક ટેસ્ટ", "go": "તૈયાર છું", "q": name, "sub": f"{clock(t)} વાગ્યે શરૂ", "sub2": f"{ev.get('n', '')} પ્રશ્ન · {ev['min']} મિનિટ · Free"})
 
 
+def tonight(t, ev):
+    name = " ".join(str(ev["title"]).split())
+    when = ("આજે " + clock(t)).replace("આજે સવારે", "આજે")
+    return ({"topic": "test", "link": "#maha", "title": cut(f"🔔 {when} વાગ્યે LIVE: {name}", 75), "body": f"આખું ગુજરાત એકસાથે આપશે. {ev.get('n', '')} પ્રશ્ન, {ev['min']} મિનિટ, Free. જાણો ગુજરાતમાં તમારો રેન્ક."},
+            {"type": "live", "tag": "આજે LIVE મોક ટેસ્ટ", "go": "વિગત જુઓ", "q": name, "sub": f"{when} વાગ્યે", "sub2": f"{ev.get('n', '')} પ્રશ્ન · {ev['min']} મિનિટ · Free", "scene": "morning"})
+
+
+def result(t, ev):
+    """For everybody, so without the names of the first three: they are shown only inside the app."""
+    name = " ".join(str(ev["title"]).split())
+    return ({"topic": "test", "link": "#maha", "title": cut(f"🏆 પરિણામ આવી ગયું: {name}", 70), "body": "ગુજરાતમાં તમારો રેન્ક કેટલો? પહેલા 3 કોણ? જવાબ અને સમજૂતી પણ જુઓ.",
+             "at": (t + datetime.timedelta(minutes=int(ev["res"]) + RES_MIN)).isoformat(), "ttl": 32400},
+            {"type": "result", "tag": name, "go": "રેન્ક જુઓ", "q": "પરિણામ આવી ગયું!", "sub": "તમારો રેન્ક કેટલો?", "sub2": "પહેલા 3 કોણ છે તે પણ જુઓ"})
+
+
+def extras(today):
+    """What belongs to the live tests of the day: [(name, letter of the picture, time, message and picture)]"""
+    out = []
+    for k, (t, ev) in enumerate(live_tests(today)):
+        out.append((f"live{k}", f"l{k}", live(t, ev)))
+        if ev.get("res") and (t + datetime.timedelta(minutes=int(ev["res"]) + RES_MIN)).date() == today:
+            out.append((f"result{k}", f"r{k}", result(t, ev)))
+    return [(a, b, datetime.datetime.fromisoformat(x[0]["at"]), x) for a, b, x in out]
+
+
 def night(today, n, asked=""):
     at = datetime.datetime.combine(today, datetime.time(*AT["night"]), IST)
     if any(t <= at < t + datetime.timedelta(minutes=int(ev.get("res") or ev["min"])) for t, ev in live_tests(today)):
@@ -310,6 +337,11 @@ def plan(today, out=None):
     m = morning(today, n)
     asked = m[1].get("answer", "") if m else ""
     j, g, e = jobs(today, n, asked), game(today, n), night(today, n, asked)
+    soon = [x for x in live_tests(today) if x[0].hour * 60 + x[0].minute >= 690]
+    if soon:
+        if j[1]["type"] == "last":
+            g = (j[0], j[1], g[2])                            # it closes tomorrow: it takes the place of the game
+        j = tonight(*soon[0])
     if j[1]["type"] == "test" and e and e[0]["link"] == "#daytest":
         e = quiz(today, n) or e                               # never the same test twice a day
     p = {"date": today.isoformat(), "ca": bool(m), "msg": {}, "puzzle": g[2], "week": week_items(today) if today.weekday() == 6 else []}
@@ -318,7 +350,7 @@ def plan(today, out=None):
             p["testq"] = x[1]["n"]
     if e and len(e) > 2:
         p["quiz"] = {"date": today.isoformat(), **e[2]}
-    slots = [("morning", "m", m), ("jobs", "j", j), ("game", "g", g), ("night", "n", e)] + [(f"live{k}", f"l{k}", live(*x)) for k, x in enumerate(live_tests(today))]
+    slots = [("morning", "m", m), ("jobs", "j", j), ("game", "g", g), ("night", "n", e)] + [(a, b, x) for a, b, _, x in extras(today)]
     for slot, letter, x in slots:
         if not x:
             continue
@@ -330,7 +362,7 @@ def plan(today, out=None):
         except Exception as err:   # noqa: BLE001  the message matters more than its picture
             print(slot, "no picture:", err)
         p["msg"][slot] = msg
-    if p["msg"].get("game", {}).get("image"):
+    if p["msg"].get("game", {}).get("image") and p["msg"]["game"]["link"] == "#puzzle":
         p["puzzle"]["img"] = p["msg"]["game"]["image"]
     with open(os.path.join(out, "plan.json"), "w", encoding="utf-8") as f:
         json.dump(p, f, ensure_ascii=False, separators=(",", ":"))
@@ -417,8 +449,8 @@ def ready(today):
     """The day's plan, built and put online when it is not there yet."""
     git("pull", "--ff-only", "origin", "main", check=False)
     p = load("n/plan.json") or {}
-    want = [ev["title"] and (t - datetime.timedelta(minutes=LIVE_MIN)).isoformat() for t, ev in live_tests(today)]
-    have = [m.get("at") for k, m in p.get("msg", {}).items() if k.startswith("live")]
+    want = [x[0]["at"] for _, _, _, x in extras(today)]
+    have = [m["at"] for m in p.get("msg", {}).values() if m.get("at")]
     if p.get("date") != today.isoformat() or not p.get("ca") or "jobs" not in p.get("msg", {}) or want != have:
         p = plan(today)
         put_online(today)
@@ -435,10 +467,10 @@ def run(slot):
         if now > at[slot] + datetime.timedelta(hours=3):
             print(f"{slot}: too late for today, not sent")
             del at[slot]
-    for k, (t, _) in enumerate(live_tests(today)):
-        t -= datetime.timedelta(minutes=LIVE_MIN)
-        if WATCH[slot][0] <= t.hour * 60 + t.minute < WATCH[slot][1] and now < t + datetime.timedelta(minutes=LIVE_MIN - 2):
-            at[f"live{k}"] = t
+    for name, _, t, _ in extras(today):
+        late = LIVE_MIN - 2 if name.startswith("live") else 90
+        if WATCH[slot][0] <= t.hour * 60 + t.minute < WATCH[slot][1] and now < t + datetime.timedelta(minutes=late):
+            at[name] = t
     for name, t in sorted(at.items(), key=lambda x: x[1]):
         wait(t - datetime.timedelta(minutes=LEAD_MIN))
         p = ready(today)
