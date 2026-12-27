@@ -557,7 +557,7 @@ function renderTest(){
   const g=mkTabs();$("tSoon").hidden=!!g.length;$("tMock").hidden=!g.length;if(!g.length)return;
   mkTab=Math.min(mkTab,g.length-1);
   $("tTabs").innerHTML=g.map((x,i)=>`<button class="chip" role="tab" data-i="${i}" aria-pressed="${i===mkTab}">${esc(x.name)}</button>`).join("");
-  $("tList").innerHTML=(MC.demo?`<div class="mhd"><b>ખાનગી preview: કયો સમય જોવો છે?</b><div>${[["","અત્યારે"],["sat","હોમ: શનિવાર સવારે"],["on","હોમ: ટેસ્ટ ચાલુ"],["done","પરિણામ પછી"]].map(([k,n])=>`<button data-demo="${k}" aria-pressed="${(MC.dk||"")===k}">${n}</button>`).join("")}</div></div>`:"")+(g[mkTab].papers.length?mkGroup(g[mkTab]):g[mkTab].tests.map(mkCard).reverse().join(""));
+  $("tList").innerHTML=(MC.demo?`<div class="mhd"><b>ખાનગી preview: કયો સમય જોવો છે?</b><div>${[["","અત્યારે"],["sat","હોમ: શનિવાર સવારે"],["on","હોમ: ટેસ્ટ ચાલુ"],["done","પરિણામ પછી"]].map(([k,n])=>`<button data-demo="${k}" aria-pressed="${(MC.dk||"")===k}">${n}</button>`).join("")}</div></div>`:"")+(g[mkTab].papers.length||g[mkTab].subs.length?mkGroup(g[mkTab]):g[mkTab].tests.map(mkCard).reverse().join(""));
   mhTickSoon();
 }
 async function mkStart(id,fresh){
