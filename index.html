@@ -31,7 +31,7 @@ button:disabled{opacity:.5;cursor:default}
 .go:active:not(:disabled){box-shadow:0 1px 0 #c85400}
 .ghost,.ghost:active:not(:disabled){background:var(--card);color:var(--ink);border:1.5px solid var(--line);box-shadow:0 3px 0 var(--line)}
 .alt,.alt:active:not(:disabled){background:rgba(255,255,255,.16);border:1.5px solid rgba(255,255,255,.35);color:#fff;box-shadow:none}
-.chip,.seg button,.bm,.quit,.pal button,.ud button{box-shadow:none!important}
+.chip,.seg button,.bm,.pal button,.ud button{box-shadow:none!important}
 :focus-visible{outline:3px solid var(--saf);outline-offset:2px}
 input,select,textarea{font-size:16px;min-height:48px;border:1.5px solid var(--line);border-radius:14px;padding:8px 12px;background:var(--card);width:100%}
 main{padding-bottom:124px;scroll-margin-top:96px}
@@ -825,7 +825,8 @@ main{zoom:var(--z,1)}:root[data-text=s]{--z:.92}:root[data-text=l]{--z:1.17}@med
 .pal button{min-height:44px;width:44px;padding:0;border-radius:12px;background:var(--soft);color:var(--ink)}
 .pal .done{background:var(--sec);color:#fff}.pal .skip{background:var(--tint);color:var(--acc)}.pal .cur{outline:3px solid var(--saf)}
 #subBtn{width:100%;margin-top:14px}
-.quit,.quit:active:not(:disabled){background:transparent;color:var(--mute);min-height:44px;padding:6px 0;margin-top:6px;font-weight:400}
+.quit,.quit:active:not(:disabled){background:linear-gradient(135deg,#f4511e,#c4161c);color:#fff;font-weight:700;font-size:17px;min-height:56px;padding:6px 24px 6px 12px;box-shadow:0 4px 0 #8c0d12,0 10px 18px rgba(196,22,28,.22)}
+.quit{display:flex;width:max-content;margin:26px auto 8px}.quit:active:not(:disabled){box-shadow:0 1px 0 #8c0d12}.quit svg{width:44px;height:44px;margin-right:10px;flex:none}
 </style>
 <main id="run" hidden><div class="wrap"><p class="tnote" id="tNote" hidden></p>
   <div class="top">
@@ -842,7 +843,7 @@ main{zoom:var(--z,1)}:root[data-text=s]{--z:.92}:root[data-text=l]{--z:1.17}@med
   <p class="small" id="palN" style="margin:18px 0 0" hidden></p>
   <div class="pal" id="pal" hidden></div>
   <button id="subBtn" hidden>ટેસ્ટ સબમિટ કરો</button>
-  <button class="quit" id="quitBtn">છોડી દો</button>
+  <button class="quit" id="quitBtn"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M5 5h24v38H5z" fill="#7a0c10"/><path d="M8 8h18v32H8z" fill="#ffe9b8"/><path d="M8 40l18-9v9z" fill="#ffc94d"/><path d="M5 5l14 5v35L5 43z" fill="#ffb020"/><path d="M8 13l8 2.6v9L8 23z" fill="#e88a00"/><path d="M8 27l8 1.2v9.3L8 37z" fill="#e88a00"/><circle cx="16.6" cy="26.6" r="1.7" fill="#7a0c10"/><path d="M23 21h11v-7l12 11-12 11v-7H23z" fill="#fff" stroke="#c4161c" stroke-width="2" stroke-linejoin="round"/></svg>બહાર નીકળો</button>
 </div></main>
 
 <!-- RESULT -->
