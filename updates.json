@@ -1,6 +1,21 @@
 {
- "updated": "2026-12-26",
+ "updated": "2026-12-27",
  "items": [
+  {
+   "id": "2026/12/gsssb-group-b-mains-exam-schedule-2025",
+   "kind": "call",
+   "scope": "gujarat",
+   "org": "ગુજરાત ગૌણ સેવા પસંદગી મંડળ (GSSSB)",
+   "title": "CCE ગ્રુપ-B મુખ્ય પરીક્ષા (વર્ગ-3)",
+   "tag": "પરીક્ષા તારીખ",
+   "adv": "378/202526",
+   "exam": "31 જાન્યુઆરી 2027 (CBRT)",
+   "info": "પરીક્ષા 200 ગુણની અને 2 કલાકની છે. કોલ લેટરની તારીખ હજી જાહેર થઈ નથી.",
+   "date": "2027-01-31",
+   "dateLbl": "સંભવિત પરીક્ષા",
+   "posted": "2026-12-26",
+   "official": "https://gsssb.gujarat.gov.in"
+  },
   {
    "id": "2026/12/tet-3-2026-notification-gujarat-state-examination-board",
    "kind": "call",
