@@ -1319,7 +1319,7 @@ const splashEnd=f=>window.tkSplashDone||!$("splash")?f():window.addEventListener
 const mhNaam=x=>String(x||"").replace(/[^A-Za-z.\u0900-\u0963\u0970-\u097f\u0a81-\u0ae3\u0af9-\u0aff\u200c\u200d ]+/g," ").replace(/ +/g," ").trim().slice(0,30).trim(),mhNameOk=x=>(x.match(/[A-Za-z\u0904-\u0939\u0a85-\u0ab9]/g)||[]).length>1;
 if(S.me&&!(typeof S.me==="object"&&mhNameOk(str(S.me.n))&&DIST[S.me.d]))delete S.me;
 let nmBy=null,meBusy=false;
-function nmOpen(){const m=S.me;nmBy=document.activeElement;$("nmX").hidden=!m;$("nmI").hidden=!!m;$("nmH").textContent=m?"નામ અને જિલ્લો બદલો":"સ્વાગત છે!";$("nmS").hidden=!!m;$("nmOk").textContent=m?"સાચવો":"આગળ વધો";
+function nmOpen(){const m=S.me;nmBy=document.activeElement;$("nmX").hidden=!m;$("nmH").textContent=m?"નામ અને જિલ્લો બદલો":"સ્વાગત છે!";$("nmS").hidden=!!m;$("nmOk").textContent=m?"સાચવો":"આગળ વધો";
   $("nmD").innerHTML='<option value="">જિલ્લો પસંદ કરો</option>'+DIST.map((x,i)=>i?`<option value="${i}">${x}</option>`:"").join("")+`<option value="0">${DIST[0]}</option>`;
   $("nmT").value=m?m.n:"";$("nmD").value=m?m.d:"";$("nmM").textContent="";$("nmF").hidden=false}
 function nmClose(){if($("nmF").hidden||!S.me)return;$("nmF").hidden=true;popAt=Date.now();if(nmBy)try{nmBy.focus({preventScroll:true})}catch(e){}}
