@@ -484,14 +484,12 @@ const M_TX={"ગુજરાતી વ્યાકરણ":"ક","અંગ્ર
 const mIcon=s=>`<span class="mi">${M_IC[s]?`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${M_IC[s]}"/></svg>`:`<b>${esc(M_TX[s]||s.slice(0,1))}</b>`}</span>`;
 const mCls=s=>"g"+((M_GRP.findIndex(g=>g[1].includes(s))+1)||4);
 const mBest=()=>{const m={};for(const x of S.history)if(x.mode==="test"&&/^(subtest|topic)-/.test(x.set||""))m[x.set]=Math.max(m[x.set]??-99,x.score);return m};
-const mTot=s=>Math.max(cache("_mn")?.[s]||0,new Set(subAll(s).map(setOf)).size);
 function renderMcq(){
   loadPacks();$("mHome").hidden=mOpen;$("mOne").hidden=!mOpen;const best=mBest();if(mOpen)return renderSub(best);
   const dd=caDates().filter(d=>dayTest(d).length).slice(0,1);$("mDayBox").hidden=!dd.length;
   $("mDay").innerHTML=dd.map(d=>{const h=dayDone(d),best=h.length?Math.max(...h.map(x=>x.score)):null,p=pDate(d);
     return`<div class="tst day"><i>${p.getDate()}<small>${esc(p.toLocaleDateString("gu-IN",{month:"short"}))}</small></i><div><b>${esc(dayName(d))}</b><span class="small">${dayInfo(d)}${best!==null?` · <span class="best">શ્રેષ્ઠ ${fmt(best)}/${dayTest(d).length}</span>`:""}</span></div><button class="go" data-d="${d}">${h.length?"ફરી આપો":"ટેસ્ટ આપો"}</button></div>`}).join("");
-  const known=M_GRP.flatMap(g=>g[1]),more=TK.subjects.filter(s=>!known.includes(s)),tile=s=>{const n=mTot(s),k=Object.keys(best).filter(x=>x.startsWith("subtest-"+s+"|")||x.startsWith("topic-"+s+"|")).length;
-    return`<button class="ms" data-s="${esc(s)}">${mIcon(s)}<b>${esc(s)}</b><span class="mp">${k?`<u><i style="width:${Math.min(100,k/Math.max(1,n)*100)}%"></i></u>${k}/${n} આપી`:tpInfo(s)?`${n} ટેસ્ટ · ટોપિક વાઇઝ`:n>1?`${n} ટેસ્ટ · ${mhNum(n*25)} પ્રશ્ન`:"25 પ્રશ્નની ટેસ્ટ"}</span></button>`};
+  const known=M_GRP.flatMap(g=>g[1]),more=TK.subjects.filter(s=>!known.includes(s)),tile=s=>`<button class="ms" data-s="${esc(s)}">${mIcon(s)}<b>${esc(s)}</b></button>`;
   $("mGrid").innerHTML=[...M_GRP.map(g=>[g[0],g[1].filter(s=>TK.subjects.includes(s))]),["બીજા વિષય",more]].filter(g=>g[1].length).map((g,i)=>`<section class="g${i%4+1}"><h2 class="mg">${g[0]}</h2><div class="mgr">${g[1].map(tile).join("")}</div></section>`).join("");
   const hs=S.history.filter(x=>x.mode==="test"&&/^(subtest-|topic-|daily-|maha-|mock$)/.test(x.set||"")).slice(-6).reverse();
   $("mHist").innerHTML=hs.length?hs.map(x=>`<div class="sb th"><span>${esc(x.set==="mock"?"મિશ્ર વિષય":x.set.startsWith("maha-")?x.name||"મહા ટેસ્ટ":x.set.startsWith("daily-")?gDate(x.set.slice(6)).replace(",","")+" · Current Affairs":x.set.replace(/^(subtest|topic)-/,"").replace("|"," · "))}<small>${esc(new Date(x.at).toLocaleDateString("gu-IN",{day:"numeric",month:"short"}))}</small></span><div class="bar"><i style="width:${Math.max(0,x.score/x.total*100)}%"></i></div><b>${fmt(x.score)}/${x.total}</b></div>`).join(""):'<p class="small">હજુ કોઈ ટેસ્ટ આપ્યો નથી. ઉપર વિષય પસંદ કરીને પહેલો ટેસ્ટ આપો.</p>';
