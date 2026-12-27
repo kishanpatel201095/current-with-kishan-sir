@@ -426,7 +426,7 @@ header .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
 .mhl{margin:12px 0 0;padding:0;list-style:none;display:grid;gap:10px}.mhl li{position:relative;padding-inline-start:30px;font-size:16px;line-height:1.5}.mhl li::before{content:"";position:absolute;left:2px;top:4px;width:18px;height:18px;border-radius:50%;background:light-dark(#e0e7ff,#273a8a)}.mhl li::after{content:"";position:absolute;left:8.500px;top:7.500px;width:4px;height:8px;border:solid light-dark(#3730a3,#c7d2fe);border-width:0 2.200px 2.200px 0;transform:rotate(42deg)}
 .mhb{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px;align-items:end;height:120px;margin-top:14px}.mhb i{display:block;border-radius:6px 6px 0 0;background:light-dark(#c7d2fe,#31418f);min-height:3px}.mhb i.me{background:#f59a1c}.mhx{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);border-top:1.5px solid var(--line);padding-top:4px}
 .mhq{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.mhq:last-child{border:0}.mhq>div{flex:1;min-width:0}.mhq b{font-size:17px}.mhq span{display:block;font-size:14.5px;line-height:1.4;color:var(--mute)}.mhq i{flex:none;font-style:normal;font-weight:700;font-size:15px;padding:4px 12px;border-radius:99px}.mhq .y{background:light-dark(#dcfce7,#12351f);color:light-dark(#166534,#86efac)}.mhq .n{background:light-dark(#fee2e2,#3d1717);color:light-dark(#991b1b,#fca5a5)}
-.mhn1{display:flex;align-items:center;gap:12px;margin-top:14px;padding:12px 14px}.mhn1>div{flex:1;min-width:0}.mhn1 span{display:block;font-size:14px;line-height:1.4;color:var(--mute)}.mhn1 b{display:block;font-size:19px;line-height:1.35;overflow-wrap:anywhere}.mhn1 .ghost{flex:none;margin:0;width:auto;min-height:46px;padding:6px 16px;font-size:16px}
+.sbox .mhn1{margin-top:8px}.mhn1{display:flex;align-items:center;gap:12px;margin-top:14px;padding:12px 14px}.mhn1>div{flex:1;min-width:0}.mhn1 span{display:block;font-size:14px;line-height:1.4;color:var(--mute)}.mhn1 b{display:block;font-size:19px;line-height:1.35;overflow-wrap:anywhere}.mhn1 .ghost{flex:none;margin:0;width:auto;min-height:46px;padding:6px 16px;font-size:16px}
 .mh3{display:grid;gap:6px;margin-top:12px}.mh3>div{display:flex;align-items:center;gap:10px;padding:7px 12px 7px 8px;border-radius:14px;background:#fff;color:#17204f;border:1.5px solid #e3d3a4}.mh3 .me{border-color:#16a34a;box-shadow:0 0 0 1.5px #16a34a}
 .mh3 i{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;font-style:normal;font-weight:700;font-size:19px;line-height:1;color:#4a3200;background:linear-gradient(145deg,#ffe58a,#e8a90c);box-shadow:inset 0 0 0 2px #fff8}.mh3 .r2 i{color:#2b3340;background:linear-gradient(145deg,#f1f4f8,#a9b4c2)}.mh3 .r3 i{color:#fff;background:linear-gradient(145deg,#e0a06a,#a2592a)}
 .mh3 b{flex:1;min-width:0;font-size:17.5px;line-height:1.35;overflow-wrap:anywhere}.mh3 b small{font-size:14px;font-weight:600;color:#5a6286}.mh3 em{font-style:normal;font-size:13px;font-weight:700;padding:1px 9px;border-radius:99px;background:#16a34a;color:#fff;white-space:nowrap}.mh3>div>span{flex:none;font-size:17px;font-weight:700;text-align:right;color:#17204f}.mh3>div>span small{font-size:12.5px;font-weight:600;margin-left:4px;color:#5a6286}
@@ -614,8 +614,9 @@ main{zoom:var(--z,1)}:root[data-text=s]{--z:.92}:root[data-text=l]{--z:1.17}@med
 .tnote{margin:12px 0 0;padding:8px 14px;border-radius:12px;background:var(--tint);color:var(--acc);font-weight:600;font-size:14.500px}.tnote[hidden]{display:none}
 </style>
 <main id="settings" hidden>
-  <section class="band" style="--g1:#1e293b;--g2:#475569"><div class="wrap"><h1>Settings</h1><p>એપ તમારી રીતે ગોઠવો. બધું તમારા ફોનમાં જ સચવાય છે.</p></div></section>
+  <section class="band" style="--g1:#1e293b;--g2:#475569"><div class="wrap"><h1>Settings</h1><p>એપ તમારી રીતે ગોઠવો.</p></div></section>
   <div class="wrap">
+    <section class="sbox" id="sMe" hidden></section>
     <section class="sbox"><h2>દેખાવ</h2>
       <span class="lb" id="lbT">Light કે Dark mode</span><div class="seg" id="sTheme" role="group" aria-labelledby="lbT"><button data-v="">ફોન પ્રમાણે</button><button data-v="light">Light</button><button data-v="dark">Dark</button></div>
       <span class="lb" id="lbZ">અક્ષરનું માપ</span><div class="seg" id="sText" role="group" aria-labelledby="lbZ"><button data-v="s" style="font-size:15px">નાના</button><button data-v="" style="font-size:17px">મધ્યમ</button><button data-v="l" style="font-size:20px">મોટા</button></div>
@@ -930,6 +931,7 @@ nav a[aria-current]::before{content:"";position:absolute;inset:0;border-radius:1
 #erK{display:flex;flex-wrap:wrap;gap:8px}#erK button{min-height:44px;padding:6px 14px;border-radius:99px;font-size:15px;font-weight:600;background:transparent;border:1.5px solid var(--line);color:inherit;box-shadow:none}
 #erK button[aria-pressed=true]{background:#2f47e6;border-color:#2f47e6;color:#fff}
 #erT{width:100%;box-sizing:border-box;min-height:92px;padding:10px 12px;border-radius:14px;border:1.5px solid var(--line);background:transparent;color:inherit;font:inherit;font-size:16px;resize:vertical}
+#nmF .er-c{gap:8px}#nmF label{margin-top:6px}#nmF h3{font-size:25px}#nmS{margin:0;font-size:16px;line-height:1.5;color:var(--mute)}#nmI{width:72px;height:72px;border-radius:50%;border:3px solid #ff8a00}#nmF select{appearance:auto}#nmF .go{margin-top:8px}#nmF .small a{color:var(--blue);font-weight:600}
 #erM,#nmM{margin:0;font-weight:600;font-size:15px;line-height:1.45;color:light-dark(#b83a0a,#fdba74)}#erM:empty,#nmM:empty{display:none}.er-c>.small{margin:0}
 .rp{border:1.5px solid var(--line);border-inline-start:6px solid #f59e0b;border-radius:18px;padding:12px 14px;margin-top:10px}.rp.fixed{border-inline-start-color:#16a34a}.rp.right{border-inline-start-color:#2f63f0}
 .rp b{display:block;font-size:16.5px;line-height:1.4}.rp p{margin:6px 0 0;font-size:15.5px;line-height:1.5}.rph{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:6px}.rph span{font-weight:700;font-size:14.5px;border-radius:99px;padding:2px 12px;background:light-dark(#fef3c7,#4a3208);color:light-dark(#7c4a03,#fde68a)}.rph small{color:var(--mute);font-size:13px}
@@ -1006,11 +1008,14 @@ nav a[aria-current]::before{content:"";position:absolute;inset:0;border-radius:1
 </div></div>
 <div id="nmF" hidden><div class="er-c" role="dialog" aria-modal="true" aria-labelledby="nmH">
   <button class="er-x" id="nmX" aria-label="બંધ કરો">×</button>
-  <h3 id="nmH">તમારું નામ</h3>
-  <input type="text" id="nmT" maxlength="30" autocomplete="name" aria-labelledby="nmH" placeholder="દા.ત. રાહુલ પટેલ">
+  <img id="nmI" src="logo-192.png" alt="" width="72" height="72">
+  <h3 id="nmH">સ્વાગત છે!</h3>
+  <p id="nmS">એપ શરૂ કરતાં પહેલાં નામ અને જિલ્લો લખો. આ એક જ વાર પૂછાશે.</p>
+  <label for="nmT">તમારું નામ</label><input type="text" id="nmT" maxlength="30" autocomplete="name" enterkeyhint="done" placeholder="દા.ત. રાહુલ પટેલ">
+  <label for="nmD">તમારો જિલ્લો</label><select id="nmD"></select>
   <p id="nmM" role="alert"></p>
-  <p class="small">તમે પહેલા 3 રેન્કમાં આવો તો <b>આ નામ બધાના ફોનમાં દેખાશે</b>. નામ લખવું ફરજિયાત નથી. મોબાઇલ નંબર ન લખો.</p>
-  <button class="go" id="nmOk">ટેસ્ટ શરૂ કરો</button><button class="ghost" id="nmNo">નામ વગર ટેસ્ટ આપો</button>
+  <button class="go" id="nmOk">આગળ વધો</button>
+  <p class="small">LIVE ટેસ્ટમાં પહેલા 3 રેન્કમાં આવો તો <b>તમારું નામ બધાને દેખાશે</b>. જિલ્લો કોઈને દેખાતો નથી. <a href="privacy.html">Privacy Policy</a></p>
 </div></div>
 <div id="repF" hidden><div class="er-c" role="dialog" aria-modal="true" aria-labelledby="rpH">
   <button class="er-x" id="rpX" aria-label="બંધ કરો">×</button>

@@ -1309,7 +1309,32 @@ $("popGo").addEventListener("click",()=>{const a=popAct;if(!popForce)closePop();
 $("popX").addEventListener("click",closePop);$("popLater").addEventListener("click",closePop);
 $("pop").addEventListener("click",e=>{if(e.target===$("pop")&&!popForce)closePop()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!popForce)closePop()});
-const afterSplash=f=>window.tkSplashDone||!$("splash")?f():window.addEventListener("tk-splash-done",f,{once:true});
+/* ---------- who is learning here: name and district, asked once before the app opens, kept on the phone as S.me = {n, d: number in DIST, id, s: when the server got it} ----------
+   The server keeps them so that the students of each district can be counted; its id is another random number than the one of the marks, so marks are never tied to it.
+   The name goes along with the marks of a common test for ranks 1 to 3. Everything that opens by itself (pop-ups, a test from a notification) waits for it: afterSplash, meDo.
+   ?nm=off in the address opens the app without it: only for checking the site. DIST has the same order as in the server: never change it, only add at the end. */
+const DIST="ગુજરાત બહાર|અમદાવાદ|અમરેલી|અરવલ્લી|આણંદ|કચ્છ|ખેડા|ગાંધીનગર|ગીર સોમનાથ|છોટાઉદેપુર|જામનગર|જૂનાગઢ|ડાંગ|તાપી|દાહોદ|દેવભૂમિ દ્વારકા|નર્મદા|નવસારી|પંચમહાલ|પાટણ|પોરબંદર|બનાસકાંઠા|બોટાદ|ભરૂચ|ભાવનગર|મહીસાગર|મહેસાણા|મોરબી|રાજકોટ|વડોદરા|વલસાડ|વાવ-થરાદ|સાબરકાંઠા|સુરત|સુરેન્દ્રનગર".split("|");
+const meOff=/[?&]nm=off(&|$)/.test(location.search),meW=[],meDo=f=>S.me||meOff?f():meW.push(f);
+const splashEnd=f=>window.tkSplashDone||!$("splash")?f():window.addEventListener("tk-splash-done",f,{once:true}),afterSplash=f=>splashEnd(()=>meDo(f));
+const mhNaam=x=>String(x||"").replace(/[^A-Za-z.\u0900-\u0963\u0970-\u097f\u0a81-\u0ae3\u0af9-\u0aff\u200c\u200d ]+/g," ").replace(/ +/g," ").trim().slice(0,30).trim(),mhNameOk=x=>(x.match(/[A-Za-z\u0904-\u0939\u0a85-\u0ab9]/g)||[]).length>1;
+if(S.me&&!(typeof S.me==="object"&&mhNameOk(str(S.me.n))&&DIST[S.me.d]))delete S.me;
+let nmBy=null,meBusy=false;
+function nmOpen(){const m=S.me;nmBy=document.activeElement;$("nmX").hidden=!m;$("nmI").hidden=!!m;$("nmH").textContent=m?"નામ અને જિલ્લો બદલો":"સ્વાગત છે!";$("nmS").hidden=!!m;$("nmOk").textContent=m?"સાચવો":"આગળ વધો";
+  $("nmD").innerHTML='<option value="">જિલ્લો પસંદ કરો</option>'+DIST.map((x,i)=>i?`<option value="${i}">${x}</option>`:"").join("")+`<option value="0">${DIST[0]}</option>`;
+  $("nmT").value=m?m.n:"";$("nmD").value=m?m.d:"";$("nmM").textContent="";$("nmF").hidden=false}
+function nmClose(){if($("nmF").hidden||!S.me)return;$("nmF").hidden=true;popAt=Date.now();if(nmBy)try{nmBy.focus({preventScroll:true})}catch(e){}}
+function nmSave(){const n=mhNaam($("nmT").value),d=$("nmD").value,ok=mhNameOk(n);
+  $("nmM").textContent=!ok?"તમારું નામ લખો (ફક્ત અક્ષર, નંબર નહીં).":d===""?"તમારો જિલ્લો પસંદ કરો.":"";if(!ok||d==="")return $(ok?"nmD":"nmT").focus();
+  S.me={n,d:+d,id:S.me?S.me.id:[...crypto.getRandomValues(new Uint8Array(12))].map(x=>x.toString(16).padStart(2,"0")).join("")};save();$("nmT").blur();nmClose();meSend();
+  if(view()==="maha"&&!Q)renderMaha();if(view()==="settings")renderSettings();setTimeout(()=>meW.splice(0).forEach(f=>f()),500)}
+function meAsk(){if(S.me||meOff)return;if(Q&&!Q.done)return void setTimeout(meAsk,1500);nmOpen()} // never in the middle of a test
+async function meSend(){ // again after every change and every 90 days: the server deletes whoever has not opened the app for a year
+  const m=S.me;if(!MC||MC.demo||!m||meBusy||m.s&&Date.now()-m.s<90*DAY)return;
+  meBusy=true;try{const r=await mhFetch("/join",{method:"POST",body:JSON.stringify({id:m.id,n:m.n,d:m.d})});if(r.ok&&S.me===m){m.s=Date.now();save()}}catch(e){}meBusy=false;if(S.me!==m)meSend()}
+const meRow=()=>S.me?`<div class="box mhn1"><div><span>તમારું નામ અને જિલ્લો</span><b>${esc(S.me.n)}, ${DIST[S.me.d]}</b></div><button class="ghost me">બદલો</button></div>`:"";
+$("nmOk").addEventListener("click",nmSave);$("nmX").addEventListener("click",nmClose);$("nmT").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("nmT").blur()}});
+$("nmF").addEventListener("click",e=>{if(e.target===$("nmF"))nmClose()});document.addEventListener("click",e=>{if(e.target.closest("button.me"))nmOpen()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")nmClose()});addEventListener("hashchange",nmClose);
 /* App versions with TKApp.checkUpdate (1.1 on) learn from the Play Store itself that a newer version is out; "update" in notice.json is needed only for version 1.0
    (and, for the later ones, only to change the words or to force an update). Asked once a day. */
 const APPJ=window.TKApp||null;
@@ -1450,6 +1475,7 @@ let sOwn=false;
 const setSeg=(id,v)=>{for(const b of $(id).children)b.setAttribute("aria-pressed",b.dataset.v===v)};
 const stored=k=>{try{return localStorage.getItem(k)||""}catch(e){return""}};
 function renderSettings(){
+  $("sMe").innerHTML=S.me?`<h2>મારી માહિતી</h2>${meRow()}`:"";$("sMe").hidden=!S.me;
   const P=S.plan,own=sOwn||(!!P.exam&&!EXAMS.includes(P.exam)),n=examLeft();
   setSeg("sTheme",stored("tk_theme"));setSeg("sText",stored("tk_text"));
   $("sExam").innerHTML=EXAMS.concat("બીજી").map((x,i)=>`<button data-i="${i}" aria-pressed="${i===EXAMS.length?own:!own&&x===P.exam}">${esc(x)}</button>`).join("");
@@ -1514,7 +1540,7 @@ function renderSocial(){
    All get the same questions at the same time; after the result time each one sees the rank in Gujarat.
    maha/config.json switches it on: {on, api and api2: addresses of the server, demo, events:[{id, title, sub: small line under the title, theme: "police" (constable) or "bus" (conductor) = its own colours and picture, start, min, res: minutes after the start when the result opens, n, parts:[{name,n,subs:[[name,n]]}], pass: % needed in every part, topics}]}.
    Nothing is shown while the file is missing, "on" is false, or there is neither a server nor "demo". demo = private preview: sample numbers, always labelled so.
-   The phone marks the test. It sends only the number of right and wrong answers of each part and a random number kept on the phone (so that one phone counts once), and the name if the student writes one: it is optional and shown to everybody only for ranks 1 to 3 (event.hide = [id] hides one). No number, no login.
+   The phone marks the test. It sends only the number of right and wrong answers of each part and a random number kept on the phone (so that one phone counts once), the name, shown to everybody only for ranks 1 to 3 (event.hide = [id] hides one), and the district, only counted. No mobile number, no login.
    Questions come early but locked (maha/<id>.json, made by tools/make_event.py); the server gives the key from the start. */
 let MC=null,mhOff=0,mhDemo=0,mhT=null,mhPh="",mhSending=false,mhAsking=false;const MQ={},MF={};
 const MIN=6e4,IST=330*MIN,DAY=864e5,mhNow=()=>Date.now()+mhOff+mhDemo,mhNum=n=>Number(n).toLocaleString("en-IN");
@@ -1526,7 +1552,6 @@ const mhId=()=>(MC.events.find(e=>mhNow()<mhEnd(e))||MC.events[MC.events.length-
 const mhOn=()=>!!MC,mhShow=()=>{if(!MC)return false;const e=mhEv(mhId()),t=mhNow();return t>=mhDay(e.s)+360*MIN&&t<mhEnd(e)};
 let mhLateAt=0;
 /* ranks 1 to 3 with names, the same on every phone: tp = {id, l: [[rank, students with these marks, marks, [[name, id]]]]} */
-const mhNaam=x=>String(x||"").replace(/[^A-Za-z.\u0900-\u0963\u0970-\u097f\u0a81-\u0ae3\u0af9-\u0aff\u200c\u200d ]+/g," ").replace(/ +/g," ").trim().slice(0,30).trim(),mhNameOk=x=>(x.match(/[A-Za-z\u0904-\u0939\u0a85-\u0ab9]/g)||[]).length>1;
 const mhTop3=id=>{const t=mhState().tp;return t&&t.id===id?t.l:null};
 const mhNeedTop=id=>!mhTop3(id)&&(mhShow()||view()==="maha")&&mhNow()<mhEv(id).s+30*DAY;
 function mhTopOf(d,n){const l=[];if(!Array.isArray(d.top)||!d.top.length)return l;for(let k=d.h.length-1,up=0;k>=0&&up<3;k--)if(d.h[k]){l.push([up+1,d.h[k],(k-n)/4,d.top.filter(x=>x[0]===k).map(x=>[str(x[1]),str(x[2])])]);up+=d.h[k]}return l}
@@ -1553,7 +1578,7 @@ async function mhBoot(){
   c.papers=(Array.isArray(c.mocks)?c.mocks:[]).flatMap(g=>Array.isArray(g.papers)?g.papers:[]).filter(e=>e.id&&e.n>0&&e.min>0);for(const e of c.papers){e.s=0;e.parts=Array.isArray(e.parts)?e.parts:[]}
   // the phone's clock may be wrong: the web server's clock decides
   if(c.demo!==true)try{const r=await fetch(BASE()+"maha/config.json?t="+Date.now(),{method:"HEAD",cache:"no-store"}),d=Date.parse(r.headers.get("date")||"");if(d&&Math.abs(d-Date.now())>15e3)mhOff=d-Date.now()}catch(e){}
-  MC=c;repOn();mhState();mhTick();clearInterval(mhT);mhT=setInterval(mhTick,1000);if(!Q&&/^(home|maha|test)$/.test(view()))RENDER[view()]();
+  MC=c;repOn();meSend();mhState();mhTick();clearInterval(mhT);mhT=setInterval(mhTick,1000);if(!Q&&/^(home|maha|test)$/.test(view()))RENDER[view()]();
 }
 function mhTick(){
   if(!mhOn())return;const id=mhId(),p=mhPhase(id),t=mhMine(id),k=id+p+mhShow()+(t?[t.done,t.sent,!!t.r].join():"")+!!mhTop3(id);
@@ -1602,10 +1627,10 @@ function renderMaha(){
   if(p==="done"&&t&&t.done)b+=mhRes(id);
   if(p==="done"&&!(t&&t.done))b+='<button class="go" data-a="prac" style="margin-top:16px">પ્રેક્ટિસ માટે આ ટેસ્ટ આપો</button><p class="small" style="text-align:center">પ્રેક્ટિસમાં રેન્ક આવતો નથી.</p>';
   if((p==="live"||p==="wait")&&t&&t.done)b+=`<p class="note">${t.sent===1?"તમારા ગુણ મોકલાઈ ગયા છે.":t.sent===-1?"તમારા ગુણ સમયસર મોકલી શકાયા નથી.":"તમારા ગુણ મોકલાઈ રહ્યા છે. ઇન્ટરનેટ ચાલુ રાખો."} સાચા જવાબ પણ પરિણામ સાથે દેખાશે.</p>`;
-  if(p==="pre"||p==="live"&&!(t&&t.done))b+=mhNameRow()+`<div class="mhg"><div><b>${e.n}</b><span>પ્રશ્ન</span></div><div><b>${e.min}</b><span>મિનિટ</span></div><div><b>+1</b><span>સાચો જવાબ</span></div><div><b>−0.25</b><span>ખોટો જવાબ</span></div></div>
+  if(p==="pre"||p==="live"&&!(t&&t.done))b+=meRow()+`<div class="mhg"><div><b>${e.n}</b><span>પ્રશ્ન</span></div><div><b>${e.min}</b><span>મિનિટ</span></div><div><b>+1</b><span>સાચો જવાબ</span></div><div><b>−0.25</b><span>ખોટો જવાબ</span></div></div>
     <h2>કેવી રીતે આપવી?</h2><ul class="mhl"><li>${mhWeek(e)}ે ${mhAt(e,0)} વાગ્યે એપ ખોલો અને "ટેસ્ટ શરૂ કરો" દબાવો.</li><li>ટેસ્ટ બધા માટે ${mhAt(e,e.min)} વાગ્યે પૂરી થશે. મોડા આવશો તો ઓછો સમય મળશે.</li><li>એપ બંધ થઈ જાય તો ચિંતા નહીં, જવાબ સચવાયેલા રહે છે. ફરી ખોલીને "ટેસ્ટ ચાલુ રાખો" દબાવો.</li><li>${mhAt(e,e.res)} વાગ્યે ગુજરાતમાં તમારો રેન્ક, સાચા જવાબ અને સમજૂતી દેખાશે.</li><li>પહેલા 3 રેન્કવાળાનાં નામ બધાના ફોનમાં દેખાશે.</li><li>એક ફોનથી એક જ વાર ટેસ્ટ આપી શકાશે. સરખા ગુણવાળાનો રેન્ક સરખો ગણાશે.</li></ul>
     <h2>શું પૂછાશે?</h2><div class="box">${e.parts.map(q=>`<div class="mhq"><div><b>${esc(q.name)} · ${q.n} ગુણ</b>${(q.subs||[]).map(([n,k])=>`<span>${esc(n)}: ${k} પ્રશ્ન</span>`).join("")}</div></div>`).join("")}${e.topics?esc(e.topics):""}${e.pass&&e.parts.length?`<p class="small" style="margin:8px 0 0">દરેક Part માં ઓછામાં ઓછા ${e.pass}% ગુણ જરૂરી: ${e.parts.map(q=>esc(q.name)+" માં "+fmt(mhNeed(e,q))).join(", ")}.</p>`:""}</div>
-    <p class="small" style="margin-top:14px">આ પ્રેક્ટિસ માટેની ટેસ્ટ છે, સત્તાવાર પરીક્ષા નથી. મોબાઇલ નંબર કે login માંગતા નથી. રેન્ક એપમાં ટેસ્ટ આપનાર વિદ્યાર્થીઓમાં ગણાય છે. ફક્ત સાચા-ખોટા જવાબની સંખ્યા, ફોનમાં બનેલો એક random નંબર અને તમે લખ્યું હોય તો નામ મોકલાય છે. નામ પહેલા 3 રેન્ક બતાવવા માટે જ વપરાય છે.</p>`;
+    <p class="small" style="margin-top:14px">આ પ્રેક્ટિસ માટેની ટેસ્ટ છે, સત્તાવાર પરીક્ષા નથી. મોબાઇલ નંબર કે login માંગતા નથી. રેન્ક એપમાં ટેસ્ટ આપનાર વિદ્યાર્થીઓમાં ગણાય છે. ફક્ત સાચા-ખોટા જવાબની સંખ્યા, ફોનમાં બનેલો એક random નંબર, તમારું નામ અને જિલ્લો મોકલાય છે. નામ પહેલા 3 રેન્ક બતાવવા માટે જ વપરાય છે.</p>`;
   if(p!=="done"&&old)b+=`<h2>${esc(mhEv(old).title)}: તમારું પરિણામ</h2><section class="mhc"><span class="mhk">ગુજરાતમાં તમારો રેન્ક</span><div class="mhr"><b>${mhNum(mhMine(old).r.rank)}</b><span>${mhNum(mhMine(old).r.n)} વિદ્યાર્થીઓમાંથી</span></div>${mhMine(old).r.pct?`<span class="mhp">તમે ${mhMine(old).r.pct}% વિદ્યાર્થીઓથી આગળ</span>`:""}</section><div class="row"><button class="ghost" data-a="rev" data-k="${old}">જવાબ અને સમજૂતી</button></div>`;
   $("mhBody").innerHTML=b;mhTickSoon();if(p==="pre"&&mhTo(id,p)<20*MIN)mhFile(id); // the locked file comes before the crowd
 }
@@ -1627,20 +1652,9 @@ async function mhLoad(id){
   if(!L||!Array.isArray(L.q)||L.q.length!==mhEv(id).n)return null;const g=L.g||{};
   return MQ[id]=L.q.map(q=>({sub:str(q[4]),q:str(q[0]),options:q[1].map(str),answer:+q[2],exp:str(q[3]),...(q[5]&&g[q[5]]?{grp:g[q[5]]}:{})}));
 }
-/* ---------- the name for ranks 1 to 3: written before the test, optional, kept on the phone ---------- */
-let nmGo=false,nmBy=null;
-const mhNameRow=()=>{const n=mhState().nm;return`<div class="box mhn1"><div><span>${n?"તમારું નામ":"પહેલા 3 રેન્કમાં આવો તો નામ બધાના ફોનમાં દેખાશે."}</span><b>${n?esc(n):"તમારું નામ લખો"}</b></div><button class="ghost" data-a="name">${n?"બદલો":"નામ લખો"}</button></div>`};
-function nmOpen(go){nmGo=go;nmBy=document.activeElement;$("nmT").value=mhState().nm||"";$("nmM").textContent="";$("nmOk").textContent=go?"ટેસ્ટ શરૂ કરો":"સાચવો";$("nmNo").textContent=go?"નામ વગર ટેસ્ટ આપો":"નામ કાઢી નાખો";$("nmNo").hidden=!go&&!mhState().nm;$("nmF").hidden=false;$("nmT").focus()}
-function nmClose(){if($("nmF").hidden)return;$("nmF").hidden=true;if(nmBy)try{nmBy.focus({preventScroll:true})}catch(e){}}
-function nmSave(no){const n=no?"":mhNaam($("nmT").value);if(!no&&!mhNameOk(n)){$("nmM").textContent="તમારું નામ લખો (ફક્ત અક્ષર, નંબર નહીં).";return $("nmT").focus()}
-  mhState().nm=n;save();nmClose();if(view()==="maha"&&!Q)renderMaha();if(nmGo)mhStart(true)}
-$("nmOk").addEventListener("click",()=>nmSave());$("nmNo").addEventListener("click",()=>nmSave(1));$("nmX").addEventListener("click",nmClose);
-$("nmT").addEventListener("keydown",e=>{if(e.key==="Enter")nmSave()});$("nmF").addEventListener("click",e=>{if(e.target===$("nmF"))nmClose()});
-document.addEventListener("keydown",e=>{if(e.key==="Escape")nmClose()});addEventListener("hashchange",nmClose);
 let mhBusy=false;
-async function mhStart(named){
+async function mhStart(){
   if(mhBusy)return;const id=mhId(),e=mhEv(id);if(mhPhase(id)!=="live"||(mhMine(id)||{}).done)return renderMaha();
-  if(!named&&!mhMine(id)&&!mhState().nm)return nmOpen(true);
   mhBusy=true;const w=setTimeout(()=>toast("પ્રશ્નો ખૂલી રહ્યા છે…"),700),qs=await mhLoad(id);clearTimeout(w);mhBusy=false;
   if(Q||view()!=="maha")return;if(!qs)return toast("પ્રશ્નો ખૂલ્યા નહીં. ઇન્ટરનેટ ચાલુ કરીને ફરી દબાવો.");
   if(mhPhase(id)!=="live")return renderMaha();
@@ -1661,7 +1675,7 @@ async function mhSweep(id){const t=mhMine(id);t.busy=1;const qs=await mhLoad(id)
 /* ---------- the server ---------- */
 /* api: on the app's own address. api2: the server's other address, tried when the first one cannot be reached or is not working */
 const mhFetch=async(p,o)=>{let r=null;try{r=await fetch(MC.api+p,o)}catch(e){}if((!r||r.status>=404&&r.status!==410)&&MC.api2)r=await fetch(MC.api2+p,o);if(!r)throw 0;return r};
-const mhBody=(id,t)=>JSON.stringify({id,u:mhState().u,p:t.p,m:mhState().nm||undefined});
+const mhBody=(id,t)=>JSON.stringify({id,u:mhState().u,p:t.p,...(S.me?{m:S.me.n,d:S.me.d}:{})});
 let mhWaitTo=0,mhTry=0;
 async function mhSend(id){
   const t=mhMine(id),e=mhEv(id);if(mhSending||t.sent)return;
@@ -1690,7 +1704,7 @@ async function mhReview(id){
   Q={id:"maha-"+id,seen:true,title:e.title,qs,ans:mhMine(id).ans||[],mode:"test",neg:NEG,total:e.min*60,back:"maha",i:0};finish();
 }
 $("maha").addEventListener("click",ev=>{const b=ev.target.closest("[data-a]");if(!b)return;const a=b.dataset.a,k=b.dataset.k;
-  if(a==="start")mhStart();if(a==="name")nmOpen(false);if(a==="prac")mkStart(mhId());if(a==="rev")mhReview(k);
+  if(a==="start")mhStart();if(a==="prac")mkStart(mhId());if(a==="rev")mhReview(k);
   if(a==="share"){const x=mhMine(k),r=x.r,e=mhEv(k);waShare("🏆 *"+e.title+"*"+(MC.demo?" (નમૂનો)":"")+"\nમારા ગુણ: *"+fmt(x.c-x.w*NEG)+"/"+e.n+"*\nગુજરાતમાં મારો રેન્ક: *"+mhNum(r.rank)+"* ("+mhNum(r.n)+" વિદ્યાર્થીઓમાંથી)"+(r.pct?"\nહું "+r.pct+"% વિદ્યાર્થીઓથી આગળ છું.":"")+"\nઆવી ટેસ્ટ Free માં આપો Current With Kishan Sir app માં:")}
   if(a==="demo")mhPreview(k)
 });
@@ -1705,7 +1719,8 @@ function boot(d){
   if(d&&d.Q&&!d.Q.done&&d.Q.qs){Q=d.Q;show("run");runTimer();if(Q&&!Q.done)renderQ()}else show(view());
   if(!Q)deepLink();
   const gc=chRead(new URLSearchParams(location.search).get("g"));
-  if(gc&&!Q){try{history.replaceState(null,"",location.pathname+"#games")}catch(e){}show("games");gPanel("g6Box");g6={k:"ch",st:"wait"};gDraw();chPlay(gc.seed,gc.score)}
+  splashEnd(meAsk);
+  if(gc&&!Q)meDo(()=>{if(Q)return;try{history.replaceState(null,"",location.pathname+"#games")}catch(e){}show("games");gPanel("g6Box");g6={k:"ch",st:"wait"};gDraw();chPlay(gc.seed,gc.score)});
   loadOnline();checkNotice();mhBoot();
   if(navigator.onLine===false)setTimeout(()=>toast("ઇન્ટરનેટ નથી. છેલ્લે આવેલી માહિતી દેખાશે."),2600);
 }
