@@ -1,6 +1,6 @@
 {
 const $=id=>document.getElementById(id);
-const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const dkey=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const today=()=>dkey(new Date());
 const addDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return dkey(d)};
@@ -51,7 +51,7 @@ function norm(d){
 
 /* ---------- online content: current affairs, jobs, PDFs ---------- */
 const BASE=()=>TK.CONTENT_URL?TK.CONTENT_URL.replace(/\/$/,"")+"/":"";
-const str=x=>String(x??"").trim();
+const str=x=>String(x==null?"":x).trim();
 async function getJSON(path){try{const r=await fetch(BASE()+path,{cache:"no-store"});if(!r.ok)return null;return await r.json()}catch(e){return null}}
 const UPD_KIND={call:["કોલ લેટર","world"],result:["રિઝલ્ટ","gujarat"],key:["આન્સર કી","india"]};
 let UPD=cache("_upd")||{updated:"",items:[]};
@@ -149,7 +149,7 @@ function show(v){
 }
 function go(v){clearInterval(timer);Q=null;snap();if(view()===v)show(v);else location.hash=v}
 addEventListener("hashchange",()=>{clearInterval(timer);Q=null;snap();show(view())});
-function snap(){window.claude?.hot?.snapshot?.(()=>({Q}))}
+function snap(){const h=(window.claude||{}).hot;if(h&&h.snapshot)h.snapshot(()=>({Q}))}
 
 /* ---------- opened from a notification ----------
    #puzzle: the afternoon's puzzle · #daytest: today's test · #week: Sunday's 5 stories. App version 1.0 passes on only links made of letters.
@@ -468,7 +468,7 @@ async function loadMore(s,j){
   if(mxBusy===k)mxBusy="";if(m.size)MPACK[k]=[...m].map(([name,qs])=>({name,qs,id:"subtest-"+s+"|"+name}));else mxFail=Date.now();
   if(mOpen&&mSub===s&&!Q&&view()==="mcq")renderMcq();
 }
-const tpInfo=s=>{const t=cache("_mt")?.[s];return t&&t.n?t:null};
+const tpInfo=s=>{const t=(cache("_mt")||{})[s];return t&&t.n?t:null};
 async function loadTopics(s){
   const t=tpInfo(s);if(!t||TPACK[s]||tpBusy===s||Date.now()-tpFail<3e4)return;tpBusy=s;
   const d=await getJSON(t.f),g=(d&&Array.isArray(d.groups)?d.groups:[]).map(g=>({name:str(g.name),tests:(Array.isArray(g.topics)?g.topics:[]).map(x=>({name:str(x.name),id:"topic-"+s+"|"+str(x.name),qs:normPack({tests:[x]},s)})).filter(x=>x.name&&x.qs.length)})).filter(g=>g.tests.length);
@@ -483,7 +483,7 @@ const M_IC={"બંધારણ":"M12 4v16M8 20h8M5 7h14M5 7l-2.700 6.300a2.800 
 const M_TX={"ગુજરાતી વ્યાકરણ":"ક","અંગ્રેજી વ્યાકરણ":"A","અર્થતંત્ર":"₹"};
 const mIcon=s=>`<span class="mi">${M_IC[s]?`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${M_IC[s]}"/></svg>`:`<b>${esc(M_TX[s]||s.slice(0,1))}</b>`}</span>`;
 const mCls=s=>"g"+((M_GRP.findIndex(g=>g[1].includes(s))+1)||4);
-const mBest=()=>{const m={};for(const x of S.history)if(x.mode==="test"&&/^(subtest|topic)-/.test(x.set||""))m[x.set]=Math.max(m[x.set]??-99,x.score);return m};
+const mBest=()=>{const m={};for(const x of S.history)if(x.mode==="test"&&/^(subtest|topic)-/.test(x.set||""))m[x.set]=Math.max(x.set in m?m[x.set]:-99,x.score);return m};
 function renderMcq(){
   loadPacks();$("mHome").hidden=mOpen;$("mOne").hidden=!mOpen;const best=mBest();if(mOpen)return renderSub(best);
   const dd=caDates().filter(d=>dayTest(d).length).slice(0,1);$("mDayBox").hidden=!dd.length;
@@ -529,7 +529,7 @@ let mTop=0;
 let mkTab=0,mkBusy=false;
 const mkTabs=()=>mhOn()?(Array.isArray(MC.mocks)?MC.mocks:[]).map(g=>({name:str(g.name),tests:(Array.isArray(g.tests)?g.tests:[]).filter(id=>MC.events.some(e=>e.id===id)),papers:MC.papers.filter(e=>(g.papers||[]).includes(e)),subs:g.subs||[],live:str(g.live)||"LIVE મોક ટેસ્ટ"})).filter(g=>g.name&&(g.tests.length||g.papers.length)):[];
 const mkHalf=id=>{const m=(S.mock||{})[id];return m&&Array.isArray(m.ans)&&m.ans.some(v=>v!=null)?m:null};
-const mkKeep=()=>{S.mock=S.mock||{};S.mock[Q.mk]={ans:Q.ans.map(v=>v??null),left:Q.free?0:Math.max(60,left)};save()};
+const mkKeep=()=>{S.mock=S.mock||{};S.mock[Q.mk]={ans:Q.ans.map(v=>v==null?null:v),left:Q.free?0:Math.max(60,left)};save()};
 function mkCard(id){
   const e=mhEv(id);if(mhPhase(id)!=="done")return id===mhId()?`<a class="mhc ${mhSkin(id)}" href="#maha">${mhMap}${mhCard(id,true)}</a>`:"";
   const h=S.history.filter(x=>x.mode==="test"&&x.set==="maha-"+id),half=mkHalf(id),t=mhMine(id),n=half?half.ans.filter(v=>v!=null).length:0;
@@ -1046,7 +1046,7 @@ function reveal(k,fresh){
   const q=Q.qs[Q.i],st=state(q,k);
   [...$("opts").children].forEach((b,j)=>{b.disabled=true;if(j===q.answer)b.classList.add("ok");else if(j===k)b.classList.add(k===NA?"sel":"bad")});
   if(fresh){mark(q,st);save()}
-  $("exp").innerHTML=`<h3 class="${st===1?"ok-t":st===-1?"bad-t":""}">${st===1?"સાચો જવાબ! +1":st===-1?"ખોટો જવાબ −"+(Q.neg??NEG):"પ્રયત્ન નથી કર્યો · 0 ગુણ"}</h3><div>${esc(q.exp)}</div>${q.gk?`<div class="gk"><b>Static GK:</b> ${esc(q.gk)}</div>`:""}`;
+  $("exp").innerHTML=`<h3 class="${st===1?"ok-t":st===-1?"bad-t":""}">${st===1?"સાચો જવાબ! +1":st===-1?"ખોટો જવાબ −"+(Q.neg==null?NEG:Q.neg):"પ્રયત્ન નથી કર્યો · 0 ગુણ"}</h3><div>${esc(q.exp)}</div>${q.gk?`<div class="gk"><b>Static GK:</b> ${esc(q.gk)}</div>`:""}`;
   $("exp").hidden=false;$("nextBtn").hidden=false;
   $("nextBtn").textContent=Q.i===Q.qs.length-1?"પરિણામ જુઓ":"આગળનો પ્રશ્ન";
 }
@@ -1054,7 +1054,7 @@ function finish(){
   clearInterval(timer);
   if(Q.maha)return mhDone(Q.maha,Q.qs,Q.ans,true);
   const n=Q.qs.length,st=Q.qs.map((q,i)=>state(q,Q.ans[i]));if(Q.mk&&S.mock)delete S.mock[Q.mk];
-  const ok=st.filter(x=>x===1).length,bad=st.filter(x=>x===-1).length,skip=n-ok-bad,neg=Q.neg??NEG,score=Math.round((ok-neg*bad)*100)/100;
+  const ok=st.filter(x=>x===1).length,bad=st.filter(x=>x===-1).length,skip=n-ok-bad,neg=Q.neg==null?NEG:Q.neg,score=Math.round((ok-neg*bad)*100)/100;
   if(Q.mode==="test")Q.qs.forEach((q,i)=>mark(q,st[i]));
   if(Q.id!=="rev"&&!Q.seen){S.history.push({set:Q.id,...(Q.name?{name:Q.name}:{}),mode:Q.mode,score,ok,total:n,at:Date.now()});if(!S.days.includes(today()))S.days.push(today())}
   save();
@@ -1207,7 +1207,7 @@ $("shareBtn").addEventListener("click",async()=>{
 
 /* PDF download: inside Claude the file is saved through the downloads capability; on normal hosting the link itself downloads. */
 let DL=null,toastT=null;
-try{window.claude?.use?.("downloads").then(d=>{DL=d}).catch(()=>{})}catch(e){}
+try{if(window.claude&&window.claude.use)window.claude.use("downloads").then(d=>{DL=d}).catch(()=>{})}catch(e){}
 /* ---------- report a mistake: no name, number or mail. The report goes to the app's own server; every morning it is checked, and the answer comes back in replies.json {id:{s:"fixed"|"right",a}} ---------- */
 const ERR_K={mcq:["સાચો જવાબ ખોટો છે","પ્રશ્ન કે વિકલ્પમાં ભૂલ","સમજૂતી ખોટી છે","જોડણીની ભૂલ","બીજી ભૂલ"],job:["તારીખ ખોટી છે","લાયકાત કે જગ્યા ખોટી","Link ખૂલતી નથી","જોડણીની ભૂલ","બીજી ભૂલ"],news:["માહિતી ખોટી છે","તારીખ કે આંકડો ખોટો","જોડણીની ભૂલ","બીજી ભૂલ"]};
 const ERR_TY=/thank\s*(you|u)|thanks?|thanku|thnx|thx|tnx|tq|aabhar|abhar|dhany?avaa?d|very|good|nice|great|best|super|awesome|excellent|wonderful|helpful|useful|love|like|app|application|sir|kishan|teaching|bhai|so|much|for|this|the|your|you|it|is|its|a|an|and|of|to|my|me|all|really|ok(ay)?|hi|hello|jai|jay|hind|saras|khub|mast|work|job|keep|up|god|bless|આભાર|ધન્યવાદ|થેન્કયુ|થેન્ક્યુ|થેન્ક્સ|થેંક્યુ|થેંક્સ|થેન્ક|થેંક|ખૂબ|ખુબ|સરસ|મસ્ત|સુંદર|ઉત્તમ|શ્રેષ્ઠ|જોરદાર|ઉપયોગી|મદદરૂપ|આપનો|તમારો|આપની|તમારી|બદલ|માટે|એપ્લિકેશન|એપ|સાહેબ|કિશન|સર|ભાઈ|નમસ્તે|જય|હિંદ|હિન્દ|યુ|યૂ|વેરી|ગુડ|નાઈસ|બેસ્ટ|ખરેખર|બહુ|ઘણો|આ|છે/;
@@ -1600,7 +1600,7 @@ function renderMaha(){
 }
 /* ---------- questions ---------- */
 const mhB=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-const mhFile=id=>MF[id]??=getJSON("maha/"+(MC.demo&&!MC.papers.some(e=>e.id===id)?"demo":id)+".json").then(f=>{if(!f)delete MF[id];return f});
+const mhFile=id=>MF[id]||(MF[id]=getJSON("maha/"+(MC.demo&&!MC.papers.some(e=>e.id===id)?"demo":id)+".json").then(f=>{if(!f)delete MF[id];return f}));
 async function mhLoad(id){
   if(MQ[id])return MQ[id];let L=null;
   if(!MC.demo)try{const k=JSON.parse(localStorage.getItem("tk_mq")||"null");if(k&&k.id===id)L=k.L}catch(e){} // opened once: a restart needs no internet
@@ -1626,10 +1626,10 @@ async function mhStart(){
   const next=qs.findIndex((_,i)=>t.ans[i]==null);
   start({id:"maha-"+id,maha:id,title:e.title,qs,mode:"test",total:e.min*60,parts:e.parts,back:"maha",ans:t.ans,i:t.ans.some(v=>v!=null)&&next>0?next:0,end:Date.now()+mhTo(id,"live")});
 }
-const mhKeep=()=>{const t=mhMine(Q.maha);if(t){t.ans=Q.ans.map(v=>v??null);save()}};
+const mhKeep=()=>{const t=mhMine(Q.maha);if(t){t.ans=Q.ans.map(v=>v==null?null:v);save()}};
 function mhDone(id,qs,ans,here){
   const e=mhEv(id),st=qs.map((q,i)=>state(q,ans[i])),t=mhMine(id)||(mhState().t[id]={}),cnt=a=>[a.filter(x=>x===1).length,a.filter(x=>x===-1).length];
-  t.ev=e;t.ans=[...ans].map(v=>v??null);[t.c,t.w]=cnt(st);let k=0;t.p=e.parts.length?e.parts.map(x=>cnt(st.slice(k,k+=x.n))):[[t.c,t.w]];
+  t.ev=e;t.ans=[...ans].map(v=>v==null?null:v);[t.c,t.w]=cnt(st);let k=0;t.p=e.parts.length?e.parts.map(x=>cnt(st.slice(k,k+=x.n))):[[t.c,t.w]];
   const sb={};qs.forEach((q,i)=>{const x=sb[q.sub]=sb[q.sub]||[q.sub,0,0];x[2]++;if(st[i]===1)x[1]++});t.sb=Object.values(sb);t.done=1;delete t.busy;
   t.late=mhTo(id,"live")<3000?1:0;S.history.push({set:"maha-"+id,name:e.title,mode:"test",score:t.c-t.w*NEG,ok:t.c,total:qs.length,at:Date.now()});if(!S.days.includes(today()))S.days.push(today());save();
   if(here){Q=null;go("maha")}
@@ -1654,7 +1654,7 @@ addEventListener("pagehide",()=>{if(!mhOn()||MC.demo)return;const id=mhId(),t=mh
 function mhRank(h,t,n0,pass){ // h[k]: how many students have k = 4 x marks + n0 points, so no index is below 0
   const k=4*t.c-t.w+n0;let n=0,up=0,lo=0,sum=0,top=0;const g=Array(10).fill(0),bin=i=>Math.min(9,Math.max(0,Math.floor((i-n0)/4/(n0/10))));
   h.forEach((v,i)=>{if(!v)return;n+=v;if(i>k)up+=v;if(i<k)lo+=v;sum+=v*(i-n0)/4;top=(i-n0)/4;g[bin(i)]+=v});if(t.sent!==1)n++;
-  return{n,rank:up+1,pct:n<100?0:Math.floor(lo/n*100),avg:Math.round(sum/Math.max(1,n)*10)/10,top:Math.max(top,(k-n0)/4),h:g,me:bin(k),pass:pass??-1};
+  return{n,rank:up+1,pct:n<100?0:Math.floor(lo/n*100),avg:Math.round(sum/Math.max(1,n)*10)/10,top:Math.max(top,(k-n0)/4),h:g,me:bin(k),pass:pass==null?-1:pass};
 }
 async function mhResult(id){
   const t=mhMine(id),e=mhEv(id),n=e.n;if(!t||!t.done)return;mhAsking=true;let d=null;
@@ -1687,5 +1687,5 @@ function boot(d){
   loadOnline();checkNotice();mhBoot();
   if(navigator.onLine===false)setTimeout(()=>toast("ઇન્ટરનેટ નથી. છેલ્લે આવેલી માહિતી દેખાશે."),2600);
 }
-window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+const hot=(window.claude||{}).hot||{};hot.ready?hot.ready(boot):boot(hot.data==null?{}:hot.data);
 }
