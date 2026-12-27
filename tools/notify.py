@@ -229,9 +229,9 @@ def plan(today, out=None):
     for slot, x in (("morning", m), ("afternoon", a), ("evening", e)):
         if not x:
             continue
-        msg, name = dict(x[0]), f"{today.isoformat()}-{slot[0]}.jpg"
+        msg, name = dict(x[0]), f"{today.isoformat()}-{slot[0]}.webp"
         try:
-            ok = draw(x[1], os.path.join(out, name))
+            ok = draw({**x[1], "day": n}, os.path.join(out, name))
             msg["image"] = "n/" + name
             print(slot, "picture", "ok" if ok else "TEXT TOO LONG", os.path.getsize(os.path.join(out, name)) // 1024, "KB")
         except Exception as err:   # noqa: BLE001  the message matters more than its picture
@@ -242,7 +242,7 @@ def plan(today, out=None):
     with open(os.path.join(out, "plan.json"), "w", encoding="utf-8") as f:
         json.dump(p, f, ensure_ascii=False, separators=(",", ":"))
     for f in os.listdir(out):
-        r = re.fullmatch(r"(\d{4}-\d{2}-\d{2})-[mae]\.jpg", f)
+        r = re.fullmatch(r"(\d{4}-\d{2}-\d{2})-[mae]\.(?:jpg|webp)", f)
         if r and r[1] < (today - datetime.timedelta(days=KEEP_DAYS)).isoformat():
             os.remove(os.path.join(out, f))
     return p

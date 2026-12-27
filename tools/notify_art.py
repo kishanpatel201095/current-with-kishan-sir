@@ -1,70 +1,92 @@
 #!/usr/bin/env python3
-"""Pictures for the three daily notifications (1200 x 600 JPEG, well under Google's 1 MB limit).
+"""Pictures for the three daily notifications (1200 x 600 WebP of about 50 KB; Google's limit is 1 MB).
 
-draw(spec, out.jpg) needs google-chrome, npm (for the Hind Vadodara font, see make_pdf.py) and Pillow.
-Only text, simple shapes and the app's own maps are drawn: never photos, logos or an answer to the question.
+draw(spec, out.webp) needs google-chrome, npm (for the Hind Vadodara font, see make_pdf.py) and Pillow.
+Cartoon scenes with the app's own characters (notify_toon.py), its logo and maps: never photos, other logos or an answer to the question.
+spec["day"] = number of the day: another character, scene and colour every day.
 """
 import html, os, shutil, subprocess, sys, tempfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from make_pdf import font_css
+import notify_toon as toon
 
 W, H = 1200, 600
 CSS = """*{box-sizing:border-box;margin:0}body{width:1200px;height:600px;overflow:hidden}
-.b{width:1200px;height:600px;position:relative;overflow:hidden;color:#fff;font-family:HV,sans-serif;padding:44px 54px;display:flex;flex-direction:column;align-items:flex-start}
-.k{display:inline-block;font-size:30px;line-height:1.35;font-weight:700;padding:7px 24px 4px;border-radius:99px;background:#ffc533;color:#3a2300;flex:none}
-.fit{flex:1;min-height:0;margin:14px 0;width:100%;display:flex;flex-direction:column;justify-content:center;position:relative}
-h2{font-weight:700;line-height:1.28}
-.go{display:inline-block;background:#fff;border-radius:20px;padding:12px 28px 7px;font-size:34px;line-height:1.35;font-weight:700;flex:none;position:relative}
-.foot{display:flex;width:100%;align-items:center;justify-content:space-between;flex:none}.foot span{font-size:28px;font-weight:600;opacity:.92}
-.m{background:radial-gradient(circle at 92% 0,#ffb02e55,transparent 42%),linear-gradient(135deg,#101c80,#2f47e6 65%,#0891b2)}.m .go{color:#101c80}
-.n{background:radial-gradient(circle at 0 100%,#34d39955,transparent 45%),linear-gradient(135deg,#064e3b,#0f766e 60%,#0ea5a0)}.n .go{color:#065f46}
-.e{background:radial-gradient(circle at 100% 0,#f9731655,transparent 42%),linear-gradient(135deg,#4c1d95,#7c3aed 60%,#c026d3)}.e .go{color:#5b21b6}
-.r{background:radial-gradient(circle at 100% 0,#fde04744,transparent 42%),linear-gradient(135deg,#7f1d1d,#dc2626 60%,#ea580c)}.r .go{color:#991b1b}
-.opt{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:24px;width:100%}.opt div{background:#ffffff22;border:2px solid #ffffff55;border-radius:20px;padding:13px 20px 9px;font-size:36px;line-height:1.3;font-weight:700;display:flex;gap:16px;align-items:center;min-width:0}
-.opt i{font-style:normal;width:46px;height:46px;border-radius:50%;background:#fff;color:#4c1d95;display:grid;place-items:center;font-size:27px;line-height:1;padding-top:3px;flex:none}.n .opt i{color:#065f46}
-ol{list-style:none;padding:0;display:grid;gap:14px;width:100%}li{display:flex;gap:18px;font-weight:600;line-height:1.35}li i{font-style:normal;flex:none;width:1.45em;height:1.45em;border-radius:50%;background:#ffc533;color:#3a2300;display:grid;place-items:center;font-weight:700;font-size:.86em;line-height:1;padding-top:.08em}
-.map{position:absolute;right:20px;top:20px;height:560px;width:620px}.map path{fill:#ffffff30;stroke:#d1fae5;stroke-width:1.2}.map .hot{fill:#ff3b30;stroke:#fff;stroke-width:2.4}
-.left{width:530px}.big{font-size:96px;line-height:1.25;font-weight:700}
-.sun{position:absolute;right:54px;top:36px}"""
-SUN = ('<svg class="sun" width="150" height="150" viewBox="0 0 100 100"><g stroke="#ffc533" stroke-width="6" stroke-linecap="round">'
-       + "".join(f'<path d="M50 6v11" transform="rotate({a} 50 50)"/>' for a in range(0, 360, 45)) + '</g><circle cx="50" cy="50" r="22" fill="#ffc533"/></svg>')
+.b{width:1200px;height:600px;position:relative;overflow:hidden;font-family:HV,sans-serif;color:#1b2150}.b>svg{position:absolute;inset:0;overflow:visible}
+.k{position:absolute;left:44px;top:26px;font-size:31px;line-height:1.35;font-weight:700;padding:9px 26px 5px;border-radius:99px;background:#fde047;color:#4a2500;border:5px solid #fff;box-shadow:0 5px 0 #0002;z-index:2}
+.u{position:absolute;left:44px;top:66px;background:#fff;border-radius:44px;padding:30px 36px 20px;box-shadow:0 10px 0 #0002;display:flex}
+.u::after{content:"";position:absolute;right:-50px;top:var(--ty,150px);border:28px solid transparent;border-left:52px solid #fff;border-right:0;transform:skewY(12deg)}
+.u.no::after{display:none}
+.fit{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:center;position:relative}
+h2{font-weight:700;line-height:1.28;color:#1b2150}
+.go{position:absolute;left:44px;bottom:26px;border-radius:99px;padding:13px 34px 7px;font-size:38px;line-height:1.35;font-weight:700;background:#dc2626;color:#fff;border:5px solid #fff;box-shadow:0 6px 0 #0003}
+.o{position:absolute;left:44px;bottom:30px;width:800px;display:grid;grid-template-columns:1fr 1fr;gap:14px}.o div{border-radius:26px;border:5px solid #fff;padding:11px 16px 7px 13px;font-size:35px;line-height:1.25;font-weight:700;color:#fff;display:flex;gap:13px;align-items:center;min-width:0;min-height:80px;box-shadow:0 6px 0 #0003}
+.o i{font-style:normal;width:46px;height:46px;border-radius:50%;background:#fff;color:#1b2150;display:grid;place-items:center;font-size:28px;line-height:1;padding-top:4px;flex:none}
+.o div:nth-child(1){background:#e11d48}.o div:nth-child(2){background:#2563eb}.o div:nth-child(3){background:#d97706}.o div:nth-child(4){background:#15803d}
+ol{list-style:none;padding:0;display:grid;gap:13px;width:100%}li{display:flex;gap:16px;font-weight:700;line-height:1.3;align-items:center}li i{font-style:normal;flex:none;width:1.5em;height:1.5em;border-radius:50%;background:#7c3aed;color:#fff;display:grid;place-items:center;font-size:.9em;line-height:1;padding-top:.08em}
+li:nth-child(2) i{background:#e11d48}li:nth-child(3) i{background:#0891b2}li:nth-child(4) i{background:#d97706}li:nth-child(5) i{background:#15803d}
+.logo{position:absolute;right:22px;top:22px;width:82px;height:82px;border-radius:50%;border:5px solid #fff;box-shadow:0 4px 10px #0004}"""
 # The text of .fit starts at data-max px and shrinks until it fits its space.
 FIT = """<script>document.fonts.ready.then(()=>{for(const f of document.querySelectorAll('.fit')){let s=+f.dataset.max||80;const t=f.querySelectorAll('.fs');
 const set=()=>t.forEach(x=>x.style.fontSize=s+'px');set();const over=()=>f.scrollHeight>f.clientHeight+1||[...f.querySelectorAll('*')].some(x=>x.scrollWidth>x.clientWidth+2&&getComputedStyle(x).display!=='inline');
-while(s>26&&over()){s-=2;set()}document.title=s+(over()?' OVER':' ok')}})</script>"""
+while(s>26&&over()){s-=2;set()}for(const x of document.querySelectorAll('.os')){let z=35;while(z>22&&(x.offsetHeight>(z>27?50:90)||x.scrollWidth>x.clientWidth+1)){z--;x.style.fontSize=z+'px'}}document.title=s+(over()?' OVER':' ok')}})</script>"""
 e = lambda t: html.escape(str(t))
 
 
 def options(o, letters=True):
-    return '<div class="opt">' + "".join(f'<div>{f"<i>{chr(65 + i)}</i>" if letters else ""}<span>{e(x)}</span></div>' for i, x in enumerate(o)) + "</div>"
+    return '<div class="o">' + "".join(f'<div>{f"<i>{chr(65 + i)}</i>" if letters else ""}<span class="os">{e(x)}</span></div>' for i, x in enumerate(o)) + "</div>"
+
+
+def logo():
+    import base64
+    with open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "logo-192.png"), "rb") as f:
+        return f'<img class="logo" src="data:image/png;base64,{base64.b64encode(f.read()).decode()}">'
+
+
+# who stands there, what they do, the thing in their hands: another one every day
+THINK = [("boy", dict(pose="think", say="hmm", look=(-8, -9))), ("girl", dict(pose="point")), ("lion", dict(pose="think", say="hmm", look=(-8, -9))), ("owl", dict(pose="point")), ("girl", dict(pose="think", say="hmm", look=(-8, -9))), ("boy", dict(pose="point")), ("lion", dict(pose="point"))]
+PLAY = [("lion", dict(pose="cheer")), ("girl", dict(pose="cheer", say="wow")), ("boy", dict(pose="thumb", mood="wink")), ("owl", dict(pose="cheer")), ("lion", dict(pose="thumb", mood="wink")), ("boy", dict(pose="cheer")), ("girl", dict(pose="thumb", mood="wink"))]
 
 
 def body(s):
-    k, t = f'<span class="k">{e(s["tag"])}</span>', s["type"]
-    go = f'<span class="go">{e(s.get("go", ""))} →</span>'
-    foot = f'<div class="foot">{go}<span>Current With Kishan Sir</span></div>'
+    n, t = int(s.get("day", 0)), s["type"]
+    k, go = f'<span class="k">{e(s["tag"])}</span>', f'<span class="go">{e(s["go"])} →</span>' if s.get("go") else ""
+    svg = lambda x: f'<svg width="1200" height="600" viewBox="0 0 1200 600">{x}</svg>'
+    who = lambda c, prop="", x=800, y=140: f'<g transform="translate({x} {y})">{toon.WHO[c[0]](**c[1], prop=prop)}</g>'
+    say = lambda w, h, big, inside, cls="": f'<div class="u {cls}" style="width:{w}px;height:{h}px"><div class="fit" data-max="{big}">{inside}</div></div>'
+    T, P = toon.T, toon
+    def page(scene, art, html):
+        return f'<div class="b">{svg(toon.scene(scene, n) + art)}{logo()}{html}{k}</div>'
     if t == "ask":
-        return f'<div class="b {s.get("cls", "m")}">{"" if s.get("cls") else SUN}{k}<div class="fit" data-max="80" style="width:940px"><h2 class="fs">{e(s["q"])}</h2></div>{foot}</div>'
+        c = THINK[n % 7]
+        near = [T(770, 520, .95, 0, P.tea()), T(806, 500, .8, 14, P.bulb()), T(790, 530, .9, -34, P.pencil()), T(780, 535, .8, -6, P.book("#7c3aed"))][n % 4]
+        return page("night" if s.get("cls") else "morning", who(c) + (near if c[1]["pose"] == "think" else T(1140, 250, .7, 12, P.bulb())), say(760, 372, 74, f'<h2 class="fs">{e(s["q"])}</h2>') + go)
     if t == "week":
-        return f'<div class="b m">{k}<div class="fit" data-max="42"><ol>' + "".join(f'<li class="fs"><i>{i + 1}</i><span>{e(x)}</span></li>' for i, x in enumerate(s["list"])) + f"</ol></div>{foot}</div>"
+        hold = ("boy", dict(pose="hold", mood="happy")) if n // 7 % 2 else ("girl", dict(pose="hold", mood="happy"))
+        short = sorted(sorted(range(len(s["list"])), key=lambda i: len(s["list"][i]))[:3])       # three of the five, large enough to read on a phone
+        rest = f'<li class="fs"><i>+</i><span>અને બીજા {len(s["list"]) - 3} સમાચાર</span></li>' if len(s["list"]) > 3 else ""
+        return page("morning", who(hold, T(200, 420, 1, 0, P.paper()), 806) + "".join(T(x, y, z, r, P.star()) for x, y, z, r in ((800, 210, .8, -12), (1160, 330, .7, 14), (842, 118, .55, 8))),
+                    say(766, 420, 46, "<ol>" + "".join(f'<li class="fs"><i>{k + 1}</i><span>{e(s["list"][i])}</span></li>' for k, i in enumerate(short)) + rest + "</ol>", "no") + go)
     if t == "test":
-        return f'<div class="b e">{k}<div class="fit" data-max="62"><h2 class="fs">{e(s["q"])}</h2>{options(s["o"])}</div></div>'
+        c = [("girl", dict(pose="hold")), ("lion", dict(pose="think", say="hmm", look=(-8, -9))), ("boy", dict(pose="hold", look=(-8, 6))), ("owl", dict(pose="point"))][n % 4]
+        prop = T(200, 424, 1, 0, P.book(["#e11d48", "#0891b2", "#7c3aed"][n % 3])) if c[1]["pose"] == "hold" else ""
+        return page("night", who(c, prop, 822) + T(858, 170, .62, 10, P.bulb()), say(770, 296, 56, f'<h2 class="fs">{e(s["q"])}</h2>') + options(s["o"]))
     if t == "map":
-        paths = "".join(f'<path d="{p}"/>' for p in s["paths"])
-        # the asked one is drawn last, on top, so that its white edge is not covered by the neighbours
-        return (f'<div class="b n"><svg class="map" viewBox="-6 -6 612 {s["h"] + 12}" preserveAspectRatio="xMaxYMid meet">{paths}<path d="{s["paths"][s["hot"]]}" class="hot"/></svg>'
-                f'{k}<div class="fit left" data-max="80"><h2 class="fs">{e(s["q"])}</h2></div>{go}</div>')
+        m = "".join(f'<path d="{p}" fill="{["#fef3c7", "#fde68a", "#fef9c3"][i % 3]}" stroke="#92610e" stroke-width="1.3"/>' for i, p in enumerate(s["paths"]))
+        z = min(560 / 612, 520 / (s["h"] + 12))
+        return page("game", f'<g transform="translate({860 - 300 * z:.0f} {318 - s["h"] / 2 * z:.0f}) scale({z:.3f})"><g transform="translate(6 9)" opacity=".28">' + "".join(f'<path d="{p}"/>' for p in s["paths"]) + f'</g>{m}<path d="{s["paths"][s["hot"]]}" fill="#ef4444" stroke="#fff" stroke-width="3"/></g>'
+                    + f'<g transform="translate(60 330) scale(.76)">{toon.WHO[("boy", "girl", "lion")[n % 3]](pose="think", say="wow", look=(9, -4))}{T(330, 90, .8, 20, P.lens())}</g>',
+                    say(500, 220, 58, f'<h2 class="fs">{e(s["q"])}</h2>', "no") + '<style>.go{left:400px}</style>' + go)
     if t == "who":
-        return (f'<div class="b n">{k}<div class="fit" data-max="50"><h2 style="font-size:78px">{e(s["q"])}</h2><ol style="margin-top:16px">'
-                + "".join(f'<li class="fs"><i>{i + 1}</i><span>{e(x)}</span></li>' for i, x in enumerate(s["list"])) + f"</ol></div>{foot}</div>")
-    if t == "odd":
-        return f'<div class="b n">{k}<div class="fit" data-max="70"><h2 class="fs">{e(s["q"])}</h2>{options(s["o"])}</div>{foot}</div>'
-    if t == "sort":
-        return f'<div class="b n">{k}<div class="fit" data-max="110"><h2 class="fs">{e(s["q"])}</h2>{options(s["o"], False)}</div>{foot}</div>'
+        q = "".join(f'<text x="{x}" y="{y}" font-family="HV" font-weight="700" font-size="{z}" fill="#fff" opacity=".9" transform="rotate({r} {x} {y})">?</text>' for x, y, z, r in ((800, 230, 120, -14), (1130, 300, 100, 14), (1090, 190, 70, 8)))
+        shade = f'<g style="filter:brightness(0)" opacity=".82">{who(("boy", dict(pose="think", say="hmm")), "", 800)}</g>'
+        return page("game", f'<ellipse cx="1000" cy="360" rx="230" ry="260" fill="#fef9c3" opacity=".55"/>{shade}{q}', say(760, 400, 46, f'<h2 style="font-size:64px;color:#dc2626">{e(s["q"])}</h2><ol style="margin-top:12px">' + "".join(f'<li class="fs"><i>{i + 1}</i><span>{e(x)}</span></li>' for i, x in enumerate(s["list"])) + "</ol>") + go)
+    if t in ("odd", "sort"):
+        art = who(PLAY[n % 7], "", 812) + T(866, 150, .9, -14, P.piece("#fde047")) + T(1150, 270, .75, 16, P.piece("#4ade80"))
+        return page("game", art, say(740, 270 if t == "odd" else 360, 66 if t == "odd" else 92, f'<h2 class="fs">{e(s["q"])}</h2>') + options(s["o"], t == "odd"))
     if t == "last":
-        return (f'<div class="b r">{k}<div class="fit" data-max="70"><h2 class="fs">{e(s["q"])}</h2>'
-                f'<p style="font-size:38px;line-height:1.4;font-weight:600;margin-top:10px">{e(s["sub"])}</p></div>{foot}</div>')
+        return page("last", T(985, 352, 1.12, 0, P.clock()), say(700, 372, 62, f'<h2 class="fs">{e(s["q"])}</h2><p style="font-size:36px;line-height:1.4;font-weight:700;margin-top:10px;color:#b91c1c">{e(s["sub"])}</p>') + go)
     raise ValueError(t)
 
 
@@ -82,9 +104,9 @@ def draw(spec, out):
         subprocess.run(base + [f"--screenshot={shot}", f"--window-size={W},{H + 200}", "file://" + page], capture_output=True, timeout=90, check=True)
         dom = subprocess.run(base + ["--dump-dom", "file://" + page], capture_output=True, text=True, timeout=90).stdout
         img = Image.open(shot).convert("RGB").crop((0, 0, W, H))
-        for q in (86, 76, 62):
-            img.save(out, quality=q)
-            if os.path.getsize(out) < 300_000:
+        for q in (74, 62, 50):                               # light, so that it also arrives on a slow connection: the phone waits only a few seconds for it
+            img.save(out, "WEBP", quality=q, method=6)
+            if os.path.getsize(out) < 60_000:
                 break
         return "OVER" not in dom.split("</title>")[0]
     finally:
