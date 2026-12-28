@@ -280,18 +280,23 @@ def clock(t):
     return ("સવારે" if h < 12 else "બપોરે" if h < 16 else "સાંજે" if h < 20 else "રાત્રે") + f" {(h + 11) % 12 + 1}:{t.minute:02d}"
 
 
+def keep(name):
+    """The number of a test is never alone on a line of the picture"""
+    return re.sub(r" (\S+) (\d+)$", "\u00a0\\1\u00a0\\2", name)
+
+
 def live(t, ev):
     name = " ".join(str(ev["title"]).split())
     return ({"topic": "test", "link": "#maha", "title": cut(f"🔴 {LIVE_MIN} મિનિટમાં LIVE: {name}", 70), "body": f"{clock(t)} વાગ્યે શરૂ થશે. {ev.get('n', '')} પ્રશ્ન, {ev['min']} મિનિટ, Free. એપ ખોલીને તૈયાર રહો!",
              "at": (t - datetime.timedelta(minutes=LIVE_MIN)).isoformat(), "ttl": min(3600, int(ev["min"]) * 60 // 2)},
-            {"type": "live", "tag": "LIVE મોક ટેસ્ટ", "go": "તૈયાર છું", "q": name, "sub": f"{clock(t)} વાગ્યે શરૂ", "sub2": f"{ev.get('n', '')} પ્રશ્ન · {ev['min']} મિનિટ · Free"})
+            {"type": "live", "tag": "LIVE મોક ટેસ્ટ", "go": "તૈયાર છું", "q": keep(name), "sub": f"{clock(t)} વાગ્યે શરૂ", "sub2": f"{ev.get('n', '')} પ્રશ્ન · {ev['min']} મિનિટ · Free"})
 
 
 def tonight(t, ev):
     name = " ".join(str(ev["title"]).split())
     when = ("આજે " + clock(t)).replace("આજે સવારે", "આજે")
     return ({"topic": "test", "link": "#maha", "title": cut(f"🔔 {when} વાગ્યે LIVE: {name}", 75), "body": f"આખું ગુજરાત એકસાથે આપશે. {ev.get('n', '')} પ્રશ્ન, {ev['min']} મિનિટ, Free. જાણો ગુજરાતમાં તમારો રેન્ક."},
-            {"type": "live", "tag": "આજે LIVE મોક ટેસ્ટ", "go": "વિગત જુઓ", "q": name, "sub": f"{when} વાગ્યે", "sub2": f"{ev.get('n', '')} પ્રશ્ન · {ev['min']} મિનિટ · Free", "scene": "morning"})
+            {"type": "live", "tag": "આજે LIVE મોક ટેસ્ટ", "go": "વિગત જુઓ", "q": keep(name), "sub": f"{when} વાગ્યે", "sub2": f"{ev.get('n', '')} પ્રશ્ન · {ev['min']} મિનિટ · Free", "scene": "morning"})
 
 
 def result(t, ev):
@@ -344,6 +349,11 @@ def plan(today, out=None):
         j = tonight(*soon[0])
     if j[1]["type"] == "test" and e and e[0]["link"] == "#daytest":
         e = quiz(today, n) or e                               # never the same test twice a day
+    five = datetime.datetime.combine(today, datetime.time(*AT["game"]), IST)
+    if any(t <= five < t + datetime.timedelta(minutes=int(ev["min"])) for t, ev in live_tests(today)):   # nobody is disturbed during a live test
+        if g[1]["type"] == "last":
+            e = g[:2]                                         # the job that closes tomorrow waits until 21:00
+        g = (None, None, g[2])
     p = {"date": today.isoformat(), "ca": bool(m), "msg": {}, "puzzle": g[2], "week": week_items(today) if today.weekday() == 6 else []}
     for x in (j, e):
         if x and x[0]["link"] == "#daytest" and "n" in x[1]:
@@ -352,7 +362,7 @@ def plan(today, out=None):
         p["quiz"] = {"date": today.isoformat(), **e[2]}
     slots = [("morning", "m", m), ("jobs", "j", j), ("game", "g", g), ("night", "n", e)] + [(a, b, x) for a, b, _, x in extras(today)]
     for slot, letter, x in slots:
-        if not x:
+        if not x or not x[0]:
             continue
         msg, name = dict(x[0]), f"{today.isoformat()}-{letter}.webp"
         try:
