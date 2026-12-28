@@ -557,9 +557,9 @@ function mkGroup(g){
 function renderTest(){
   const g=mkTabs();$("tSoon").hidden=!!g.length;$("tMock").hidden=!g.length;if(!g.length)return;
   mkTab=Math.min(mkTab,g.length-1);
-  $("tTabs").innerHTML=g.map((x,i)=>{ // one big picture button for every exam
-    const ids=x.tests,up=ids.filter(id=>mhPhase(id)!=="done")[0],t=MC.events.find(e=>ids.includes(e.id)&&mhPic[e.theme]),n=x.papers.length+ids.filter(id=>mhPhase(id)==="done").length,on=i===mkTab;
-    return`<button class="ext ${t?t.theme:""}" role="tab" data-i="${i}" aria-selected="${on}"><span class="exn"><b>${esc(x.name)}</b><small>${n} મોક ટેસ્ટ</small></span>${t?`<span class="exf"><img src="${BASE()}maha/${mhPic[t.theme][1]}" alt="" width="84" height="96"></span>`:""}<span class="exl">${up?`<i></i>LIVE: ${mhDate(mhEv(up))}`:"ગમે ત્યારે આપો"}</span><span class="exb">${on?`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.500 4.500L19 7.500"/></svg>આ ખુલ્લી છે`:`ખોલો${mhAr}`}</span></button>`}).join("");
+  $("tTabs").innerHTML=g.map((x,i)=>{ // every exam: its cartoon and its name
+    const t=MC.events.find(e=>x.tests.includes(e.id)&&mhPic[e.theme]);
+    return`<button class="ext ${t?t.theme:""}" role="tab" data-i="${i}" aria-selected="${i===mkTab}">${t?`<span class="exf"><img src="${BASE()}maha/${mhPic[t.theme][1]}" alt="" width="58" height="66"></span>`:""}<b>${esc(x.name)}</b></button>`}).join("");
   $("tList").innerHTML=(MC.demo?`<div class="mhd"><b>ખાનગી preview: કયો સમય જોવો છે?</b><div>${[["","અત્યારે"],["sat","હોમ: શનિવાર સવારે"],["on","હોમ: ટેસ્ટ ચાલુ"],["done","પરિણામ પછી"]].map(([k,n])=>`<button data-demo="${k}" aria-pressed="${(MC.dk||"")===k}">${n}</button>`).join("")}</div></div>`:"")+(g[mkTab].papers.length||g[mkTab].subs.length?mkGroup(g[mkTab]):g[mkTab].tests.map(mkCard).reverse().join(""));
   mhTickSoon();
 }
