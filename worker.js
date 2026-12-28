@@ -2,7 +2,7 @@
 
    GET  /pub                     public key: tools/make_event.py locks the questions with it
    GET  /key?id=…&k=…            opens the lock of a test, from its start
-   POST /score {id,u,p,m,d}      one phone's answers: p = [[right,wrong], …] one pair for each part; u = random number of the phone; the first one counts; m = the student's name for the first three ranks; d = number of the district in DIST, only counted
+   POST /score {id,u,p,m,d}      one phone's answers: p = [[right,wrong], …] one pair for each part (the wrong ones count nothing when the test has neg 0); u = random number of the phone; the first one counts; m = the student's name for the first three ranks; d = number of the district in DIST, only counted
    POST /join {id,n,d}           a student who opened the app: name and district; id = another random number than u, so that marks are never tied to it
    GET  /students?k=…            how many students of each district, for the owner only; &id=<test> = of one test; &names=1&from=<n> = the names, 1,000 at a time
    GET  /stats                   the owner's page with these numbers (stats.js); its key stands after the # of the link, so it is never part of an address that is asked for
@@ -39,7 +39,7 @@ function clean(e) {
   if (!e || !/^[a-z0-9-]{3,40}$/.test(e.id || "")) return null;
   const s = Date.parse(e.start), parts = Array.isArray(e.parts) && e.parts.length ? e.parts.map(p => p.n) : [e.n];
   if (!s || !(e.min > 0 && e.res > e.min) || !(e.n > 0 && e.n <= 300) || !parts.every(n => n > 0) || parts.reduce((a, b) => a + b) !== e.n) return null;
-  return { id: e.id, s, min: e.min, res: e.res, n: e.n, parts, pass: +e.pass || 0 };
+  return { id: e.id, s, min: e.min, res: e.res, n: e.n, parts, pass: +e.pass || 0, neg: e.neg === 0 ? 0 : 1 };                // neg 0: an exam without negative marks (TET)
 }
 async function load() {
   try {
@@ -173,7 +173,7 @@ export default {
         for (let i = 0; i < p.length; i++) {
           const [a, b] = p[i], n = e.parts[i];
           if (![a, b].every(x => Number.isInteger(x) && x >= 0) || a + b > n) return reply(req, { e: "bad" }, 400);
-          c += a; w += b; if ((a - b / NEG) * 100 < e.pass * n) pass = 0;
+          c += a; w += b * e.neg; if ((a - b * e.neg / NEG) * 100 < e.pass * n) pass = 0;
         }
         if (t < e.s + MIN) return reply(req, { e: "early" }, 403);
         if (t > e.s + (e.res - 1) * MIN) return reply(req, { e: "late" }, 410);
