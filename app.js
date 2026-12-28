@@ -1024,18 +1024,16 @@ function renderQ(){
   $("exp").hidden=true;
   $("ring").hidden=!test||Q.free;
   $("tNote").hidden=!test||!(Q.free||!Q.neg);$("tNote").textContent=[Q.free?"ટાઇમર બંધ":"",Q.neg?"":"નેગેટિવ માર્ક બંધ"].filter(Boolean).join(" · ")+" (Settings પ્રમાણે)";
-  $("pal").hidden=$("prevBtn").hidden=$("subBtn").hidden=!test;$("palN").hidden=true;
+  $("pal").hidden=$("subBtn").hidden=!test;$("palN").hidden=true;
+  $("prevBtn").hidden=$("nextBtn").hidden=false;$("prevBtn").disabled=Q.i===0;$("nextBtn").disabled=test&&Q.i===n-1;$("nextBtn").textContent=!test&&Q.i===n-1?"પરિણામ જુઓ":"આગળ ›"; // both always in view, also before an answer
   $("subBtn").textContent="ટેસ્ટ સબમિટ કરો";$("subBtn").dataset.c="";quitAsk("");
   if(test){
-    $("prevBtn").disabled=Q.i===0;
-    $("nextBtn").hidden=Q.i===n-1;$("nextBtn").textContent="આગળ";
     let k=0;const at={};for(const x of Q.parts||[]){at[k]=x.name;k+=x.n}
     $("pal").innerHTML=Q.qs.map((_,i)=>`${at[i]?`<b>${esc(at[i])}</b>`:""}<button data-i="${i}" class="${i===Q.i?"cur":""} ${answered(i)?(Q.ans[i]===NA?"skip":"done"):""}">${i+1}</button>`).join("");
     $("pal").classList.toggle("long",n>60);if(n>60){const c=$("pal").querySelector(".cur");$("pal").scrollTop=c.offsetTop-$("pal").clientHeight/2+22}
     $("palN").hidden=n<=60;$("palN").textContent="જવાબ આપ્યા "+Q.qs.filter((_,i)=>answered(i)).length+" · બાકી "+Q.qs.filter((_,i)=>!answered(i)).length;
     return;
   }
-  $("nextBtn").hidden=true;
   if(answered(Q.i))reveal(Q.ans[Q.i],false);
 }
 function pick(k){
@@ -1049,8 +1047,7 @@ function reveal(k,fresh){
   [...$("opts").children].forEach((b,j)=>{b.disabled=true;if(j===q.answer)b.classList.add("ok");else if(j===k)b.classList.add(k===NA?"sel":"bad")});
   if(fresh){mark(q,st);save()}
   $("exp").innerHTML=`<h3 class="${st===1?"ok-t":st===-1?"bad-t":""}">${st===1?"સાચો જવાબ! +1":st===-1?"ખોટો જવાબ −"+(Q.neg==null?NEG:Q.neg):"પ્રયત્ન નથી કર્યો · 0 ગુણ"}</h3><div>${esc(q.exp)}</div>${q.gk?`<div class="gk"><b>Static GK:</b> ${esc(q.gk)}</div>`:""}`;
-  $("exp").hidden=false;$("nextBtn").hidden=false;
-  $("nextBtn").textContent=Q.i===Q.qs.length-1?"પરિણામ જુઓ":"આગળનો પ્રશ્ન";
+  $("exp").hidden=false;if(fresh)$("exp").scrollIntoView({block:"nearest"}); // the explanation comes into view above the two buttons
 }
 function finish(){
   clearInterval(timer);
@@ -1196,8 +1193,8 @@ onBtn("smOpts",b=>smAns(+b.dataset.v));
 $("smAgain").addEventListener("click",smStart);
 
 onBtn("opts",b=>pick(+b.dataset.k));
-onBtn("pal",b=>{Q.i=+b.dataset.i;renderQ();snap()});
-$("prevBtn").addEventListener("click",()=>{if(Q.i>0){Q.i--;renderQ();snap()}});
+onBtn("pal",b=>{Q.i=+b.dataset.i;renderQ();snap();window.scrollTo(0,0)});
+$("prevBtn").addEventListener("click",()=>{if(Q.i>0){Q.i--;renderQ();snap();window.scrollTo(0,0)}});
 $("nextBtn").addEventListener("click",()=>{if(Q.i<Q.qs.length-1){Q.i++;renderQ();snap();window.scrollTo(0,0)}else finish()});
 $("subBtn").addEventListener("click",()=>{const b=$("subBtn");if(b.dataset.c!=="1"){const r=Q.qs.filter((_,i)=>!answered(i)).length;b.dataset.c="1";b.textContent=(r?r+" પ્રશ્નમાં કોઈ વિકલ્પ પસંદ નથી. ":"")+"ખાતરી છે? ફરી દબાવો";return}finish()});
 $("quitBtn").addEventListener("click",()=>{if($("quitBtn").dataset.c!=="1")return quitAsk("1");go(Q?Q.back:"home")});
