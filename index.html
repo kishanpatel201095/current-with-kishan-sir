@@ -336,7 +336,17 @@ header .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
 .mnum select{width:auto;min-width:96px;background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.4);color:#fff;font-weight:600}
 .mnum select option{color:#101a44;background:#fff}
 .sb.th{grid-template-columns:minmax(0,7.6em) minmax(0,1fr) 4.5em}.sb.th span{line-height:1.25}.sb.th small{display:block;font-size:12.5px;color:var(--mute)}
-#tTabs{margin-top:14px}.mhc .ghost{margin-top:14px}@media(max-width:374px){#rScore{font-size:clamp(34px,13vw,64px)}}
+.exh{margin:18px 0 10px}#tTabs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:26px}
+.ext,.ext:active:not(:disabled){--a:#4a68ff;--b:#1b2a6b;--e:#0f1a4a;--l:#e4e9ff;position:relative;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;text-align:start;min-width:0;padding:12px 12px 44px;border-radius:20px;background:linear-gradient(165deg,#fff,var(--l));color:var(--b);border:2px solid var(--b);box-shadow:0 4px 0 var(--b),0 10px 18px rgba(16,26,68,.14)}
+.ext.bus,.ext.bus:active:not(:disabled){--a:#12a08c;--b:#0b5c52;--e:#063a33;--l:#d3f1e8}
+.ext[aria-selected=true],.ext[aria-selected=true]:active:not(:disabled){background:linear-gradient(160deg,var(--a),var(--b) 75%);color:#fff;border-color:#ffc533;box-shadow:0 4px 0 var(--e),0 12px 22px rgba(16,26,68,.26)}
+.ext[aria-selected=true]::after{content:"";position:absolute;left:50%;bottom:-17px;margin-left:-12px;border:12px solid transparent;border-bottom:0;border-top:13px solid #ffc533}
+.exn{display:block}.exn b{display:block;font-size:20px;line-height:1.2;font-weight:700}.exn small{display:block;font-size:14px;line-height:1.35;font-weight:500;margin-top:2px;opacity:.9}
+.exf{display:block;position:relative;width:84px;height:96px;margin:auto auto 0;top:0}.exf::before{content:"";position:absolute;left:-4px;right:-4px;bottom:0;height:80px;border-radius:46px 46px 0 0;background:linear-gradient(180deg,var(--a),var(--b))}.ext[aria-selected=true] .exf::before{background:rgba(255,255,255,.22)}.exf img{position:relative;display:block;width:84px;height:96px}
+.exn+.exl{margin-top:auto}.exn{margin-bottom:10px}.exl{display:flex;align-items:center;justify-content:center;gap:6px;margin:0 -12px;padding:5px 4px;background:#fff;color:#a50d25;font-size:14px;line-height:1.3;font-weight:700;white-space:nowrap}.exl i{width:8px;height:8px;border-radius:50%;background:#d10a22}.ext:not([aria-selected=true]) .exl{border-top:1.5px solid var(--b)}
+.exb{position:absolute;left:0;right:0;bottom:0;height:44px;display:flex;align-items:center;justify-content:center;gap:4px;border-radius:0 0 17px 17px;background:var(--b);color:#fff;font-size:17px;font-weight:700}.ext[aria-selected=true] .exb{background:linear-gradient(135deg,#ffd25e,#ffb020);color:#2a1a00}
+.exb svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:359px){.exn b{font-size:17.5px}.exl{font-size:12.5px}.exb{font-size:15.5px}}.mhc .ghost{margin-top:14px}@media(max-width:374px){#rScore{font-size:clamp(34px,13vw,64px)}}
 .soon{margin-top:18px;text-align:center;padding:28px 20px;display:grid;justify-items:center;gap:8px}
 .soon i{width:76px;height:76px;border-radius:24px;display:grid;place-items:center;background:linear-gradient(135deg,#be123c,#f43f5e);box-shadow:0 5px 0 #881337}
 .soon i svg{width:40px;height:40px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -373,7 +383,7 @@ header .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
 <main id="test" hidden>
   <section class="band"><div class="wrap"><h1>મોક ટેસ્ટ</h1><p>આખા અભ્યાસક્રમના, સાચી પરીક્ષા જેવા મોક ટેસ્ટ.</p></div></section>
   <div class="wrap">
-    <div id="tMock" hidden><div class="scroll" id="tTabs" role="tablist"></div><div id="tList"></div></div>
+    <div id="tMock" hidden><h2 class="exh">તમારી પરીક્ષા પસંદ કરો</h2><div id="tTabs" role="tablist"></div><div id="tList"></div></div>
     <div class="box soon" id="tSoon"><i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg></i><b>મોક ટેસ્ટ ટૂંક સમયમાં આવશે</b><p>અત્યારે વિષય પસંદ કરીને ટેસ્ટ આપવા માટે વિષયવાર MCQ ટેસ્ટ ખોલો.</p><a class="btn go" href="#mcq">વિષયવાર MCQ ટેસ્ટ આપો</a></div>
   </div>
 </main>
