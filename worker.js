@@ -53,6 +53,8 @@ async function event(id) {
   if (own) return own;                                        // written into the server itself: works even when the site cannot be read
   const sat = /^conductor-(\d{4}-\d\d-\d\d)$/.exec(id || "");             // every Saturday 9 to 10 at night: the conductor test, 100 questions
   if (sat) return new Date(sat[1]).getUTCDay() === 6 ? clean({ id, start: sat[1] + "T21:00:00+05:30", min: 60, res: 75, n: 100 }) : undefined;
+  const sun = /^lrd-(\d{4}-\d\d-\d\d)$/.exec(id || "");                   // the constable test: always on a Sunday, 3 to 6 in the afternoon, 200 questions
+  if (sun) return new Date(sun[1]).getUTCDay() === 0 ? clean({ id, start: sun[1] + "T15:00:00+05:30", min: 180, res: 195, n: 200, parts: [{ n: 80 }, { n: 120 }], pass: 40 }) : undefined;
   if (!list || Date.now() - at > MIN) { asking ??= load(); if (!list) await asking; }
   return (list || []).find(e => e.id === id);
 }
