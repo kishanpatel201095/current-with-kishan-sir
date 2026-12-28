@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 230 262">
+<defs>
+<linearGradient id="s" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e0a673"/><stop offset="1" stop-color="#c5814c"/></linearGradient>
+<linearGradient id="r" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fb923c"/><stop offset="1" stop-color="#e0660b"/></linearGradient>
+<linearGradient id="h" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2c1d18"/><stop offset="1" stop-color="#160d0a"/></linearGradient>
+</defs>
+<g stroke-linecap="round" stroke-linejoin="round" fill="none">
+<!-- hair behind, bun with flowers -->
+<circle cx="160" cy="50" r="21" fill="url(#h)"/><g fill="#fff" stroke="#e3c98a" stroke-width="1.200"><circle cx="146" cy="33" r="5"/><circle cx="156" cy="28" r="5"/><circle cx="167" cy="29" r="5"/><circle cx="176" cy="36" r="5"/><circle cx="181" cy="46" r="5"/></g>
+<path d="M76 96Q68 34 118 28Q168 34 160 96Q160 118 150 126H86Q76 118 76 96Z" fill="url(#h)"/>
+<!-- right arm with the book -->
+<path d="M168 166Q184 182 182 214" stroke="#7c2d92" stroke-width="33"/><path d="M168 224l29 -3" stroke="#fbbf24" stroke-width="4"/>
+<path d="M181 226Q176 244 158 240" stroke="#d1925c" stroke-width="17"/>
+<!-- body: blouse, then the saree over the left shoulder -->
+<path d="M64 262V178Q64 148 96 141L138 141Q172 148 172 178V262Z" fill="#7c2d92"/>
+<path d="M100 118V142Q118 172 136 142V118Z" fill="#b9743f"/><path d="M99 140Q118 178 137 140" stroke="#fbbf24" stroke-width="3.400"/>
+<path d="M64 262V208Q104 200 134 142L166 150Q172 160 172 178V262Z" fill="url(#r)"/>
+<path d="M66 212Q108 202 137 143" stroke="#fde047" stroke-width="7"/><path d="M66 212Q108 202 137 143" stroke="#9a3412" stroke-width="1.800"/>
+<path d="M92 262Q132 232 153 152M124 262Q148 232 164 172" stroke="#c2560a" stroke-width="2.400"/>
+<!-- book held in front -->
+<g transform="rotate(-9 142 226)"><path d="M108 200H172V252H108Z" fill="#1d4ed8" stroke="#142f86" stroke-width="2.600"/><path d="M114 200V252" stroke="#142f86" stroke-width="2.600"/><path d="M108 252H172V258H112Q107 257 108 252Z" fill="#fff" stroke="#142f86" stroke-width="2"/><path d="M124 214H162M124 223H152" stroke="#bcd0ff" stroke-width="3.600"/></g>
+<path d="M152 236Q150 226 160 224L172 226Q176 238 166 246Q156 248 152 236Z" fill="#dda06c" stroke="#a9683a" stroke-width="1.800"/><path d="M154 232H164M154 239H164" stroke="#a9683a" stroke-width="1.600"/>
+<!-- head -->
+<ellipse cx="81" cy="94" rx="7" ry="10" fill="#c5814c"/><ellipse cx="155" cy="94" rx="7" ry="10" fill="#b9743f"/>
+<path d="M83 66Q84 48 118 46Q152 48 153 66V94Q153 128 118 133Q83 128 83 94Z" fill="url(#s)"/>
+<path d="M79 92Q70 36 118 30Q166 36 157 92Q154 70 118 48Q82 70 79 92Z" fill="url(#h)"/>
+<path d="M118 33V48" stroke="#c81e1e" stroke-width="3"/><path d="M92 46Q102 38 111 36M144 46Q134 38 125 36" stroke="#4a362d" stroke-width="2.600"/>
+<circle cx="118" cy="75" r="3.800" fill="#c81e1e"/>
+<path d="M94 81Q101 76 109 80M127 80Q135 76 142 81" stroke="#24160e" stroke-width="3.200"/>
+<ellipse cx="102" cy="92" rx="7" ry="6.600" fill="#fff"/><ellipse cx="134" cy="92" rx="7" ry="6.600" fill="#fff"/><circle cx="102.500" cy="92.500" r="4.300" fill="#24160e"/><circle cx="133.500" cy="92.500" r="4.300" fill="#24160e"/><circle cx="104" cy="91" r="1.500" fill="#fff"/><circle cx="135" cy="91" r="1.500" fill="#fff"/>
+<!-- glasses -->
+<g stroke="#3b1a63" stroke-width="2.800"><rect x="89" y="81.500" width="26" height="21" rx="9.500"/><rect x="121" y="81.500" width="26" height="21" rx="9.500"/><path d="M115 90Q118 87.500 121 90M89 89L82 87M147 89L154 87"/></g>
+<path d="M118 97Q114.500 104 116.500 106Q118 107 120.500 106" stroke="#a9683a" stroke-width="2.400"/>
+<path d="M105 113Q118 125 131 113Q128 123.500 118 124Q108 123.500 105 113Z" fill="#fff" stroke="#b3202c" stroke-width="2.400"/>
+<ellipse cx="93" cy="108" rx="5.500" ry="3.500" fill="#e58a6a" opacity=".55"/><ellipse cx="143" cy="108" rx="5.500" ry="3.500" fill="#e58a6a" opacity=".55"/>
+<circle cx="80" cy="107" r="3.600" fill="#fbbf24" stroke="#a8781a" stroke-width="1.200"/><circle cx="156" cy="107" r="3.600" fill="#fbbf24" stroke="#a8781a" stroke-width="1.200"/>
+<!-- raised arm with a pointer -->
+<path d="M34 112L8 40" stroke="#8a5a1f" stroke-width="5.500"/><path d="M12 51L8 40" stroke="#f4e3b0" stroke-width="5.500"/>
+<path d="M50 176L42 126" stroke="#d1925c" stroke-width="18"/>
+<path d="M76 170Q62 182 52 164" stroke="#7c2d92" stroke-width="33"/><path d="M34 158l33 -7" stroke="#fbbf24" stroke-width="4"/>
+<path d="M35 138l19 -4" stroke="#fbbf24" stroke-width="4"/><path d="M35 144l19 -4" stroke="#c81e1e" stroke-width="3"/>
+<path d="M27 108Q28 98 38 98L49 102Q55 112 50 124Q40 130 32 122Z" fill="#dda06c" stroke="#a9683a" stroke-width="1.800"/><path d="M29 106L42 105M30 113L43 111" stroke="#a9683a" stroke-width="1.600"/>
+</g></svg>

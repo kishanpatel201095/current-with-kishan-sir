@@ -339,6 +339,7 @@ header .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
 .exh{margin:16px 0 9px}#tTabs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:22px}
 .ext,.ext:active:not(:disabled){--a:#4a68ff;--b:#1b2a6b;--l:#dfe5ff;justify-content:flex-start;min-width:0;min-height:60px;padding:0 8px 0 6px;border-radius:16px;background:linear-gradient(120deg,var(--l),#fff);color:var(--b);border:2px solid var(--b);box-shadow:0 3px 0 var(--b)}
 .ext.bus,.ext.bus:active:not(:disabled){--a:#12a08c;--b:#0b5c52;--l:#c9eee3}
+.ext.tet,.ext.tet:active:not(:disabled){--a:#8b5cd6;--b:#4c1d80;--l:#e8dcfa}
 .ext[aria-selected=true],.ext[aria-selected=true]:active:not(:disabled){background:linear-gradient(120deg,var(--a),var(--b) 80%);color:#fff;border-color:#ffc533;box-shadow:0 3px 0 #c98a00}
 .ext b{min-width:0;font-size:17px;line-height:1.2;font-weight:700;text-align:start}
 .exf{flex:none;align-self:flex-end;position:relative;width:52px;height:54px;margin-right:7px;overflow:hidden;border-radius:26px 26px 0 0;background:linear-gradient(180deg,var(--a),var(--b))}.ext[aria-selected=true] .exf{background:rgba(255,255,255,.24)}.exf img{position:absolute;left:-3px;top:1px;width:58px;height:66px}
@@ -407,6 +408,12 @@ header .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
 .pol.bus .mht div,.pol.bus .mhp{background:#0b5c52}.mhc.pol.bus .mhm{background:#0b5c52}.pol.bus .mhr b{color:#0b5c52}.pol.bus .mhr span{color:#2c524c}
 @media(max-width:479px){.bus .mhw .mhk{font-size:16.5px}}@media(max-width:374px){.bus .mhw .mhk{font-size:15px}}
 .mhc.pol.bus .mhw .mhk{color:#d10a22}.mhc.pol.bus .mhw .h2{font-size:37px!important;line-height:1.12!important;margin:6px 0 1px!important}@media(min-width:390px) and (max-width:479px){.bus .mhw .mhk{font-size:18px}}@media(max-width:389px){.mhc.pol.bus .mhw .h2{font-size:34px!important}}@media(max-width:359px){.mhc.pol.bus .mhw .h2{font-size:30px!important}}
+/* TET test: the same card in violet and marigold */
+.mhc.pol.bus.tet{color:#33175c;background:linear-gradient(160deg,#fdfaff,#e6d9f9);box-shadow:0 4px 0 #5b2a9d,var(--sh);border-color:#c9b1ea}
+.mhc.tet::before{background:linear-gradient(90deg,#5b2a9d 0 50%,#f59e0b 50%)}.tet .mhmap{fill:#5b2a9d}.pol.bus.tet .mhk{color:#4c1d80}
+.mhc.tet h2,.mhc.tet .h2{color:#33175c}.mhc.tet p{color:#4d3a6b}.mhc.tet .mhu{color:#7a4a05}
+.tet .mhf{border-color:#4c1d80}.tet .mhf::before{background:linear-gradient(180deg,#a67be0,#4c1d80)}
+.pol.bus.tet .mht div,.pol.bus.tet .mhp,.mhc.pol.bus.tet .mhm{background:#4c1d80}.pol.bus.tet .mhr b{color:#4c1d80}.pol.bus.tet .mhr span{color:#4d3a6b}
 /* on the home page the card is smaller */
 #mhHome.pol{padding:20px 16px 14px}#mhHome .mhl1{display:none}#mhHome.pol p{font-size:15px}#mhHome.pol .mhu{font-size:14.5px}#mhHome .mhw>div{padding-bottom:4px}#mhHome .mhw+p{margin-top:7px!important}
 #mhHome .mhf,#mhHome .mhf img{width:100px;height:114px}#mhHome .mhf::before{height:93px}#mhHome.pol.bus .mhw .h2{font-size:33px!important}

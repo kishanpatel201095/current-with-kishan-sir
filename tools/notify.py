@@ -312,7 +312,8 @@ def extras(today):
     out = []
     for k, (t, ev) in enumerate(live_tests(today)):
         out.append((f"live{k}", f"l{k}", live(t, ev)))
-        if ev.get("res") and (t + datetime.timedelta(minutes=int(ev["res"]) + RES_MIN)).date() == today:
+        end = t + datetime.timedelta(minutes=int(ev["res"]) + RES_MIN) if ev.get("res") else None
+        if end and end.date() == today and end.hour < 23:     # a result after 23:00 wakes nobody up: it waits in the app until the morning
             out.append((f"result{k}", f"r{k}", result(t, ev)))
     return [(a, b, datetime.datetime.fromisoformat(x[0]["at"]), x) for a, b, x in out]
 
