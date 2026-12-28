@@ -527,8 +527,10 @@ let mTop=0;
 /* ---------- mock tests: "mocks" in maha/config.json = [{name: the tab, tests: ids of events, papers: [{id, title, n, min}] = tests for practice at any time (maha/<id>.json, not locked), live: the heading of the live test, subs: [[subject, questions]]}].
    A tab with papers shows its next live test on top and every test as one row.
    A test that all of Gujarat took together stays here afterwards, for whoever missed it; before its result this page shows its countdown card ---------- */
-let mkTab=0,mkBusy=false;
-const mkTabs=()=>mhOn()?(Array.isArray(MC.mocks)?MC.mocks:[]).map(g=>({name:str(g.name),tests:(Array.isArray(g.tests)?g.tests:[]).filter(id=>MC.events.some(e=>e.id===id)),papers:MC.papers.filter(e=>(g.papers||[]).includes(e)),subs:g.subs||[],live:str(g.live)||"LIVE મોક ટેસ્ટ"})).filter(g=>g.name&&(g.tests.length||g.papers.length)):[];
+let mkTab=0,mkPick="",mkBusy=false; // mkPick: the exam the student has pressed; the place of the buttons can change
+/* the exam whose live test comes next stands first, until 8:00 on the morning after its result (as on the home page); exams without a coming test follow in the order of the config */
+const mkSoon=g=>Math.min(...g.tests.map(id=>{const e=mhEv(id);return mhNow()<mhEnd(e)?e.s:Infinity}),Infinity),mkTabs=()=>mkAll().map((g,i)=>({g,i,s:mkSoon(g)})).sort((a,b)=>a.s===b.s?a.i-b.i:a.s<b.s?-1:1).map(x=>x.g);
+const mkAll=()=>mhOn()?(Array.isArray(MC.mocks)?MC.mocks:[]).map(g=>({name:str(g.name),tests:(Array.isArray(g.tests)?g.tests:[]).filter(id=>MC.events.some(e=>e.id===id)),papers:MC.papers.filter(e=>(g.papers||[]).includes(e)),subs:g.subs||[],live:str(g.live)||"LIVE મોક ટેસ્ટ"})).filter(g=>g.name&&(g.tests.length||g.papers.length)):[];
 const mkHalf=id=>{const m=(S.mock||{})[id];return m&&Array.isArray(m.ans)&&m.ans.some(v=>v!=null)?m:null};
 const mkKeep=()=>{S.mock=S.mock||{};S.mock[Q.mk]={ans:Q.ans.map(v=>v==null?null:v),left:Q.free?0:Math.max(60,left)};save()};
 function mkCard(id){
@@ -556,11 +558,11 @@ function mkGroup(g){
 }
 function renderTest(){
   const g=mkTabs();$("tSoon").hidden=!!g.length;$("tMock").hidden=!g.length;if(!g.length)return;
-  mkTab=Math.min(mkTab,g.length-1);
+  mkTab=Math.max(0,g.findIndex(x=>x.name===mkPick));
   $("tTabs").innerHTML=g.map((x,i)=>{ // every exam: its cartoon and its name
     const t=MC.events.find(e=>x.tests.includes(e.id)&&mhPic[e.theme]);
     return`<button class="ext ${t?t.theme:""}" role="tab" data-i="${i}" aria-selected="${i===mkTab}">${t?`<span class="exf"><img src="${BASE()}maha/${mhPic[t.theme][1]}" alt="" width="58" height="66"></span>`:""}<b>${esc(x.name)}</b></button>`}).join("");
-  $("tList").innerHTML=(MC.demo?`<div class="mhd"><b>ખાનગી preview: કયો સમય જોવો છે?</b><div>${[["","અત્યારે"],["sat","હોમ: ટેસ્ટના દિવસે સવારે"],["on","હોમ: ટેસ્ટ ચાલુ"],["done","પરિણામ પછી"]].map(([k,n])=>`<button data-demo="${k}" aria-pressed="${(MC.dk||"")===k}">${n}</button>`).join("")}</div></div>`:"")+(g[mkTab].papers.length||g[mkTab].subs.length?mkGroup(g[mkTab]):g[mkTab].tests.map(mkCard).reverse().join(""));
+  $("tList").innerHTML=(MC.demo?`<div class="mhd"><b>ખાનગી preview: કયો સમય જોવો છે?</b><div>${[["","અત્યારે"],["sat","હોમ: ટેસ્ટના દિવસે સવારે"],["on","હોમ: ટેસ્ટ ચાલુ"],["done","પરિણામ પછી"],["n1","પહેલી ટેસ્ટ પતે પછી"],["n2","બીજી ટેસ્ટ પતે પછી"]].map(([k,n])=>`<button data-demo="${k}" aria-pressed="${(MC.dk||"")===k}">${n}</button>`).join("")}</div></div>`:"")+(g[mkTab].papers.length||g[mkTab].subs.length?mkGroup(g[mkTab]):g[mkTab].tests.map(mkCard).reverse().join(""));
   mhTickSoon();
 }
 async function mkStart(id,fresh){
@@ -1095,8 +1097,8 @@ onBtn("uList",b=>{if(b.dataset.more){uMore+=JOB_PAGE;renderUpd();return}
   waShare(["📢 *"+u.title+"*",(u.tag||UPD_KIND[u.kind][0])+" જાહેર",u.org,u.exam?"પરીક્ષા: "+u.exam:"",u.date&&!(u.exam&&/પરીક્ષા/.test(u.dateLbl))?(u.dateLbl||"તારીખ")+": "+gDate(u.date):"",u.official?"સત્તાવાર વેબસાઇટ: "+u.official:"","","📲 પરીક્ષાની આવી માહિતી રોજ મેળવવા Current With Kishan Sir એપ:"].filter((l,i)=>l||i===6).join("\n"))});
 onBtn("fTabs",b=>{fTab=b.dataset.t;renderPdf()});
 onBtn("mGrid",b=>{mSub=b.dataset.s;mOpen=true;mPart="topic";mGrp=0;mTop=scrollY;try{history.pushState({ms:1},"")}catch(e){}renderMcq();window.scrollTo(0,0)});
-onBtn("tTabs",b=>{mkTab=+b.dataset.i;renderTest()});
-onBtn("tList",b=>{if(b.dataset.demo!=null){MC.dk=b.dataset.demo;mhDemo=0;const e=mhEv(mhId());if(MC.dk)mhDemo=(MC.dk==="sat"?mhDay(e.s)+600*MIN:MC.dk==="on"?e.s+5*MIN:e.s+(e.res+1)*MIN)-Date.now();return/sat|on/.test(MC.dk)?go("home"):renderTest()}if(b.dataset.t)mkStart(b.dataset.t,!!b.dataset.new)});
+onBtn("tTabs",b=>{mkPick=b.lastElementChild.textContent;renderTest()});
+onBtn("tList",b=>{if(b.dataset.demo!=null){MC.dk=b.dataset.demo;mhDemo=0;const e=mhEv(mhId());if(MC.dk)mkPick="";if(/^n\d/.test(MC.dk)){const x=MC.events.filter(e=>Date.now()<mhEnd(e))[MC.dk[1]-1]||e;mhDemo=mhEnd(x)+MIN-Date.now()}else if(MC.dk)mhDemo=(MC.dk==="sat"?mhDay(e.s)+600*MIN:MC.dk==="on"?e.s+5*MIN:e.s+(e.res+1)*MIN)-Date.now();return/sat|on/.test(MC.dk)?go("home"):renderTest()}if(b.dataset.t)mkStart(b.dataset.t,!!b.dataset.new)});
 onBtn("mOne",b=>{if(b.dataset.a==="back")return history.back();
   if(b.dataset.p){mPart=b.dataset.p;mGrp=0;return renderMcq()}
   if(b.dataset.g){const g=+b.dataset.g;mGrp=mGrp===g?-1:g;renderMcq();const h=$("mOne").querySelector(`[data-g="${g}"]`);if(h&&h.getBoundingClientRect().top<70)h.scrollIntoView({block:"start"});return}
