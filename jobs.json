@@ -202,7 +202,7 @@
    "fee": "",
    "posted": "2026-12-22",
    "id": "2026/12/edii-gujarat-skill-development-fellowship-gsdf-recruitment-2026",
-   "official": "https://www.ediindia.org",
+   "official": "https://ediindia.org/career/edii-invites-application-for-gujarat-skill-development-fellowship-gsdf/",
    "edu": [
     "grad"
    ]
@@ -342,7 +342,7 @@
    "fee": "",
    "posted": "2026-12-15",
    "id": "2026/12/bj-medical-college-ahmedabad-recruitment-2026",
-   "official": "",
+   "official": "https://bjmcabd.edu.in",
    "edu": [
     "10",
     "12",
@@ -465,7 +465,9 @@
    "posted": "2026-12-14",
    "id": "2026/12/mha-dcpw-recruitment-2026",
    "official": "https://dcpw.gov.in",
-   "edu": []
+   "edu": [
+    "svc"
+   ]
   },
   {
    "scope": "central",
