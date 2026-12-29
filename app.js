@@ -1337,7 +1337,7 @@ function meAsk(){if(S.me||meOff)return;if(Q&&!Q.done)return void setTimeout(meAs
 async function meSend(){ // again after every change and every 90 days: the server deletes whoever has not opened the app for a year
   const m=S.me;if(!MC||MC.demo||!m||meBusy||m.s&&Date.now()-m.s<90*DAY)return;
   meBusy=true;try{const r=await mhFetch("/join",{method:"POST",body:JSON.stringify({id:m.id,n:m.n,d:m.d})});if(r.ok&&S.me===m){m.s=Date.now();save()}}catch(e){}meBusy=false;if(S.me!==m)meSend()}
-const meRow=()=>S.me?`<div class="box mhn1"><div><span>તમારું નામ અને જિલ્લો</span><b>${esc(S.me.n)}, ${DIST[S.me.d]}</b></div><button class="ghost me">બદલો</button></div>`:"";
+const meRow=x=>S.me?`<div class="box mhn1"><div><span>તમારું નામ અને જિલ્લો</span><b>${esc(S.me.n)}, ${DIST[S.me.d]}</b>${x?`<span>${x}</span>`:""}</div><button class="ghost me">બદલો</button></div>`:"";
 $("nmOk").addEventListener("click",nmSave);$("nmX").addEventListener("click",nmClose);$("nmT").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("nmT").blur()}});
 $("nmF").addEventListener("click",e=>{if(e.target===$("nmF"))nmClose()});document.addEventListener("click",e=>{if(e.target.closest("button.me"))nmOpen()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")nmClose()});addEventListener("hashchange",nmClose);
@@ -1546,7 +1546,7 @@ function renderSocial(){
    All get the same questions at the same time; after the result time each one sees the rank in Gujarat.
    maha/config.json switches it on: {on, api and api2: addresses of the server, demo, events:[{id, title, sub: small line under the title, theme: "police" (constable), "bus" (conductor) or "tet" (teacher) = its own colours and picture, start, min, res: minutes after the start when the result opens, n, parts:[{name,n,subs:[[name,n]]}], pass: % needed in every part, neg: 0 = no negative marks, cut: [[who, marks, %]] = pass mark of the whole paper, topics}]}.
    Nothing is shown while the file is missing, "on" is false, or there is neither a server nor "demo". demo = private preview: sample numbers, always labelled so.
-   The phone marks the test. It sends only the number of right and wrong answers of each part and a random number kept on the phone (so that one phone counts once), the name, shown to everybody only for ranks 1 to 3 (event.hide = [id] hides one), and the district, only counted. No mobile number, no login.
+   The phone marks the test. It sends only the number of right and wrong answers of each part and a random number kept on the phone (so that one phone counts once), the name, shown to everybody only for ranks 1 to 3 (event.hide = [id] hides one), and the district, counted and shown beside the names of ranks 1 to 3. No mobile number, no login.
    Questions come early but locked (maha/<id>.json, made by tools/make_event.py); the server gives the key from the start. */
 let MC=null,mhOff=0,mhDemo=0,mhT=null,mhPh="",mhSending=false,mhAsking=false;const MQ={},MF={};
 const MIN=6e4,IST=330*MIN,DAY=864e5,mhNow=()=>Date.now()+mhOff+mhDemo,mhNum=n=>Number(n).toLocaleString("en-IN");
@@ -1563,11 +1563,14 @@ let mhLateAt=0;
 /* ranks 1 to 3 with names, the same on every phone: tp = {id, l: [[rank, students with these marks, marks, [[name, id]]]]} */
 const mhTop3=id=>{const t=mhState().tp;return t&&t.id===id?t.l:null};
 const mhNeedTop=id=>!mhTop3(id)&&(mhShow()||view()==="maha")&&mhNow()<mhEv(id).s+30*DAY;
-function mhTopOf(d,n){const l=[];if(!Array.isArray(d.top)||!d.top.length)return l;for(let k=d.h.length-1,up=0;k>=0&&up<3;k--)if(d.h[k]){l.push([up+1,d.h[k],(k-n)/4,d.top.filter(x=>x[0]===k).map(x=>[str(x[1]),str(x[2])])]);up+=d.h[k]}return l}
+function mhTopOf(d,n){const l=[];if(!Array.isArray(d.top)||!d.top.length)return l;for(let k=d.h.length-1,up=0;k>=0&&up<3;k--)if(d.h[k]){l.push([up+1,d.h[k],(k-n)/4,d.top.filter(x=>x[0]===k).map(x=>[str(x[1]),str(x[2]),Number.isInteger(x[3])?x[3]:-1])]);up+=d.h[k]}return l}
 function mhPod(id){
   const l=mhTop3(id)||[],e=mhEv(id),t=mhMine(id),hide=Array.isArray(e.hide)?e.hide:[];if(!l.length)return"";
-  return`<div class="mh3" role="list">${l.map(([r,c,m,nm])=>{const a=nm.filter(x=>x[0]&&!hide.includes(x[1])).map(x=>esc(x[0])).slice(0,5),me=t&&t.r&&t.sent===1&&t.r.rank===r,z=c-a.length;
-    return`<div role="listitem" class="r${r}${me?" me":""}"><i>${r}</i><b>${a.join(", ")}${z>0?(a.length?` <small>+ બીજા ${mhNum(z)}</small>`:`<small>${c>1?mhNum(c)+" વિદ્યાર્થી":"નામ લખ્યું નથી"}</small>`):""}${me?" <em>તમે</em>":""}</b><span>${fmt(m)}<small>ગુણ</small></span></div>`}).join("")}</div>`;
+  /* every name on a line of its own with its district, and the student's own rank below the first three */
+  const who=(n,d)=>esc(n)+(DIST[d]?` <small>(${DIST[d]})</small>`:""),me=t&&t.r?t.r.rank:0,own=me&&!(t.sent===1&&l.some(x=>x[0]===me));
+  return`<div class="mh3" role="list">${l.map(([r,c,m,nm])=>{const a=nm.filter(x=>x[0]&&!hide.includes(x[1])).map(x=>who(x[0],x[2])).slice(0,5),I=t&&t.sent===1&&me===r,z=c-a.length;
+    if(z>0)a.push(a.length?`<small>+ બીજા ${mhNum(z)}</small>`:`<small>${c>1?mhNum(c)+" વિદ્યાર્થી":"નામ લખ્યું નથી"}</small>`);
+    return`<div role="listitem" class="r${r}${I?" me":""}"><i>${r}</i><b>${a.map(x=>`<u>${x}</u>`).join("")}<span>${fmt(m)} ગુણ${I?"<em>તમે</em>":""}</span></b></div>`}).join("")}${own?`<div role="listitem" class="own"><i>${mhNum(me)}</i><b><u>${S.me?who(S.me.n,S.me.d):"તમારો ક્રમ"}</u><span>${fmt(t.c-t.w*mhNeg(e))} ગુણ<em>તમે</em></span></b></div>`:""}</div>`;
 }
 /* an earlier test of this phone whose marks or rank have not come yet: the app was closed until the next morning */
 const mhLate=id=>Object.keys(mhState().t).find(k=>{const t=mhMine(k),e=mhEv(k);return k!==id&&e&&e.s&&mhPhase(k)==="done"&&mhNow()<e.s+30*DAY&&!t.busy&&!(t.done&&t.r)});
@@ -1646,10 +1649,10 @@ function renderMaha(){
   if(p==="done"&&t&&t.done)b+=mhRes(id);
   if(p==="done"&&!(t&&t.done))b+='<button class="go" data-a="prac" style="margin-top:16px">પ્રેક્ટિસ માટે આ ટેસ્ટ આપો</button><p class="small" style="text-align:center">પ્રેક્ટિસમાં રેન્ક આવતો નથી.</p>';
   if((p==="live"||p==="wait")&&t&&t.done)b+=`<p class="note">${t.sent===1?"તમારા ગુણ મોકલાઈ ગયા છે.":t.sent===-1?"તમારા ગુણ સમયસર મોકલી શકાયા નથી.":"તમારા ગુણ મોકલાઈ રહ્યા છે. ઇન્ટરનેટ ચાલુ રાખો."} સાચા જવાબ પણ પરિણામ સાથે દેખાશે.</p>`;
-  if(p==="pre"||p==="live"&&!(t&&t.done))b+=meRow()+`<div class="mhg"><div><b>${e.n}</b><span>પ્રશ્ન</span></div><div><b>${e.min}</b><span>મિનિટ</span></div><div><b>+1</b><span>સાચો જવાબ</span></div>${mhNegBox(e)}</div>
-    <h2>કેવી રીતે આપવી?</h2><ul class="mhl"><li>${mhWeek(e)}ે ${mhAt(e,0)} વાગ્યે એપ ખોલો અને "ટેસ્ટ શરૂ કરો" દબાવો.</li><li>ટેસ્ટ બધા માટે ${mhAt(e,e.min)} વાગ્યે પૂરી થશે. મોડા આવશો તો ઓછો સમય મળશે.</li><li>એપ બંધ થઈ જાય તો ચિંતા નહીં, જવાબ સચવાયેલા રહે છે. ફરી ખોલીને "ટેસ્ટ ચાલુ રાખો" દબાવો.</li><li>${mhAt(e,e.res)} વાગ્યે ગુજરાતમાં તમારો રેન્ક, સાચા જવાબ અને સમજૂતી દેખાશે.</li><li>પહેલા 3 રેન્કવાળાનાં નામ બધાના ફોનમાં દેખાશે.</li><li>એક ફોનથી એક જ વાર ટેસ્ટ આપી શકાશે. સરખા ગુણવાળાનો રેન્ક સરખો ગણાશે.</li></ul>
+  if(p==="pre"||p==="live"&&!(t&&t.done))b+=meRow("પહેલા 3 રેન્કમાં આવો તો આ નામ અને જિલ્લો બધાને દેખાશે.")+`<div class="mhg"><div><b>${e.n}</b><span>પ્રશ્ન</span></div><div><b>${e.min}</b><span>મિનિટ</span></div><div><b>+1</b><span>સાચો જવાબ</span></div>${mhNegBox(e)}</div>
+    <h2>કેવી રીતે આપવી?</h2><ul class="mhl"><li>${mhWeek(e)}ે ${mhAt(e,0)} વાગ્યે એપ ખોલો અને "ટેસ્ટ શરૂ કરો" દબાવો.</li><li>ટેસ્ટ બધા માટે ${mhAt(e,e.min)} વાગ્યે પૂરી થશે. મોડા આવશો તો ઓછો સમય મળશે.</li><li>એપ બંધ થઈ જાય તો ચિંતા નહીં, જવાબ સચવાયેલા રહે છે. ફરી ખોલીને "ટેસ્ટ ચાલુ રાખો" દબાવો.</li><li>${mhAt(e,e.res)} વાગ્યે ગુજરાતમાં તમારો રેન્ક, સાચા જવાબ અને સમજૂતી દેખાશે.</li><li>પહેલા 3 રેન્કવાળાનાં નામ અને જિલ્લો બધાના ફોનમાં દેખાશે.</li><li>એક ફોનથી એક જ વાર ટેસ્ટ આપી શકાશે. સરખા ગુણવાળાનો રેન્ક સરખો ગણાશે.</li></ul>
     <h2>શું પૂછાશે?</h2><div class="box">${e.parts.map(q=>`<div class="mhq"><div><b>${esc(q.name)} · ${q.n} ગુણ</b>${(q.subs||[]).map(([n,k])=>`<span>${esc(n)}: ${k} પ્રશ્ન</span>`).join("")}</div></div>`).join("")}${e.topics?esc(e.topics):""}${e.pass&&e.parts.length?`<p class="small" style="margin:8px 0 0">દરેક Part માં ઓછામાં ઓછા ${e.pass}% ગુણ જરૂરી: ${e.parts.map(q=>esc(q.name)+" માં "+fmt(mhNeed(e,q))).join(", ")}.</p>`:""}</div>${e.cut?`<h2>પાસ થવા કેટલા ગુણ?</h2><div class="box">${mhCut(e)}</div>`:""}
-    <p class="small" style="margin-top:14px">આ પ્રેક્ટિસ માટેની ટેસ્ટ છે, સત્તાવાર પરીક્ષા નથી. મોબાઇલ નંબર કે login માંગતા નથી. રેન્ક એપમાં ટેસ્ટ આપનાર વિદ્યાર્થીઓમાં ગણાય છે. ફક્ત સાચા-ખોટા જવાબની સંખ્યા, ફોનમાં બનેલો એક random નંબર, તમારું નામ અને જિલ્લો મોકલાય છે. નામ પહેલા 3 રેન્ક બતાવવા માટે જ વપરાય છે.</p>`;
+    <p class="small" style="margin-top:14px">આ પ્રેક્ટિસ માટેની ટેસ્ટ છે, સત્તાવાર પરીક્ષા નથી. મોબાઇલ નંબર કે login માંગતા નથી. રેન્ક એપમાં ટેસ્ટ આપનાર વિદ્યાર્થીઓમાં ગણાય છે. ફક્ત સાચા-ખોટા જવાબની સંખ્યા, ફોનમાં બનેલો એક random નંબર, તમારું નામ અને જિલ્લો મોકલાય છે. નામ અને જિલ્લો પહેલા 3 રેન્કમાં હોય તો જ બીજાને દેખાય છે.</p>`;
   if(p!=="done"&&old)b+=`<h2>${esc(mhEv(old).title)}: તમારું પરિણામ</h2><section class="mhc"><span class="mhk">ગુજરાતમાં તમારો રેન્ક</span><div class="mhr"><b>${mhNum(mhMine(old).r.rank)}</b><span>${mhNum(mhMine(old).r.n)} વિદ્યાર્થીઓમાંથી</span></div>${mhMine(old).r.pct?`<span class="mhp">તમે ${mhMine(old).r.pct}% વિદ્યાર્થીઓથી આગળ</span>`:""}</section><div class="row"><button class="ghost" data-a="rev" data-k="${old}">જવાબ અને સમજૂતી</button></div>`;
   $("mhBody").innerHTML=b;mhTickSoon();if(p==="pre"&&mhTo(id,p)<20*MIN)mhFile(id); // the locked file comes before the crowd
 }
@@ -1694,7 +1697,7 @@ async function mhSweep(id){const t=mhMine(id);t.busy=1;const qs=await mhLoad(id)
 /* ---------- the server ---------- */
 /* api: on the app's own address. api2: the server's other address, tried when the first one cannot be reached or is not working */
 const mhFetch=async(p,o)=>{let r=null;try{r=await fetch(MC.api+p,o)}catch(e){}if((!r||r.status>=404&&r.status!==410)&&MC.api2)r=await fetch(MC.api2+p,o);if(!r)throw 0;return r};
-const mhBody=(id,t)=>JSON.stringify({id,u:mhState().u,p:t.p,...(S.me?{m:S.me.n,d:S.me.d}:{})});
+const mhBody=(id,t)=>JSON.stringify({id,u:mhState().u,p:t.p,...(S.me?{m:S.me.n,d:S.me.d,g:1}:{})}); // g: the page has said that ranks 1 to 3 are shown with name and district
 let mhWaitTo=0,mhTry=0;
 async function mhSend(id){
   const t=mhMine(id),e=mhEv(id);if(mhSending||t.sent)return;
@@ -1713,7 +1716,7 @@ function mhRank(h,t,n0,pass,neg){ // h[k]: how many students have k = 4 x marks 
 }
 async function mhResult(id){
   const t=mhMine(id),e=mhEv(id),n=e.n,mine=t&&t.done;if(!mine&&!mhNeedTop(id))return;mhAsking=true;let d=null;
-  if(MC.demo){const h=Array(5*n+1).fill(0),mean=.44*n*4+n,sd=.17*n*4;let a=0;for(let k=0;k<h.length;k++)a+=h[k]=mhNeg(e)||(k-n)%4===0?Math.round((mhNeg(e)?1:4)*52480*Math.exp(-.5*((k-mean)/sd)**2)/(sd*2.5066)):0;if(mine)h[4*t.c-(mhNeg(e)?t.w:0)+n]++;d={h,pass:Math.round(a*.46)};d.top=[];for(let k=h.length-1;k>=0&&d.top.length<3;k--)for(let i=0;i<h[k]&&d.top.length<3;i++)d.top.push([k,["રાહુલ પટેલ (નમૂનો)","મીરા શાહ (નમૂનો)","વિજય ઠાકોર (નમૂનો)"][d.top.length],"x"+k+i])}
+  if(MC.demo){const h=Array(5*n+1).fill(0),mean=.44*n*4+n,sd=.17*n*4;let a=0;for(let k=0;k<h.length;k++)a+=h[k]=mhNeg(e)||(k-n)%4===0?Math.round((mhNeg(e)?1:4)*52480*Math.exp(-.5*((k-mean)/sd)**2)/(sd*2.5066)):0;for(let k=5*n-40;k<=5*n;k++)h[k]=k===5*n-16||k===5*n-20||k===5*n-28?1:0;if(mine)h[4*t.c-(mhNeg(e)?t.w:0)+n]++;d={h,pass:Math.round(a*.46)};d.top=[];for(let k=h.length-1;k>=0&&d.top.length<3;k--)for(let i=0;i<h[k]&&d.top.length<3;i++)d.top.push([k,["રાહુલ પટેલ (નમૂનો)","મીરા શાહ (નમૂનો)","વિજય ઠાકોર (નમૂનો)"][d.top.length],"x"+k+i,[7,1,27][d.top.length]])}
   else{await new Promise(r=>setTimeout(r,Math.random()*12000));try{const r=await mhFetch("/result?id="+id);if(r.ok)d=await r.json()}catch(x){}}
   if(d&&Array.isArray(d.h)&&d.h.length===5*n+1){if(mine)t.r=mhRank(d.h,t,n,d.pass,mhNeg(e));mhState().tp={id,l:mhTopOf(d,n)};save()}else await new Promise(r=>setTimeout(r,Math.min(300,10*2**mhTry++)*1e3));
   mhAsking=false;mhTick();
