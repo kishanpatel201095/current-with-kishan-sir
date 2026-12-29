@@ -16,8 +16,23 @@
      "n": 200,
      "note": "જવાબ સાથે (ફાઇનલ આન્સર કી)",
      "file": "papers/Constable-LRD_2026-06-14_Final-Answers.pdf"
+    },
+    {
+     "title": "કોન્સ્ટેબલ (લોકરક્ષક)",
+     "date": "2025-06-15",
+     "n": 200,
+     "note": "આન્સર કી મળી નથી",
+     "file": "papers/Constable-LRD_2025-06-15.pdf"
+    },
+    {
+     "title": "કોન્સ્ટેબલ (લોકરક્ષક)",
+     "date": "2022-04-10",
+     "n": 100,
+     "note": "Series A · જવાબ સાથે (ફાઇનલ આન્સર કી)",
+     "file": "papers/Constable-LRD_2022-04-10_Final-Answers.pdf"
     }
-   ]
+   ],
+   "pen": 1
   },
   {
    "id": "psi",
@@ -35,8 +50,31 @@
      "n": 200,
      "note": "જવાબ સાથે (ફાઇનલ આન્સર કી)",
      "file": "papers/PSI-Paper-1_2026-04-19_Final-Answers.pdf"
+    },
+    {
+     "title": "PSI પેપર 1 (Part A અને B)",
+     "date": "2025-04-13",
+     "n": 200,
+     "note": "જવાબ સાથે (કામચલાઉ આન્સર કી)",
+     "file": "papers/PSI-Paper-1_2025-04-13_Provisional-Answers.pdf"
+    },
+    {
+     "title": "PSI, ASI અને ઇન્ટેલિજન્સ ઓફિસર",
+     "date": "2022-03-06",
+     "n": 100,
+     "note": "જવાબ સાથે (ફાઇનલ આન્સર કી)",
+     "file": "papers/PSI-ASI-IO_2022-03-06_Final-Answers.pdf"
+    },
+    {
+     "title": "PSI મોડ 2 (GSSSB ખાતાકીય)",
+     "date": "2022-01-16",
+     "n": 200,
+     "note": "Series C · ફાઇનલ આન્સર કી",
+     "file": "papers/PSI-Mode-2_2022-01-16_Series-C.pdf",
+     "key": "papers/PSI-Mode-2_2022-01-16_Series-C_Final-Answer-Key.pdf"
     }
-   ]
+   ],
+   "pen": 1
   },
   {
    "id": "conductor",
@@ -49,14 +87,58 @@
    ],
    "papers": [
     {
+     "title": "GSRTC કંડક્ટર (દિવ્યાંગ ખાસ ભરતી)",
+     "date": "2026-09-20",
+     "n": 100,
+     "note": "Series B · ફાઇનલ આન્સર કી",
+     "file": "papers/GSRTC-Conductor_2026-09-20_Series-B.pdf",
+     "key": "papers/GSRTC-Conductor_2026-09-20_Series-B_Final-Answer-Key.pdf"
+    },
+    {
      "title": "GSRTC કંડક્ટર",
      "date": "2024-12-29",
      "n": 100,
      "note": "Series C · જવાબ સાથે",
      "file": "papers/GSRTC-Conductor_2024-12-29_Series-C.pdf",
      "key": "papers/GSRTC-Conductor_2024-12-29_Final-Answer-Key.pdf"
+    },
+    {
+     "title": "GSRTC કંડક્ટર",
+     "date": "2021-09-05",
+     "n": 100,
+     "note": "Series D · ફાઇનલ આન્સર કી",
+     "file": "papers/GSRTC-Conductor_2021-09-05_Series-D.pdf",
+     "key": "papers/GSRTC-Conductor_2021-09-05_Series-D_Final-Answer-Key.pdf"
     }
-   ]
+   ],
+   "pen": 1
+  },
+  {
+   "id": "driver",
+   "name": "ડ્રાઇવર",
+   "pic": "papers/c/driver.svg",
+   "col": [
+    "#c08a3a",
+    "#6b4712",
+    "#fbe9cd"
+   ],
+   "papers": [
+    {
+     "title": "હાઈકોર્ટ ડ્રાઇવર",
+     "date": "2024-10-26",
+     "n": 100,
+     "note": "Series W · આન્સર કી મળી નથી",
+     "file": "papers/High-Court-Driver_2024-10-26.pdf"
+    },
+    {
+     "title": "GSRTC ડ્રાઇવર",
+     "date": "2024-01-28",
+     "n": 100,
+     "note": "Series C · આન્સર કી મળી નથી",
+     "file": "papers/GSRTC-Driver_2024-01-28_Series-C.pdf"
+    }
+   ],
+   "pen": 1
   },
   {
    "id": "helper",
@@ -75,8 +157,17 @@
      "note": "Series D · પેનની નિશાની ઉમેદવારની છે, સાચા જવાબ આન્સર કીમાં જુઓ",
      "file": "papers/GSRTC-Helper_2026-09-20_Series-D.pdf",
      "key": "papers/GSRTC-Helper_2026-09-20_Series-D_Final-Answer-Key.pdf"
+    },
+    {
+     "title": "GSRTC હેલ્પર",
+     "date": "2025-10-05",
+     "n": 100,
+     "note": "Series C · ફાઇનલ આન્સર કી",
+     "file": "papers/GSRTC-Helper_2025-10-05_Series-C.pdf",
+     "key": "papers/GSRTC-Helper_2025-10-05_Series-C_Final-Answer-Key.pdf"
     }
-   ]
+   ],
+   "pen": 1
   },
   {
    "id": "tet1",
@@ -102,8 +193,32 @@
      "n": 150,
      "note": "Set A",
      "file": "papers/TET-1_2023-04-16_Set-A.pdf"
+    },
+    {
+     "title": "TET-1 (ધોરણ 1 થી 5)",
+     "date": "2018-03-04",
+     "n": 150,
+     "note": "કામચલાઉ આન્સર કી",
+     "file": "papers/TET-1_2018-03-04.pdf",
+     "key": "papers/TET-1_2018-03-04_Provisional-Answer-Key.pdf"
+    },
+    {
+     "title": "TET-1 (ધોરણ 1 થી 5)",
+     "n": 150,
+     "note": "આન્સર કી મળી નથી",
+     "file": "papers/TET-1_2015.pdf",
+     "year": "2015",
+     "when": "વર્ષ 2015"
+    },
+    {
+     "title": "TET-1 (ધોરણ 1 થી 5)",
+     "date": "2014-08-30",
+     "n": 150,
+     "note": "આન્સર કી મળી નથી",
+     "file": "papers/TET-1_2014-08-30.pdf"
     }
-   ]
+   ],
+   "pen": 1
   },
   {
    "id": "tet2",
@@ -138,8 +253,357 @@
      "note": "Set A",
      "file": "papers/TET-2-Language_2023-04-23_Set-A.pdf",
      "key": "papers/TET-2-Language_2023-04-23_Final-Answer-Key.pdf"
+    },
+    {
+     "title": "TET-2 ગણિત-વિજ્ઞાન",
+     "date": "2017-08-20",
+     "n": 150,
+     "note": "ફાઇનલ આન્સર કી",
+     "file": "papers/TET-2-Maths-Science_2017-08-20.pdf",
+     "key": "papers/TET-2-Maths-Science_2017-08-20_Final-Answer-Key.pdf"
+    },
+    {
+     "title": "TET-2 સામાજિક વિજ્ઞાન",
+     "date": "2017-08-20",
+     "n": 150,
+     "note": "ફાઇનલ આન્સર કી",
+     "file": "papers/TET-2-Social-Science_2017-08-20.pdf",
+     "key": "papers/TET-2-Social-Science_2017-08-20_Final-Answer-Key.pdf"
     }
+   ],
+   "pen": 1
+  },
+  {
+   "id": "tat",
+   "name": "TAT",
+   "pic": "papers/c/tat.svg",
+   "col": [
+    "#2f7cc4",
+    "#123f6e",
+    "#d6e8f8"
+   ],
+   "papers": [
+    {
+     "title": "TAT-S ગુજરાતી",
+     "date": "2026-05-03",
+     "n": 200,
+     "note": "Set A · ફાઇનલ આન્સર કી",
+     "file": "papers/TAT-S-Gujarati_2026-05-03_Set-A.pdf",
+     "g": "TAT-S 2026",
+     "key": "papers/TAT-S-Gujarati_2026-05-03_Set-A_Final-Answer-Key.pdf"
+    },
+    {
+     "title": "TAT-S સામાજિક વિજ્ઞાન",
+     "date": "2026-05-03",
+     "n": 200,
+     "note": "Set A · ફાઇનલ આન્સર કી",
+     "file": "papers/TAT-S-Social-Science_2026-05-03_Set-A.pdf",
+     "g": "TAT-S 2026",
+     "key": "papers/TAT-S-Social-Science_2026-05-03_Set-A_Final-Answer-Key.pdf"
+    },
+    {
+     "title": "TAT-S ગણિત-વિજ્ઞાન",
+     "date": "2026-05-03",
+     "n": 200,
+     "note": "Set A · ફાઇનલ આન્સર કી",
+     "file": "papers/TAT-S-Maths-Science_2026-05-03_Set-A.pdf",
+     "g": "TAT-S 2026",
+     "key": "papers/TAT-S-Maths-Science_2026-05-03_Set-A_Final-Answer-Key.pdf"
+    },
+    {
+     "title": "TAT-S અંગ્રેજી",
+     "date": "2026-05-03",
+     "n": 200,
+     "note": "Set A · ફાઇનલ આન્સર કી",
+     "file": "papers/TAT-S-English_2026-05-03_Set-A.pdf",
+     "g": "TAT-S 2026",
+     "key": "papers/TAT-S-English_2026-05-03_Set-A_Final-Answer-Key.pdf"
+    },
+    {
+     "title": "TAT-S હિન્દી",
+     "date": "2026-05-03",
+     "n": 200,
+     "note": "Set A · ફાઇનલ આન્સર કી",
+     "file": "papers/TAT-S-Hindi_2026-05-03_Set-A.pdf",
+     "g": "TAT-S 2026",
+     "key": "papers/TAT-S-Hindi_2026-05-03_Set-A_Final-Answer-Key.pdf"
+    },
+    {
+     "title": "TAT-S સંસ્કૃત",
+     "date": "2026-05-03",
+     "n": 200,
+     "note": "Set A · ફાઇનલ આન્સર કી",
+     "file": "papers/TAT-S-Sanskrit_2026-05-03_Set-A.pdf",
+     "g": "TAT-S 2026",
+     "key": "papers/TAT-S-Sanskrit_2026-05-03_Set-A_Final-Answer-Key.pdf"
+    },
+    {
+     "title": "TAT-S કમ્પ્યૂટર",
+     "date": "2026-05-03",
+     "n": 200,
+     "note": "Set A · ફાઇનલ આન્સર કી",
+     "file": "papers/TAT-S-Computer_2026-05-03_Set-A.pdf",
+     "g": "TAT-S 2026",
+     "key": "papers/TAT-S-Computer_2026-05-03_Set-A_Final-Answer-Key.pdf"
+    },
+    {
+     "title": "TAT-S શારીરિક શિક્ષણ",
+     "date": "2026-05-03",
+     "n": 200,
+     "note": "Set A · ફાઇનલ આન્સર કી",
+     "file": "papers/TAT-S-Physical-Education_2026-05-03_Set-A.pdf",
+     "g": "TAT-S 2026",
+     "key": "papers/TAT-S-Physical-Education_2026-05-03_Set-A_Final-Answer-Key.pdf"
+    },
+    {
+     "title": "TAT-HS ગુજરાતી",
+     "date": "2026-04-12",
+     "n": 200,
+     "note": "Set A · ફાઇનલ આન્સર કી",
+     "file": "papers/TAT-HS-Gujarati_2026-04-12_Set-A.pdf",
+     "g": "TAT-HS 2026",
+     "key": "papers/TAT-HS-Gujarati_2026-04-12_Set-A_Final-Answer-Key.pdf"
+    },
+    {
+     "title": "TAT-HS અંગ્રેજી",
+     "date": "2026-04-12",
+     "n": 200,
+     "note": "Set A · ફાઇનલ આન્સર કી",
+     "file": "papers/TAT-HS-English_2026-04-12_Set-A.pdf",
+     "g": "TAT-HS 2026",
+     "key": "papers/TAT-HS-English_2026-04-12_Set-A_Final-Answer-Key.pdf"
+    },
+    {
+     "title": "TAT-HS હિન્દી",
+     "date": "2026-04-12",
+     "n": 200,
+     "note": "Set A · ફાઇનલ આન્સર કી",
+     "file": "papers/TAT-HS-Hindi_2026-04-12_Set-A.pdf",
+     "g": "TAT-HS 2026",
+     "key": "papers/TAT-HS-Hindi_2026-04-12_Set-A_Final-Answer-Key.pdf"
+    },
+    {
+     "title": "TAT-HS સંસ્કૃત",
+     "date": "2026-04-12",
+     "n": 200,
+     "note": "Set A · ફાઇનલ આન્સર કી",
+     "file": "papers/TAT-HS-Sanskrit_2026-04-12_Set-A.pdf",
+     "g": "TAT-HS 2026",
+     "key": "papers/TAT-HS-Sanskrit_2026-04-12_Set-A_Final-Answer-Key.pdf"
+    },
+    {
+     "title": "TAT-HS એકાઉન્ટ અને કોમર્સ",
+     "date": "2026-04-12",
+     "n": 200,
+     "note": "Set A · ફાઇનલ આન્સર કી",
+     "file": "papers/TAT-HS-Account-Commerce_2026-04-12_Set-A.pdf",
+     "g": "TAT-HS 2026",
+     "key": "papers/TAT-HS-Account-Commerce_2026-04-12_Set-A_Final-Answer-Key.pdf"
+    },
+    {
+     "title": "TAT-HS અર્થશાસ્ત્ર",
+     "date": "2026-04-12",
+     "n": 200,
+     "note": "Set A · ફાઇનલ આન્સર કી",
+     "file": "papers/TAT-HS-Economics_2026-04-12_Set-A.pdf",
+     "g": "TAT-HS 2026",
+     "key": "papers/TAT-HS-Economics_2026-04-12_Set-A_Final-Answer-Key.pdf"
+    },
+    {
+     "title": "TAT-HS સમાજશાસ્ત્ર",
+     "date": "2026-04-12",
+     "n": 200,
+     "note": "Set A · ફાઇનલ આન્સર કી",
+     "file": "papers/TAT-HS-Sociology_2026-04-12_Set-A.pdf",
+     "g": "TAT-HS 2026",
+     "key": "papers/TAT-HS-Sociology_2026-04-12_Set-A_Final-Answer-Key.pdf"
+    },
+    {
+     "title": "TAT-HS મનોવિજ્ઞાન",
+     "date": "2026-04-12",
+     "n": 200,
+     "note": "Set A · ફાઇનલ આન્સર કી",
+     "file": "papers/TAT-HS-Psychology_2026-04-12_Set-A.pdf",
+     "g": "TAT-HS 2026",
+     "key": "papers/TAT-HS-Psychology_2026-04-12_Set-A_Final-Answer-Key.pdf"
+    },
+    {
+     "title": "TAT-HS રાજ્યશાસ્ત્ર",
+     "date": "2026-04-12",
+     "n": 200,
+     "note": "Set A · ફાઇનલ આન્સર કી",
+     "file": "papers/TAT-HS-Political-Science_2026-04-12_Set-A.pdf",
+     "g": "TAT-HS 2026",
+     "key": "papers/TAT-HS-Political-Science_2026-04-12_Set-A_Final-Answer-Key.pdf"
+    },
+    {
+     "title": "TAT-HS ઇતિહાસ",
+     "date": "2026-04-12",
+     "n": 200,
+     "note": "Set A · ફાઇનલ આન્સર કી",
+     "file": "papers/TAT-HS-History_2026-04-12_Set-A.pdf",
+     "g": "TAT-HS 2026",
+     "key": "papers/TAT-HS-History_2026-04-12_Set-A_Final-Answer-Key.pdf"
+    },
+    {
+     "title": "TAT-HS ભૂગોળ",
+     "date": "2026-04-12",
+     "n": 200,
+     "note": "Set A · ફાઇનલ આન્સર કી",
+     "file": "papers/TAT-HS-Geography_2026-04-12_Set-A.pdf",
+     "g": "TAT-HS 2026",
+     "key": "papers/TAT-HS-Geography_2026-04-12_Set-A_Final-Answer-Key.pdf"
+    },
+    {
+     "title": "TAT-HS ગણિત",
+     "date": "2026-04-12",
+     "n": 200,
+     "note": "Set A · ફાઇનલ આન્સર કી",
+     "file": "papers/TAT-HS-Maths_2026-04-12_Set-A.pdf",
+     "g": "TAT-HS 2026",
+     "key": "papers/TAT-HS-Maths_2026-04-12_Set-A_Final-Answer-Key.pdf"
+    },
+    {
+     "title": "TAT-HS ભૌતિકવિજ્ઞાન",
+     "date": "2026-04-12",
+     "n": 200,
+     "note": "Set A · ફાઇનલ આન્સર કી",
+     "file": "papers/TAT-HS-Physics_2026-04-12_Set-A.pdf",
+     "g": "TAT-HS 2026",
+     "key": "papers/TAT-HS-Physics_2026-04-12_Set-A_Final-Answer-Key.pdf"
+    },
+    {
+     "title": "TAT-HS રસાયણવિજ્ઞાન",
+     "date": "2026-04-12",
+     "n": 200,
+     "note": "Set A · ફાઇનલ આન્સર કી",
+     "file": "papers/TAT-HS-Chemistry_2026-04-12_Set-A.pdf",
+     "g": "TAT-HS 2026",
+     "key": "papers/TAT-HS-Chemistry_2026-04-12_Set-A_Final-Answer-Key.pdf"
+    },
+    {
+     "title": "TAT-HS જીવવિજ્ઞાન",
+     "date": "2026-04-12",
+     "n": 200,
+     "note": "Set A · ફાઇનલ આન્સર કી",
+     "file": "papers/TAT-HS-Biology_2026-04-12_Set-A.pdf",
+     "g": "TAT-HS 2026",
+     "key": "papers/TAT-HS-Biology_2026-04-12_Set-A_Final-Answer-Key.pdf"
+    },
+    {
+     "title": "TAT-HS કમ્પ્યૂટર",
+     "date": "2026-04-12",
+     "n": 200,
+     "note": "Set A · ફાઇનલ આન્સર કી",
+     "file": "papers/TAT-HS-Computer_2026-04-12_Set-A.pdf",
+     "g": "TAT-HS 2026",
+     "key": "papers/TAT-HS-Computer_2026-04-12_Set-A_Final-Answer-Key.pdf"
+    },
+    {
+     "title": "TAT-S ગુજરાતી",
+     "date": "2023-06-04",
+     "n": 200,
+     "note": "Set A · ફાઇનલ આન્સર કી",
+     "file": "papers/TAT-S-Gujarati_2023-06-04_Set-A.pdf",
+     "g": "TAT-S 2023",
+     "key": "papers/TAT-S-Gujarati_2023-06-04_Set-A_Final-Answer-Key.pdf"
+    },
+    {
+     "title": "TAT-S સામાજિક વિજ્ઞાન",
+     "date": "2023-06-04",
+     "n": 200,
+     "note": "Set A · ફાઇનલ આન્સર કી",
+     "file": "papers/TAT-S-Social-Science_2023-06-04_Set-A.pdf",
+     "g": "TAT-S 2023",
+     "key": "papers/TAT-S-Social-Science_2023-06-04_Set-A_Final-Answer-Key.pdf"
+    },
+    {
+     "title": "TAT-S ગણિત-વિજ્ઞાન",
+     "date": "2023-06-04",
+     "n": 200,
+     "note": "Set A · ફાઇનલ આન્સર કી",
+     "file": "papers/TAT-S-Maths-Science_2023-06-04_Set-A.pdf",
+     "g": "TAT-S 2023",
+     "key": "papers/TAT-S-Maths-Science_2023-06-04_Set-A_Final-Answer-Key.pdf"
+    },
+    {
+     "title": "TAT-S અંગ્રેજી",
+     "date": "2023-06-04",
+     "n": 200,
+     "note": "Set A · ફાઇનલ આન્સર કી",
+     "file": "papers/TAT-S-English_2023-06-04_Set-A.pdf",
+     "g": "TAT-S 2023",
+     "key": "papers/TAT-S-English_2023-06-04_Set-A_Final-Answer-Key.pdf"
+    },
+    {
+     "title": "TAT-S હિન્દી",
+     "date": "2023-06-04",
+     "n": 200,
+     "note": "Set A · ફાઇનલ આન્સર કી",
+     "file": "papers/TAT-S-Hindi_2023-06-04_Set-A.pdf",
+     "g": "TAT-S 2023",
+     "key": "papers/TAT-S-Hindi_2023-06-04_Set-A_Final-Answer-Key.pdf"
+    },
+    {
+     "title": "TAT-S સંસ્કૃત",
+     "date": "2023-06-04",
+     "n": 200,
+     "note": "Set A · ફાઇનલ આન્સર કી",
+     "file": "papers/TAT-S-Sanskrit_2023-06-04_Set-A.pdf",
+     "g": "TAT-S 2023",
+     "key": "papers/TAT-S-Sanskrit_2023-06-04_Set-A_Final-Answer-Key.pdf"
+    },
+    {
+     "title": "TAT-S કમ્પ્યૂટર",
+     "date": "2023-06-04",
+     "n": 200,
+     "note": "Set A · ફાઇનલ આન્સર કી",
+     "file": "papers/TAT-S-Computer_2023-06-04_Set-A.pdf",
+     "g": "TAT-S 2023",
+     "key": "papers/TAT-S-Computer_2023-06-04_Set-A_Final-Answer-Key.pdf"
+    }
+   ],
+   "gs": [
+    "TAT-S 2026",
+    "TAT-HS 2026",
+    "TAT-S 2023"
    ]
+  },
+  {
+   "id": "htat",
+   "name": "HTAT / HMAT",
+   "pic": "papers/c/htat.svg",
+   "col": [
+    "#5f7389",
+    "#2c3a4b",
+    "#e0e7ee"
+   ],
+   "papers": [
+    {
+     "title": "મુખ્ય શિક્ષક (HTAT) ખાતાકીય પરીક્ષા",
+     "date": "2026-11-01",
+     "n": 150,
+     "note": "Set A · ફાઇનલ આન્સર કી",
+     "file": "papers/HTAT-SCE_2026-11-01_Set-A.pdf",
+     "key": "papers/HTAT-SCE_2026-11-01_Set-A_Final-Answer-Key.pdf"
+    },
+    {
+     "title": "HMAT (આચાર્ય અભિરુચિ કસોટી)",
+     "date": "2022-10-16",
+     "n": 200,
+     "note": "Set A · આન્સર કી મળી નથી",
+     "file": "papers/HMAT_2022-10-16_Set-A.pdf"
+    },
+    {
+     "title": "HTAT (મુખ્ય શિક્ષક)",
+     "date": "2017-04-23",
+     "n": 150,
+     "note": "કામચલાઉ આન્સર કી",
+     "file": "papers/HTAT_2017-04-23.pdf",
+     "key": "papers/HTAT_2017-04-23_Provisional-Answer-Key.pdf"
+    }
+   ],
+   "pen": 1
   },
   {
    "id": "gpsc",
@@ -371,6 +835,13 @@
      "file": "papers/GPSSB-Talati_2026-02-18_With-Answers.pdf"
     },
     {
+     "title": "મહેસૂલ તલાટી (પ્રાથમિક પરીક્ષા)",
+     "date": "2025-09-14",
+     "n": 200,
+     "note": "જવાબ સાથે (કામચલાઉ આન્સર કી)",
+     "file": "papers/GSSSB-Revenue-Talati_2025-09-14_Provisional-Answers.pdf"
+    },
+    {
      "title": "તલાટી કમ મંત્રી",
      "date": "2023-05-07",
      "n": 100,
@@ -378,13 +849,69 @@
      "file": "papers/GPSSB-Talati_2023-05-07_With-Answers.pdf"
     },
     {
-     "title": "મહેસૂલ તલાટી (પ્રાથમિક પરીક્ષા)",
-     "date": "2025-09-14",
-     "n": 200,
-     "note": "જવાબ સાથે (કામચલાઉ આન્સર કી)",
-     "file": "papers/GSSSB-Revenue-Talati_2025-09-14_Provisional-Answers.pdf"
+     "title": "તલાટી કમ મંત્રી",
+     "date": "2017-02-12",
+     "n": 100,
+     "note": "Series B · કામચલાઉ આન્સર કી · ગાંધીનગર, મહેસાણા, કચ્છ, ખેડા, પોરબંદર, બનાસકાંઠા, પાટણ",
+     "file": "papers/GPSSB-Talati_2017-02-12_PV-Series-B.pdf",
+     "key": "papers/GPSSB-Talati_2017-02-12_PV-Series-B_Provisional-Answer-Key.pdf"
+    },
+    {
+     "title": "તલાટી કમ મંત્રી",
+     "date": "2017-02-12",
+     "n": 100,
+     "note": "Series B · કામચલાઉ આન્સર કી · રાજકોટ, જામનગર, સુરેન્દ્રનગર, જૂનાગઢ, મોરબી, દેવભૂમિ દ્વારકા, અમરેલી, ગીર સોમનાથ",
+     "file": "papers/GPSSB-Talati_2017-02-12_NP-Series-B.pdf",
+     "key": "papers/GPSSB-Talati_2017-02-12_NP-Series-B_Provisional-Answer-Key.pdf"
+    },
+    {
+     "title": "તલાટી કમ મંત્રી",
+     "date": "2017-02-12",
+     "n": 100,
+     "note": "Series A · કામચલાઉ આન્સર કી · વલસાડ, ભરૂચ, નવસારી, સુરત, ડાંગ, તાપી, નર્મદા",
+     "file": "papers/GPSSB-Talati_2017-02-12_RK-Series-A.pdf",
+     "key": "papers/GPSSB-Talati_2017-02-12_RK-Series-A_Provisional-Answer-Key.pdf"
+    },
+    {
+     "title": "તલાટી કમ મંત્રી",
+     "date": "2017-02-12",
+     "n": 100,
+     "note": "Series B · કામચલાઉ આન્સર કી · અમદાવાદ, ભાવનગર, સાબરકાંઠા, મહીસાગર, અરવલ્લી, છોટાઉદેપુર, બોટાદ, દાહોદ",
+     "file": "papers/GPSSB-Talati_2017-02-12_SA-Series-B.pdf",
+     "key": "papers/GPSSB-Talati_2017-02-12_SA-Series-B_Provisional-Answer-Key.pdf"
+    },
+    {
+     "title": "તલાટી કમ મંત્રી",
+     "date": "2017-02-12",
+     "n": 100,
+     "note": "Series C · કામચલાઉ આન્સર કી · પંચમહાલ, વડોદરા, આણંદ",
+     "file": "papers/GPSSB-Talati_2017-02-12_NS-Series-C.pdf",
+     "key": "papers/GPSSB-Talati_2017-02-12_NS-Series-C_Provisional-Answer-Key.pdf"
+    },
+    {
+     "title": "તલાટી કમ મંત્રી (ગાંધીનગર)",
+     "date": "2015-06-06",
+     "n": 100,
+     "note": "Series B · આન્સર કી મળી નથી",
+     "file": "papers/GPSSB-Talati_2015-06-06_Gandhinagar.pdf"
+    },
+    {
+     "title": "તલાટી કમ મંત્રી (અમદાવાદ)",
+     "date": "2015-06-06",
+     "n": 100,
+     "note": "Series C · આન્સર કી મળી નથી",
+     "file": "papers/GPSSB-Talati_2015-06-06_Ahmedabad.pdf"
+    },
+    {
+     "title": "તલાટી કમ મંત્રી",
+     "date": "2014-02-23",
+     "n": 100,
+     "note": "Set B · આન્સર કી",
+     "file": "papers/GPSSB-Talati_2014-02-23_Set-B.pdf",
+     "key": "papers/GPSSB-Talati_2014-02-23_Set-B_Official-Answer-Key.pdf"
     }
-   ]
+   ],
+   "pen": 1
   },
   {
    "id": "jrclerk",
@@ -401,16 +928,276 @@
      "date": "2026-02-18",
      "n": 100,
      "note": "જવાબ સાથે",
-     "file": "papers/GPSSB-Junior-Clerk_2026-02-18_With-Answers.pdf"
+     "file": "papers/GPSSB-Junior-Clerk_2026-02-18_With-Answers.pdf",
+     "g": "પંચાયત"
     },
     {
      "title": "જુનિયર ક્લાર્ક",
      "date": "2023-04-09",
      "n": 100,
      "note": "Set F · જવાબ સાથે",
-     "file": "papers/GPSSB-Junior-Clerk_2023-04-09_With-Answers.pdf"
+     "file": "papers/GPSSB-Junior-Clerk_2023-04-09_With-Answers.pdf",
+     "g": "પંચાયત"
+    },
+    {
+     "title": "જુનિયર ક્લાર્ક",
+     "date": "2017-02-19",
+     "n": 100,
+     "note": "Series B · કામચલાઉ આન્સર કી · ગાંધીનગર, મહેસાણા, કચ્છ, ખેડા, પોરબંદર, બનાસકાંઠા, પાટણ",
+     "file": "papers/GPSSB-Junior-Clerk_2017-02-19_PV-Series-B.pdf",
+     "g": "પંચાયત",
+     "key": "papers/GPSSB-Junior-Clerk_2017-02-19_PV-Series-B_Provisional-Answer-Key.pdf"
+    },
+    {
+     "title": "જુનિયર ક્લાર્ક",
+     "date": "2017-02-19",
+     "n": 100,
+     "note": "Series D · કામચલાઉ આન્સર કી · રાજકોટ, જામનગર, સુરેન્દ્રનગર, જૂનાગઢ, મોરબી, દેવભૂમિ દ્વારકા, અમરેલી, ગીર સોમનાથ",
+     "file": "papers/GPSSB-Junior-Clerk_2017-02-19_NP-Series-D.pdf",
+     "g": "પંચાયત",
+     "key": "papers/GPSSB-Junior-Clerk_2017-02-19_NP-Series-D_Provisional-Answer-Key.pdf"
+    },
+    {
+     "title": "જુનિયર ક્લાર્ક",
+     "date": "2017-02-19",
+     "n": 100,
+     "note": "Series D · કામચલાઉ આન્સર કી · વલસાડ, ભરૂચ, નવસારી, સુરત, ડાંગ, તાપી, નર્મદા",
+     "file": "papers/GPSSB-Junior-Clerk_2017-02-19_RK-Series-D.pdf",
+     "g": "પંચાયત",
+     "key": "papers/GPSSB-Junior-Clerk_2017-02-19_RK-Series-D_Provisional-Answer-Key.pdf"
+    },
+    {
+     "title": "જુનિયર ક્લાર્ક",
+     "date": "2017-02-19",
+     "n": 100,
+     "note": "Series C · કામચલાઉ આન્સર કી · અમદાવાદ, ભાવનગર, સાબરકાંઠા, મહીસાગર, અરવલ્લી, છોટાઉદેપુર, બોટાદ, દાહોદ",
+     "file": "papers/GPSSB-Junior-Clerk_2017-02-19_SA-Series-C.pdf",
+     "g": "પંચાયત",
+     "key": "papers/GPSSB-Junior-Clerk_2017-02-19_SA-Series-C_Provisional-Answer-Key.pdf"
+    },
+    {
+     "title": "જુનિયર ક્લાર્ક",
+     "date": "2017-02-19",
+     "n": 100,
+     "note": "Series C · કામચલાઉ આન્સર કી · પંચમહાલ, વડોદરા, આણંદ",
+     "file": "papers/GPSSB-Junior-Clerk_2017-02-19_NS-Series-C.pdf",
+     "g": "પંચાયત",
+     "key": "papers/GPSSB-Junior-Clerk_2017-02-19_NS-Series-C_Provisional-Answer-Key.pdf"
+    },
+    {
+     "title": "જુનિયર ક્લાર્ક · કામધેનુ યુનિવર્સિટી",
+     "date": "2026-08-23",
+     "n": 150,
+     "note": "Series A · ફાઇનલ આન્સર કી",
+     "file": "papers/Kamdhenu-Junior-Clerk_2026-08-23_Series-A.pdf",
+     "g": "યુનિવર્સિટી, મહાનગરપાલિકા",
+     "key": "papers/Kamdhenu-Junior-Clerk_2026-08-23_Series-A_Final-Answer-Key.pdf"
+    },
+    {
+     "title": "જુનિયર ક્લાર્ક · ભાવનગર મહાનગરપાલિકા",
+     "date": "2026-01-11",
+     "n": 100,
+     "note": "Series D · આન્સર કી મળી નથી",
+     "file": "papers/BMC-Junior-Clerk_2026-01-11_Series-D.pdf",
+     "g": "યુનિવર્સિટી, મહાનગરપાલિકા"
+    },
+    {
+     "title": "જુનિયર ક્લાર્ક · સરદાર પટેલ યુનિવર્સિટી",
+     "date": "2025-12-28",
+     "n": 150,
+     "note": "Series A · આન્સર કી મળી નથી",
+     "file": "papers/SPU-Junior-Clerk_2025-12-28_Series-A.pdf",
+     "g": "યુનિવર્સિટી, મહાનગરપાલિકા"
+    },
+    {
+     "title": "જુનિયર ક્લાર્ક · ગુજરાત કૃષિ યુનિવર્સિટીઓ",
+     "date": "2025-09-21",
+     "n": 100,
+     "note": "Series C · આન્સર કી મળી નથી",
+     "file": "papers/GAU-Junior-Clerk_2025-09-21_Series-C.pdf",
+     "g": "યુનિવર્સિટી, મહાનગરપાલિકા"
+    },
+    {
+     "title": "જુનિયર ક્લાર્ક · AMC સ્કૂલ બોર્ડ",
+     "date": "2025-06-29",
+     "n": 50,
+     "note": "Series C · કામચલાઉ આન્સર કી",
+     "file": "papers/AMC-School-Board-Junior-Clerk_2025-06-29_Series-C.pdf",
+     "g": "યુનિવર્સિટી, મહાનગરપાલિકા",
+     "key": "papers/AMC-School-Board-Junior-Clerk_2025-06-29_Series-C_Provisional-Answer-Key.pdf"
+    },
+    {
+     "title": "જુનિયર ક્લાર્ક · રાજકોટ મહાનગરપાલિકા",
+     "date": "2025-05-04",
+     "n": 100,
+     "note": "આન્સર કી મળી નથી",
+     "file": "papers/RMC-Junior-Clerk_2025-05-04.pdf",
+     "g": "યુનિવર્સિટી, મહાનગરપાલિકા"
+    },
+    {
+     "title": "સહાયક જુનિયર ક્લાર્ક · અમદાવાદ મહાનગરપાલિકા",
+     "date": "2024-11-24",
+     "n": 100,
+     "note": "Series D · આન્સર કી મળી નથી",
+     "file": "papers/AMC-Sahayak-Junior-Clerk_2024-11-24_Series-D.pdf",
+     "g": "યુનિવર્સિટી, મહાનગરપાલિકા"
+    },
+    {
+     "title": "જુનિયર ક્લાર્ક · કામધેનુ યુનિવર્સિટી",
+     "date": "2024-08-16",
+     "n": 200,
+     "note": "જવાબ સાથે (કામચલાઉ આન્સર કી)",
+     "file": "papers/Kamdhenu-Junior-Clerk_2024-08-16_With-Answers.pdf",
+     "g": "યુનિવર્સિટી, મહાનગરપાલિકા"
+    },
+    {
+     "title": "જુનિયર ક્લાર્ક · ભાવનગર મહાનગરપાલિકા",
+     "date": "2023-11-05",
+     "n": 100,
+     "note": "Series A · આન્સર કી મળી નથી",
+     "file": "papers/BMC-Junior-Clerk_2023-11-05_Series-A.pdf",
+     "g": "યુનિવર્સિટી, મહાનગરપાલિકા"
+    },
+    {
+     "title": "જુનિયર ક્લાર્ક · વડોદરા મહાનગરપાલિકા (GSSSB)",
+     "date": "2023-10-08",
+     "n": 200,
+     "note": "Series B · ફાઇનલ આન્સર કી",
+     "file": "papers/VMC-Junior-Clerk_2023-10-08_Series-B.pdf",
+     "g": "યુનિવર્સિટી, મહાનગરપાલિકા",
+     "key": "papers/VMC-Junior-Clerk_2023-10-08_Series-B_Final-Answer-Key.pdf"
+    },
+    {
+     "title": "જુનિયર ક્લાર્ક · રાજકોટ મહાનગરપાલિકા",
+     "date": "2021-10-24",
+     "n": 100,
+     "note": "Series A · આન્સર કી મળી નથી",
+     "file": "papers/RMC-Junior-Clerk_2021-10-24_Series-A.pdf",
+     "g": "યુનિવર્સિટી, મહાનગરપાલિકા"
     }
+   ],
+   "pen": 1,
+   "gs": [
+    "પંચાયત",
+    "યુનિવર્સિટી, મહાનગરપાલિકા"
    ]
+  },
+  {
+   "id": "srclerk",
+   "name": "સિનિયર ક્લાર્ક",
+   "pic": "papers/c/srclerk.svg",
+   "col": [
+    "#a94fd0",
+    "#5d1a80",
+    "#f1dcfa"
+   ],
+   "papers": [
+    {
+     "title": "સિનિયર ક્લાર્ક · સરદાર પટેલ યુનિવર્સિટી",
+     "date": "2025-12-20",
+     "n": 150,
+     "note": "Series B · આન્સર કી મળી નથી",
+     "file": "papers/SPU-Senior-Clerk_2025-12-20_Series-B.pdf"
+    },
+    {
+     "title": "સિનિયર અને જુનિયર ક્લાર્ક · ભાવનગર મહાનગરપાલિકા",
+     "date": "2023-10-29",
+     "n": 100,
+     "note": "Series C · કામચલાઉ આન્સર કી",
+     "file": "papers/BMC-Senior-Clerk_2023-10-29_Series-C.pdf",
+     "key": "papers/BMC-Senior-Clerk_2023-10-29_Series-C_Provisional-Answer-Key.pdf"
+    },
+    {
+     "title": "સિનિયર ક્લાર્ક (GSSSB)",
+     "date": "2021-07-31",
+     "n": 200,
+     "note": "Series C · કામચલાઉ આન્સર કી",
+     "file": "papers/GSSSB-Senior-Clerk_2021-07-31_Series-C.pdf",
+     "key": "papers/GSSSB-Senior-Clerk_2021-07-31_Series-C_Provisional-Answer-Key.pdf"
+    },
+    {
+     "title": "સિનિયર ક્લાર્ક (GSSSB)",
+     "date": "2017-08-13",
+     "n": 200,
+     "note": "Series D · ફાઇનલ આન્સર કી",
+     "file": "papers/GSSSB-Senior-Clerk_2017-08-13_Series-D.pdf",
+     "key": "papers/GSSSB-Senior-Clerk_2017-08-13_Series-D_Final-Answer-Key.pdf"
+    }
+   ],
+   "pen": 1
+  },
+  {
+   "id": "headclerk",
+   "name": "હેડ ક્લાર્ક",
+   "pic": "papers/c/headclerk.svg",
+   "col": [
+    "#b3345c",
+    "#5f0f2b",
+    "#fadbe4"
+   ],
+   "papers": [
+    {
+     "title": "હેડ ક્લાર્ક · ભાવનગર મહાનગરપાલિકા",
+     "date": "2023-10-29",
+     "n": 100,
+     "note": "Series D · કામચલાઉ આન્સર કી",
+     "file": "papers/BMC-Head-Clerk_2023-10-29_Series-D.pdf",
+     "key": "papers/BMC-Head-Clerk_2023-10-29_Series-D_Provisional-Answer-Key.pdf"
+    },
+    {
+     "title": "હેડ ક્લાર્ક (GSSSB)",
+     "date": "2022-03-20",
+     "n": 200,
+     "note": "Series F · ફાઇનલ આન્સર કી",
+     "file": "papers/GSSSB-Head-Clerk_2022-03-20_Series-F.pdf",
+     "key": "papers/GSSSB-Head-Clerk_2022-03-20_Series-F_Final-Answer-Key.pdf"
+    },
+    {
+     "title": "હેડ ક્લાર્ક (GSSSB) · રદ થયેલી પરીક્ષા",
+     "date": "2021-12-12",
+     "n": 200,
+     "note": "Series D · આન્સર કી મળી નથી",
+     "file": "papers/GSSSB-Head-Clerk_2021-12-12_Series-D.pdf"
+    },
+    {
+     "title": "હેડ ક્લાર્ક (GSSSB)",
+     "date": "2017-04-30",
+     "n": 200,
+     "note": "Series C · કામચલાઉ આન્સર કી",
+     "file": "papers/GSSSB-Head-Clerk_2017-04-30_Series-C.pdf",
+     "key": "papers/GSSSB-Head-Clerk_2017-04-30_Series-C_Provisional-Answer-Key.pdf"
+    }
+   ],
+   "pen": 1
+  },
+  {
+   "id": "binsach",
+   "name": "બિન સચિવાલય",
+   "pic": "papers/c/binsach.svg",
+   "col": [
+    "#2fa57f",
+    "#0f5a43",
+    "#d0f2e5"
+   ],
+   "papers": [
+    {
+     "title": "બિન સચિવાલય ક્લાર્ક અને ઓફિસ આસિસ્ટન્ટ",
+     "date": "2022-04-24",
+     "n": 200,
+     "note": "Series A · ફાઇનલ આન્સર કી",
+     "file": "papers/GSSSB-Bin-Sachivalay-Clerk_2022-04-24_Series-A.pdf",
+     "key": "papers/GSSSB-Bin-Sachivalay-Clerk_2022-04-24_Series-A_Final-Answer-Key.pdf"
+    },
+    {
+     "title": "બિન સચિવાલય ક્લાર્ક",
+     "date": "2016-10-16",
+     "n": 200,
+     "note": "Series C · ફાઇનલ આન્સર કી",
+     "file": "papers/GSSSB-Bin-Sachivalay-Clerk_2016-10-16_Series-C.pdf",
+     "key": "papers/GSSSB-Bin-Sachivalay-Clerk_2016-10-16_Series-C_Final-Answer-Key.pdf"
+    }
+   ],
+   "pen": 1
   },
   {
    "id": "cce",
@@ -422,6 +1209,13 @@
     "#d3edfa"
    ],
    "papers": [
+    {
+     "title": "CCE ગ્રુપ B મુખ્ય પરીક્ષા",
+     "date": "2025-06-08",
+     "n": 200,
+     "note": "Series A · જવાબ સાથે (ફાઇનલ આન્સર કી)",
+     "file": "papers/GSSSB-CCE-Group-B-Mains_2025-06-08_Final-Answers.pdf"
+    },
     {
      "title": "CCE પેપર 1",
      "year": "2026",
@@ -602,8 +1396,70 @@
      "n": 100,
      "note": "Set E · જવાબ સાથે",
      "file": "papers/GPSSB-Gram-Sevak_2022-06-05_With-Answers.pdf"
+    },
+    {
+     "title": "ગ્રામ સેવક",
+     "date": "2017-02-18",
+     "n": 100,
+     "note": "Series C · કામચલાઉ આન્સર કી · ગાંધીનગર, મહેસાણા, કચ્છ, ખેડા, પોરબંદર, બનાસકાંઠા, પાટણ",
+     "file": "papers/GPSSB-Gram-Sevak_2017-02-18_PV-Series-C.pdf",
+     "key": "papers/GPSSB-Gram-Sevak_2017-02-18_PV-Series-C_Provisional-Answer-Key.pdf"
+    },
+    {
+     "title": "ગ્રામ સેવક",
+     "date": "2017-02-18",
+     "n": 100,
+     "note": "Series C · કામચલાઉ આન્સર કી · રાજકોટ, જામનગર, સુરેન્દ્રનગર, જૂનાગઢ, મોરબી, દેવભૂમિ દ્વારકા, અમરેલી, ગીર સોમનાથ",
+     "file": "papers/GPSSB-Gram-Sevak_2017-02-18_NP-Series-C.pdf",
+     "key": "papers/GPSSB-Gram-Sevak_2017-02-18_NP-Series-C_Provisional-Answer-Key.pdf"
+    },
+    {
+     "title": "ગ્રામ સેવક",
+     "date": "2017-02-18",
+     "n": 100,
+     "note": "Series B · કામચલાઉ આન્સર કી · વલસાડ, ભરૂચ, નવસારી, સુરત, ડાંગ, તાપી, નર્મદા",
+     "file": "papers/GPSSB-Gram-Sevak_2017-02-18_RK-Series-B.pdf",
+     "key": "papers/GPSSB-Gram-Sevak_2017-02-18_RK-Series-B_Provisional-Answer-Key.pdf"
+    },
+    {
+     "title": "ગ્રામ સેવક",
+     "date": "2017-02-18",
+     "n": 100,
+     "note": "Series A · કામચલાઉ આન્સર કી · અમદાવાદ, ભાવનગર, સાબરકાંઠા, મહીસાગર, અરવલ્લી, છોટાઉદેપુર, બોટાદ, દાહોદ",
+     "file": "papers/GPSSB-Gram-Sevak_2017-02-18_SA-Series-A.pdf",
+     "key": "papers/GPSSB-Gram-Sevak_2017-02-18_SA-Series-A_Provisional-Answer-Key.pdf"
+    },
+    {
+     "title": "ગ્રામ સેવક",
+     "date": "2017-02-18",
+     "n": 100,
+     "note": "Series A · કામચલાઉ આન્સર કી · પંચમહાલ, વડોદરા, આણંદ",
+     "file": "papers/GPSSB-Gram-Sevak_2017-02-18_NS-Series-A.pdf",
+     "key": "papers/GPSSB-Gram-Sevak_2017-02-18_NS-Series-A_Provisional-Answer-Key.pdf"
     }
-   ]
+   ],
+   "pen": 1
+  },
+  {
+   "id": "mukhya",
+   "name": "મુખ્ય સેવિકા",
+   "pic": "papers/c/mukhya.svg",
+   "col": [
+    "#ea7a2b",
+    "#8c3b05",
+    "#fee2cc"
+   ],
+   "papers": [
+    {
+     "title": "મુખ્ય સેવિકા",
+     "date": "2022-06-05",
+     "n": 150,
+     "note": "Series E · ફાઇનલ આન્સર કી",
+     "file": "papers/GPSSB-Mukhya-Sevika_2022-06-05_Series-E.pdf",
+     "key": "papers/GPSSB-Mukhya-Sevika_2022-06-05_Series-E_Final-Answer-Key.pdf"
+    }
+   ],
+   "pen": 1
   },
   {
    "id": "health",
@@ -639,6 +1495,104 @@
      "file": "papers/GPSSB-FHW_2022-06-26_With-Answers.pdf"
     }
    ]
+  },
+  {
+   "id": "forest",
+   "name": "ફોરેસ્ટ ગાર્ડ",
+   "pic": "papers/c/forest.svg",
+   "col": [
+    "#6c8f3a",
+    "#33491a",
+    "#e4efd2"
+   ],
+   "papers": [
+    {
+     "title": "ફોરેસ્ટ ગાર્ડ (વનરક્ષક)",
+     "date": "2022-03-27",
+     "n": 100,
+     "note": "Series B · કામચલાઉ આન્સર કી",
+     "file": "papers/Forest-Guard_2022-03-27_Series-B.pdf",
+     "key": "papers/Forest-Guard_2022-03-27_Series-B_Provisional-Answer-Key.pdf"
+    },
+    {
+     "title": "ફોરેસ્ટ ગાર્ડ (વનરક્ષક)",
+     "date": "2016-10-09",
+     "n": 100,
+     "note": "Set A · કામચલાઉ આન્સર કી",
+     "file": "papers/Forest-Guard_2016-10-09_Set-A.pdf",
+     "key": "papers/Forest-Guard_2016-10-09_Set-A_Provisional-Answer-Key.pdf"
+    }
+   ],
+   "pen": 1
+  },
+  {
+   "id": "highcourt",
+   "name": "હાઈકોર્ટ",
+   "pic": "papers/c/highcourt.svg",
+   "col": [
+    "#596275",
+    "#1d222d",
+    "#e1e5ec"
+   ],
+   "papers": [
+    {
+     "title": "હાઈકોર્ટ Dy. SO",
+     "date": "2024-10-27",
+     "n": 100,
+     "note": "આન્સર કી મળી નથી",
+     "file": "papers/High-Court-DySO_2024-10-27.pdf"
+    },
+    {
+     "title": "હાઈકોર્ટ બેલિફ, પ્રોસેસ સર્વર",
+     "date": "2024-10-27",
+     "n": 100,
+     "note": "Series W · આન્સર કી મળી નથી",
+     "file": "papers/High-Court-Bailiff_2024-10-27.pdf"
+    },
+    {
+     "title": "હાઈકોર્ટ પટાવાળા (કોર્ટ એટેન્ડન્ટ)",
+     "date": "2024-10-27",
+     "n": 100,
+     "note": "આન્સર કી મળી નથી",
+     "file": "papers/High-Court-Peon_2024-10-27.pdf"
+    },
+    {
+     "title": "હાઈકોર્ટ પટાવાળા પેપર 1",
+     "date": "2023-07-09",
+     "n": 100,
+     "note": "જવાબ સાથે (કામચલાઉ આન્સર કી પહેલા પાને)",
+     "file": "papers/High-Court-Peon-Paper-1_2023-07-09_Provisional-Answers.pdf"
+    },
+    {
+     "title": "હાઈકોર્ટ પટાવાળા પેપર 2",
+     "date": "2023-07-09",
+     "n": 100,
+     "note": "જવાબ સાથે (કામચલાઉ આન્સર કી પહેલા પાને)",
+     "file": "papers/High-Court-Peon-Paper-2_2023-07-09_Provisional-Answers.pdf"
+    },
+    {
+     "title": "હાઈકોર્ટ આસિસ્ટન્ટ",
+     "date": "2023-07-02",
+     "n": 100,
+     "note": "જવાબ સાથે (કામચલાઉ આન્સર કી પહેલા પાને)",
+     "file": "papers/High-Court-Assistant_2023-07-02_Provisional-Answers.pdf"
+    },
+    {
+     "title": "હાઈકોર્ટ આસિસ્ટન્ટ, કેશિયર",
+     "date": "2023-07-02",
+     "n": 100,
+     "note": "જવાબ સાથે (કામચલાઉ આન્સર કી પહેલા પાને)",
+     "file": "papers/High-Court-Assistant-Cashier_2023-07-02_Provisional-Answers.pdf"
+    },
+    {
+     "title": "હાઈકોર્ટ Dy. SO",
+     "date": "2021-10-10",
+     "n": 100,
+     "note": "આન્સર કી મળી નથી",
+     "file": "papers/High-Court-DySO_2021-10-10.pdf"
+    }
+   ],
+   "pen": 1
   }
  ]
 }

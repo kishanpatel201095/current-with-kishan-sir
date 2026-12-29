@@ -450,7 +450,7 @@ let OP=null,opBusy=false;
 const opFile=f=>/^papers\/[\w.-]+\.pdf$/.test(f||"")?f:"";
 function normOld(d){
   if(!d||!Array.isArray(d.exams))return null;
-  return d.exams.map(e=>({id:str(e.id),name:str(e.name),pic:/^(maha|papers\/c)\/[\w-]+\.svg$/.test(e.pic||"")?e.pic:"",col:(Array.isArray(e.col)?e.col:[]).filter(c=>/^#[0-9a-f]{6}$/i.test(c)),gs:(Array.isArray(e.gs)?e.gs:(Array.isArray(e.papers)?e.papers:[]).map(p=>p&&p.g)).map(str).filter((g,i,a)=>g&&a.indexOf(g)===i),papers:(Array.isArray(e.papers)?e.papers:[]).filter(p=>p&&str(p.title)&&(isISO(p.date)||/^\d{4}$/.test(p.year))&&opFile(p.file)).map(p=>({title:str(p.title),date:isISO(p.date)?p.date:"",year:str(p.year)||String(p.date).slice(0,4),when:str(p.when),n:+p.n||0,note:str(p.note),g:str(p.g),file:p.file,key:opFile(p.key)})).sort((a,b)=>b.year.localeCompare(a.year)||b.date.localeCompare(a.date))})).filter(e=>e.id&&e.name&&e.papers.length)}
+  return d.exams.map(e=>({id:str(e.id),name:str(e.name),pic:/^(maha|papers\/c)\/[\w-]+\.svg$/.test(e.pic||"")?e.pic:"",col:(Array.isArray(e.col)?e.col:[]).filter(c=>/^#[0-9a-f]{6}$/i.test(c)),pen:!!e.pen,gs:(Array.isArray(e.gs)?e.gs:(Array.isArray(e.papers)?e.papers:[]).map(p=>p&&p.g)).map(str).filter((g,i,a)=>g&&a.indexOf(g)===i),papers:(Array.isArray(e.papers)?e.papers:[]).filter(p=>p&&str(p.title)&&(isISO(p.date)||/^\d{4}$/.test(p.year))&&opFile(p.file)).map(p=>({title:str(p.title),date:isISO(p.date)?p.date:"",year:str(p.year)||String(p.date).slice(0,4),when:str(p.when),n:+p.n||0,note:str(p.note),g:str(p.g),file:p.file,key:opFile(p.key)})).sort((a,b)=>b.year.localeCompare(a.year)||b.date.localeCompare(a.date))})).filter(e=>e.id&&e.name&&e.papers.length)}
 async function loadOld(){
   if(opBusy)return;opBusy=true;const d=normOld(await getJSON("papers/index.json"));opBusy=false;
   if(d){OP=d;cache("_old",{exams:d})}else if(!OP)OP=[];
@@ -466,6 +466,7 @@ function paintOld(){
     +e.papers.filter(p=>!gr||p.g===gr).map(p=>{const d=p.date?pDate(p.date):null,t=[d?gDate(p.date):p.when,p.n?p.n+" પ્રશ્ન":"",p.note].filter(Boolean).join(" · ");
     return`<article class="op"><div class="oy"><b>${esc(p.year)}</b>${d?`<small>${d.toLocaleDateString("gu-IN",{month:"short"})}</small>`:""}</div><div><h3>${esc(p.title)}</h3><p>${esc(t)}</p></div>
       <div class="oa"><a href="${esc(BASE()+p.file)}" target="_blank" rel="noopener" download>પેપર ડાઉનલોડ</a>${p.key?`<a class="k" href="${esc(BASE()+p.key)}" target="_blank" rel="noopener" download>આન્સર કી</a>`:""}</div></article>`}).join("")
+    +(e.pen?`<p class="opn">પેપરમાં પેનની નિશાની કોઈ ઉમેદવારની છે. સાચા જવાબ આન્સર કીમાં જુઓ.</p>`:"")
     :wait?`<p class="box">લોડ થઈ રહ્યું છે…</p>`:"";
 }
 
