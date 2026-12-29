@@ -2,13 +2,13 @@
 
    GET  /pub                     public key: tools/make_event.py locks the questions with it
    GET  /key?id=…&k=…            opens the lock of a test, from its start
-   POST /score {id,u,p,m,d}      one phone's answers: p = [[right,wrong], …] one pair for each part (the wrong ones count nothing when the test has neg 0); u = random number of the phone; the first one counts; m = the student's name for the first three ranks; d = number of the district in DIST, only counted
+   POST /score {id,u,p,m,d}      one phone's answers: p = [[right,wrong], …] one pair for each part (the wrong ones count nothing when the test has neg 0); u = random number of the phone; the first one counts; m = the student's name for the first three ranks; d = number of the district in DIST, only counted; g = 1: this phone has told the student that the district is shown too for ranks 1 to 3
    POST /join {id,n,d}           a student who opened the app: name and district; id = another random number than u, so that marks are never tied to it
    GET  /students?k=…            how many students of each district, for the owner only; &id=<test> = of one test; &names=1&from=<n> = the names, 1,000 at a time
    GET  /stats                   the owner's page with these numbers (stats.js); its key stands after the # of the link, so it is never part of an address that is asked for
    POST /report {id,w,r,i,m,k,t}  "a mistake in the app": what it is about, the kind, the student's words. No name, number, e-mail or IP address is stored; deleted after 30 days
    GET  /reports?k=…&open=1      the reports (open=1: only those without an answer yet), for the daily check only (the key itself is not kept here, only its SHA-256)
-   GET  /result?id=…             from the result time: h[i] = number of students with i = 4 x marks + questions; pass = number who reached the pass mark in every part; top = [[i, name, random id], …] the names of ranks 1 to 3
+   GET  /result?id=…             from the result time: h[i] = number of students with i = 4 x marks + questions; pass = number who reached the pass mark in every part; top = [[i, name, random id, district], …] the names of ranks 1 to 3 (district -1: not to be shown)
 
    The tests (start, minutes, parts) are read from maha/config.json of the app.
    Kept: only u, the total and pass yes/no, and they are deleted after 40 days. No number, e-mail or IP address is stored.
@@ -66,7 +66,7 @@ export class Board extends DurableObject {
     this.sql = ctx.storage.sql;
     this.sql.exec("CREATE TABLE IF NOT EXISTS s(u TEXT PRIMARY KEY, k INTEGER NOT NULL, p INTEGER NOT NULL) WITHOUT ROWID");
   }
-  async add(u, k, p, m, d) {
+  async add(u, k, p, m, d, g) {
     if (!this.alarmSet) { this.alarmSet = true; if (!(await this.ctx.storage.getAlarm())) await this.ctx.storage.setAlarm(Date.now() + 40 * 864e5); }
     if (this.sql.exec("SELECT 1 FROM s WHERE u=?", u).toArray().length) return;
     this.names();
@@ -75,15 +75,16 @@ export class Board extends DurableObject {
     const t = this.top; if (t.length === 3 && k < t[2]) return;    // three students of this board are better: no name is needed
     t.push(k); t.sort((a, b) => b - a); t.length = Math.min(3, t.length);
     if (t.length === 3) this.sql.exec("DELETE FROM n WHERE k<?", t[2]);
-    if (m && this.sql.exec("SELECT COUNT(*) n FROM n WHERE k=?", k).one().n < 6) this.sql.exec("INSERT INTO n VALUES(lower(hex(randomblob(4))),?,?)", k, m);
+    if (m && this.sql.exec("SELECT COUNT(*) n FROM n WHERE k=?", k).one().n < 6) this.sql.exec("INSERT INTO n(i,k,m,d) VALUES(lower(hex(randomblob(4))),?,?,?)", k, m, g && d >= 0 ? d : -1);
   }
   names() {                                                   // top = the three best marks of this board, kept in memory; read again after a restart
     if (this.top) return;
-    this.sql.exec("CREATE TABLE IF NOT EXISTS n(i TEXT PRIMARY KEY, k INTEGER NOT NULL, m TEXT NOT NULL)");
+    this.sql.exec("CREATE TABLE IF NOT EXISTS n(i TEXT PRIMARY KEY, k INTEGER NOT NULL, m TEXT NOT NULL, d INTEGER NOT NULL DEFAULT -1)");
+    try { this.sql.exec("SELECT d FROM n LIMIT 1").toArray(); } catch { this.sql.exec("ALTER TABLE n ADD COLUMN d INTEGER NOT NULL DEFAULT -1"); }   // boards of tests before 30 December 2026
     this.sql.exec("CREATE TABLE IF NOT EXISTS c(d INTEGER PRIMARY KEY, n INTEGER NOT NULL)");
     this.top = this.sql.exec("SELECT k FROM s ORDER BY k DESC LIMIT 3").toArray().map(r => r.k);
   }
-  best() { this.names(); return this.sql.exec("SELECT k, m, i FROM n").toArray().map(r => [r.k, r.m, r.i]); }
+  best() { this.names(); return this.sql.exec("SELECT k, m, i, d FROM n").toArray().map(r => [r.k, r.m, r.i, r.d]); }
   hist() {                                                    // asked only after the last mark is in: worked out once
     if (!this.h) this.h = this.sql.exec("SELECT k, SUM(p) p, COUNT(*) n FROM s GROUP BY k").toArray().map(r => [r.k, r.p, r.n]);
     return this.h;
@@ -167,7 +168,7 @@ export default {
     try {
       if (url.pathname === "/score" && req.method === "POST") {
         const text = await req.text(); if (text.length > 500) return reply(req, { e: "size" }, 400);
-        const { id, u, p, m, d } = JSON.parse(text), e = await event(id);
+        const { id, u, p, m, d, g } = JSON.parse(text), e = await event(id);
         if (!e || !/^[0-9a-f]{24}$/.test(u || "") || !Array.isArray(p) || p.length !== e.parts.length) return reply(req, { e: "bad" }, 400);
         let c = 0, w = 0, pass = 1;
         for (let i = 0; i < p.length; i++) {
@@ -177,7 +178,7 @@ export default {
         }
         if (t < e.s + MIN) return reply(req, { e: "early" }, 403);
         if (t > e.s + (e.res - 1) * MIN) return reply(req, { e: "late" }, 410);
-        await board(env, id + ":" + parseInt(u.slice(0, 6), 16) % SHARDS).add(u, NEG * c - w + e.n, pass, naam(m), dist(d));
+        await board(env, id + ":" + parseInt(u.slice(0, 6), 16) % SHARDS).add(u, NEG * c - w + e.n, pass, naam(m), dist(d), g === 1);
         return reply(req, { ok: 1 });
       }
       if (url.pathname === "/report" && req.method === "POST") {
