@@ -475,6 +475,12 @@ header .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
 <style>
 #daud,.c-daud{--g1:#14213d;--g2:#c2500f}
 .tools .c-daud{gap:0;padding:14px 16px}.tools .c-daud b{margin-left:20px}
+#dWho{display:flex;margin-top:14px;padding:4px;border-radius:20px;background:var(--card);border:1.5px solid var(--line);box-shadow:var(--sh)}#dWho[hidden]{display:none}
+#dWho button,#dWho button:active:not(:disabled){flex:1 1 auto;display:flex;align-items:center;justify-content:center;min-height:54px;padding:4px 6px;border:0;border-radius:15px;background:transparent;box-shadow:none;color:var(--ink);text-align:start;transform:none}
+#dWho img{flex:none;width:30px;height:34px;margin-right:6px}#dWho b{display:block;font-size:15px;line-height:1.25;white-space:nowrap}#dWho small{display:block;font-size:13px;font-weight:500;line-height:1.25;white-space:nowrap;color:var(--mute)}
+#dWho .w-m{--a:#14213d;--b:#c2500f}#dWho .w-f{--a:#4c1d95;--b:#be185d}#dWho .w-x{--a:#1f3a17;--b:#4d7c0f}
+#dWho button[aria-pressed=true]{background:linear-gradient(125deg,var(--a),var(--b));color:#fff}#dWho button[aria-pressed=true] small{color:#fff}
+@media(max-width:374px){#dWho button,#dWho button:active:not(:disabled){padding:4px 3px}#dWho img{width:23px;height:26px;margin-right:4px}#dWho b{font-size:14px}#dWho small{font-size:12px}}
 #dSeg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-gap:8px;gap:8px;padding:0;background:transparent;border:0;box-shadow:none;margin:14px 0 0}#dSeg[hidden]{display:none}
 #dSeg button,#dSeg button:active:not(:disabled){display:block;min-height:88px;padding:11px 2px 9px;border-radius:20px;background:var(--card);border:1.5px solid var(--line);box-shadow:var(--sh);color:var(--ink);font-size:14.500px;font-weight:600;text-align:center;transform:none}
 #dSeg i{display:block;width:40px;height:40px;margin:0 auto 6px;border-radius:14px;padding:8px;background:linear-gradient(135deg,var(--a),var(--b));color:#fff}#dSeg i svg{display:block;width:24px;height:24px}#dSeg span{display:block;line-height:1.25}
@@ -491,8 +497,6 @@ header .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
 .dgo small{display:block;color:#c9d4ee;font-size:15px;line-height:1.4}.dgo .t{display:flex;justify-content:space-between;gap:12px;align-items:flex-end}.dgo .t>div:last-child{text-align:end}
 .dgo b{font-size:38px;line-height:1.15;font-variant-numeric:tabular-nums}.dgo .t>div:last-child b{color:#ffb454}
 .dgo p{margin:12px 0 0;font-size:17px;font-weight:600;line-height:1.4}
-.dgo .chg,.dgo .chg:active:not(:disabled){min-height:44px;padding:4px 14px;margin-top:12px;font-size:15px;background:rgba(255,255,255,.14);border:1.5px solid rgba(255,255,255,.35);box-shadow:none}
-.dgo .chg img{display:inline-block;height:34px;width:auto;margin:-6px 8px -2px -4px;vertical-align:middle}
 .dtk{position:relative;height:34px;border-radius:12px;margin-top:14px;background:repeating-linear-gradient(#0000 0 10px,rgba(255,255,255,.55) 10px 12px) 0 -1px,#b4430f;overflow:hidden}
 .dtk i{position:absolute;inset:0 auto 0 0;background:rgba(255,197,51,.42)}.dtk u{position:absolute;top:0;bottom:0;right:0;width:12px;background:repeating-conic-gradient(#fff 0 25%,#111 0 50%) 0 0/12px 12px}
 .dtk svg{position:absolute;top:2px;width:30px;height:30px;margin-left:-26px}
@@ -519,6 +523,7 @@ header .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
 <main id="daud" hidden>
   <section class="band"><div class="wrap"><h1>PSI / કોન્સ્ટેબલ દોડ</h1><p>રોજની દોડ નોંધો અને સમય ઘટતો જુઓ.</p></div></section>
   <div class="wrap">
+    <div id="dWho" role="group" aria-label="તમારી દોડ" hidden></div>
     <div class="seg" id="dSeg" role="group" aria-label="વિભાગ" hidden></div>
     <div id="dBox"></div>
   </div>

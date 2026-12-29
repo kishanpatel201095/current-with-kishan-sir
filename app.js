@@ -1724,7 +1724,7 @@ async function mhPreview(k){MC.dk=k;mhDemo=0;const id=mhId(),e=mhEv(id),m=mhStat
    sw = the running stopwatch {st, L lap length, D metres, laps [ms]}, so it goes on when the app was closed.
    The test only has to be passed (no marks for a faster run). Videos: his own MuscleBricks renders, in daud/. */
 const RUN={m:["પુરુષ","5 કિમી",5,1500],f:["મહિલા","1600 મીટર",1.6,570],x:["માજી સૈનિક","2400 મીટર",2.4,750]};
-let dTab="log",dForm=null,dWk=0,dPick=false,dSt="pre",dSwT=0,dL=400;
+let dTab="log",dForm=null,dWk=0,dSt="pre",dSwT=0,dL=400;
 const dS=()=>{const r=S.run&&typeof S.run==="object"&&!Array.isArray(S.run)?S.run:(S.run={});if(!Array.isArray(r.log))r.log=[];return r};
 const dT=s=>{s=Math.round(s);return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
 const dKm=k=>k<1||(k*1000)%500?Math.round(k*1000)+" મીટર":fmt(k)+" કિમી";
@@ -1762,7 +1762,8 @@ const WD=["સોમ","મંગળ","બુધ","ગુરુ","શુક્ર
 
 function renderDaud(){
   const r=dS(),g=RUN[r.who],box=$("dBox");
-  if(!g||dPick){$("dSeg").hidden=true;box.innerHTML=`<h2>તમારી દોડ પસંદ કરો</h2><div class="dwho">${Object.entries(RUN).map(([k,x])=>`<button data-a="who" data-k="${k}" class="w-${k}"><span class="tx"><b>${x[0]}</b><span>${x[1]}</span><i>${dT(x[3])}</i><small>મિનિટમાં</small></span><img src="daud/${k}.svg" alt="" width="230" height="262"></button>`).join("")}</div><p class="small note">આ સમયમાં દોડ પૂરી કરવાની હોય છે. દોડ ફક્ત પાસ કરવાની છે, તેના ગુણ નથી. તમારી ભરતીની જાહેરાતમાં લખેલો નિયમ જ છેલ્લો ગણાય.</p>`;return}
+  if(!g){$("dSeg").hidden=$("dWho").hidden=true;box.innerHTML=`<h2>તમારી દોડ પસંદ કરો</h2><div class="dwho">${Object.entries(RUN).map(([k,x])=>`<button data-a="who" data-k="${k}" class="w-${k}"><span class="tx"><b>${x[0]}</b><span>${x[1]}</span><i>${dT(x[3])}</i><small>મિનિટમાં</small></span><img src="daud/${k}.svg" alt="" width="230" height="262"></button>`).join("")}</div><p class="small note">આ સમયમાં દોડ પૂરી કરવાની હોય છે. દોડ ફક્ત પાસ કરવાની છે, તેના ગુણ નથી. તમારી ભરતીની જાહેરાતમાં લખેલો નિયમ જ છેલ્લો ગણાય.</p>`;return}
+  $("dWho").hidden=false;$("dWho").innerHTML=Object.entries(RUN).map(([k,x])=>`<button data-a="who" data-k="${k}" class="w-${k}" aria-pressed="${r.who===k}"><img src="daud/${k}.svg" alt="" width="30" height="34"><span><b>${x[0]}</b><small>${x[1]}</small></span></button>`).join("");
   $("dSeg").hidden=false;$("dSeg").innerHTML=[["st","સ્ટ્રેચિંગ"],["log","દોડ"],["sw","ટાઇમર"],["pl","પ્લાન"]].map(([k,n])=>`<button data-k="${k}" class="t-${k}" aria-pressed="${dTab===k}"><i>${DIC[k]}</i><span>${n}</span></button>`).join("");
   clearInterval(dSwT);box.innerHTML={log:dLog,sw:dSw,st:dStr,pl:dPl}[dTab](r,g);if(dTab==="sw"&&r.sw&&r.sw.st)dSwT=setInterval(dTick,200);if(dTab==="st")dMove();
 }
@@ -1773,7 +1774,7 @@ function dLog(r,g){
   const m0=dMon(today()),wk=WD.map((n,i)=>{const d=pDate(m0);d.setDate(d.getDate()+i);const k=dkey(d);return[n,k,L.filter(x=>x.d===k).reduce((a,x)=>a+x.km,0)]}),wL=wk.filter(x=>x[2]);
   const tip=TIPS[Math.floor(pDate(today())/864e5)%TIPS.length];
   return`<div class="dgo"><div class="t"><div><small>${est?"અંદાજે સમય":"તમારો શ્રેષ્ઠ સમય"}</small><b>${best?dT(best):"--:--"}</b></div><div><small>${g[1]}</small><b>${dT(g[3])}</b></div></div><div class="dtk"><i style="width:${pc}%"></i><u></u><span>${RIC.replace("<svg",`<svg style="left:${pc}%"`)}</span></div>
-  <p>${!best?"પહેલી દોડ નોંધો, એટલે ખબર પડશે કે કેટલો સમય ઘટાડવાનો છે.":gap>0?`હજી ${dMin(gap)} ઘટાડવાની છે.`:gap>-g[3]*.04?"તમે સમયની અંદર છો. થોડી વધારે છૂટ રહે એટલી તૈયારી કરો.":`સરસ! તમે ${dMin(-gap)} વહેલા પહોંચો છો.`}${est?`<small style="font-weight:500;margin-top:4px">આ તમારી ટૂંકી દોડ પરથી કાઢેલો અંદાજ છે. ${g[1]} દોડીને સાચો સમય નોંધો.</small>`:""}</p><button class="chg" data-a="pick"><img src="daud/${r.who}.svg" alt="" width="34" height="39">${g[0]} · ${g[1]} બદલો</button></div>
+  <p>${!best?"પહેલી દોડ નોંધો, એટલે ખબર પડશે કે કેટલો સમય ઘટાડવાનો છે.":gap>0?`હજી ${dMin(gap)} ઘટાડવાની છે.`:gap>-g[3]*.04?"તમે સમયની અંદર છો. થોડી વધારે છૂટ રહે એટલી તૈયારી કરો.":`સરસ! તમે ${dMin(-gap)} વહેલા પહોંચો છો.`}${est?`<small style="font-weight:500;margin-top:4px">આ તમારી ટૂંકી દોડ પરથી કાઢેલો અંદાજ છે. ${g[1]} દોડીને સાચો સમય નોંધો.</small>`:""}</p></div>
   ${td?`<div class="dtip"><b>આજનો પ્લાન (અઠવાડિયું ${wn+1})</b>${td[0]}. ${td[1]}</div>`:""}
   <h2>આજની દોડ નોંધો</h2><div class="box dadd"><fieldset><legend>કેટલું દોડ્યા?</legend><div class="dchips" id="dKm">${ks.map(k=>`<button data-a="km" data-k="${k}" aria-pressed="${!dForm.o&&dForm.km===k}">${dKm(k)}</button>`).join("")}<button data-a="kmo" aria-pressed="${!!dForm.o}">બીજું</button></div>${dForm.o?`<label>કિલોમીટર લખો<input type="text" inputmode="decimal" id="dKo" maxlength="5" placeholder="દા.ત. 2.5" value="${esc(dForm.ko||"")}" autocomplete="off"></label>`:""}</fieldset>
   <fieldset><legend>કેટલો સમય લાગ્યો?</legend><div class="dtm"><input type="text" inputmode="numeric" id="dM" maxlength="3" placeholder="મિનિટ" aria-label="મિનિટ" value="${esc(dForm.m||"")}" autocomplete="off"><b>:</b><input type="text" inputmode="numeric" id="dSe" maxlength="2" placeholder="સેકન્ડ" aria-label="સેકન્ડ" value="${esc(dForm.s||"")}" autocomplete="off"></div></fieldset>
@@ -1822,8 +1823,8 @@ function dAdd(x){const r=dS(),g=RUN[r.who],old=r.log.map(y=>dEst(y,g)).filter(e=
   toast(e&&e.real&&old.length&&e.t<Math.min(...old)?"નવો શ્રેષ્ઠ સમય! "+dMin(Math.min(...old)-e.t)+" ઘટી.":"દોડ સેવ થઈ. 1 કિમી "+dT(x.s/x.km)+" માં.")}
 $("dSeg").addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b)return;dRead();dTab=b.dataset.k;renderDaud()});
 $("daud").addEventListener("click",ev=>{const b=ev.target.closest("[data-a]");if(!b||b.disabled)return;const a=b.dataset.a,k=b.dataset.k,r=dS(),g=RUN[r.who];dRead();
-  if(a==="who"){r.who=k;dPick=false;dForm=null;if(r.sw)delete r.sw;save();renderDaud();window.scrollTo(0,0)}
-  if(a==="pick"){dPick=true;renderDaud();window.scrollTo(0,0)}
+  if(a==="who"&&k!==r.who){if(r.sw&&!b.dataset.ok){b.dataset.ok=1;return toast("ટાઇમર ચાલુ છે. બદલશો તો એ બંધ થશે. બદલવા ફરી દબાવો.")}
+    r.who=k;dForm=null;if(r.sw){delete r.sw;dWake(false);$("toast").hidden=true}save();renderDaud();if(!g)window.scrollTo(0,0)}
   if(a==="km"){dForm.km=+k;dForm.o=false;renderDaud()}if(a==="kmo"){dForm.o=true;renderDaud();$("dKo").focus()}if(a==="feel"){dForm.f=+k;renderDaud()}if(a==="all"){dForm.all=true;renderDaud()}
   if(a==="add"){const km=dForm.o?dNum(dForm.ko):dForm.km,m=dNum(dForm.m||0),s=dNum(dForm.s||0),t=m*60+s,d=isISO(dForm.d)?dForm.d:today();
     if(!(km>=.1&&km<=50))return toast("કેટલા કિલોમીટર દોડ્યા તે લખો.");if(!(t>0)||s>59)return toast("મિનિટ અને સેકન્ડ બરાબર લખો.");if(d>today())return toast("આગળની તારીખ ન ચાલે.");if(t/km<150||t/km>1500)return toast("આ સમય બરાબર લાગતો નથી. અંતર અને સમય ફરી જુઓ.");dAdd({d,km:Math.round(km*1000)/1000,s:Math.round(t),f:dForm.f})}
@@ -1842,7 +1843,7 @@ $("daud").addEventListener("click",ev=>{const b=ev.target.closest("[data-a]");if
   if(a==="wk"){dWk=+k;dForm=Object.assign(dForm||{km:g[2],f:1},{pw:true});renderDaud()}
   if(a==="p0"){r.wk0=dMon(today());dWk=0;if(dForm)dForm.pw=false;save();renderDaud();toast("પ્લાન શરૂ થયો. રોજનું કામ \"દોડ\" માં દેખાશે.")}
 });
-addEventListener("hashchange",()=>{if(P0)pEnd();if(view()!=="daud"){clearInterval(dSwT);dPick=false;document.querySelectorAll("#dBox video").forEach(v=>v.pause())}});
+addEventListener("hashchange",()=>{if(P0)pEnd();if(view()!=="daud"){clearInterval(dSwT);document.querySelectorAll("#dBox video").forEach(v=>v.pause())}});
 
 const RENDER={home:renderHome,ca:renderCA,bharti:renderBharti,updates:renderUpd,mcq:renderMcq,pdf:renderPdf,test:renderTest,planner:renderPlanner,games:renderGames,social:renderSocial,settings:renderSettings,din:renderDin,exams:renderExams,maha:renderMaha,daud:renderDaud};
 
