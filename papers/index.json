@@ -20,6 +20,25 @@
    ]
   },
   {
+   "id": "psi",
+   "name": "PSI",
+   "pic": "papers/c/psi.svg",
+   "col": [
+    "#d14a5a",
+    "#7a1220",
+    "#fbdfe3"
+   ],
+   "papers": [
+    {
+     "title": "PSI પેપર 1 (Part A અને B)",
+     "date": "2026-04-19",
+     "n": 200,
+     "note": "જવાબ સાથે (ફાઇનલ આન્સર કી)",
+     "file": "papers/PSI-Paper-1_2026-04-19_Final-Answers.pdf"
+    }
+   ]
+  },
+  {
    "id": "conductor",
    "name": "કંડક્ટર",
    "pic": "maha/conductor.svg",
@@ -36,6 +55,26 @@
      "note": "Series C · જવાબ સાથે",
      "file": "papers/GSRTC-Conductor_2024-12-29_Series-C.pdf",
      "key": "papers/GSRTC-Conductor_2024-12-29_Final-Answer-Key.pdf"
+    }
+   ]
+  },
+  {
+   "id": "helper",
+   "name": "હેલ્પર",
+   "pic": "papers/c/helper.svg",
+   "col": [
+    "#3f7fd0",
+    "#133f7c",
+    "#dbe8fa"
+   ],
+   "papers": [
+    {
+     "title": "GSRTC હેલ્પર (દિવ્યાંગ ખાસ ભરતી)",
+     "date": "2026-09-20",
+     "n": 100,
+     "note": "Series D · પેનની નિશાની ઉમેદવારની છે, સાચા જવાબ આન્સર કીમાં જુઓ",
+     "file": "papers/GSRTC-Helper_2026-09-20_Series-D.pdf",
+     "key": "papers/GSRTC-Helper_2026-09-20_Series-D_Final-Answer-Key.pdf"
     }
    ]
   },
@@ -63,6 +102,42 @@
      "n": 150,
      "note": "Set A",
      "file": "papers/TET-1_2023-04-16_Set-A.pdf"
+    }
+   ]
+  },
+  {
+   "id": "tet2",
+   "name": "TET-2",
+   "pic": "papers/c/tet2.svg",
+   "col": [
+    "#e58a35",
+    "#8a4208",
+    "#fde6d0"
+   ],
+   "papers": [
+    {
+     "title": "TET-2 ગણિત-વિજ્ઞાન",
+     "date": "2023-04-23",
+     "n": 150,
+     "note": "Set A",
+     "file": "papers/TET-2-Maths-Science_2023-04-23_Set-A.pdf",
+     "key": "papers/TET-2-Maths-Science_2023-04-23_Final-Answer-Key.pdf"
+    },
+    {
+     "title": "TET-2 સામાજિક વિજ્ઞાન",
+     "date": "2023-04-23",
+     "n": 150,
+     "note": "Set A",
+     "file": "papers/TET-2-Social-Science_2023-04-23_Set-A.pdf",
+     "key": "papers/TET-2-Social-Science_2023-04-23_Final-Answer-Key.pdf"
+    },
+    {
+     "title": "TET-2 ભાષાઓ",
+     "date": "2023-04-23",
+     "n": 150,
+     "note": "Set A",
+     "file": "papers/TET-2-Language_2023-04-23_Set-A.pdf",
+     "key": "papers/TET-2-Language_2023-04-23_Final-Answer-Key.pdf"
     }
    ]
   },
@@ -301,6 +376,13 @@
      "n": 100,
      "note": "Set C · જવાબ સાથે",
      "file": "papers/GPSSB-Talati_2023-05-07_With-Answers.pdf"
+    },
+    {
+     "title": "મહેસૂલ તલાટી (પ્રાથમિક પરીક્ષા)",
+     "date": "2025-09-14",
+     "n": 200,
+     "note": "જવાબ સાથે (કામચલાઉ આન્સર કી)",
+     "file": "papers/GSSSB-Revenue-Talati_2025-09-14_Provisional-Answers.pdf"
     }
    ]
   },
