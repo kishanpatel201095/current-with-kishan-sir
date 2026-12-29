@@ -1549,29 +1549,47 @@ $("sReset").addEventListener("click",()=>{sureShow(true);$("sNo").focus()});$("s
 $("sYes").addEventListener("click",()=>{S.history=[];S.wrong={};S.okq={};S.game={};defaults();save();sureShow(false);toast("પ્રગતિ ભૂંસાઈ ગઈ. નવી શરૂઆત માટે શુભેચ્છા!")});
 window.addEventListener("hashchange",()=>{sOwn=false;sureShow(false)});
 
-/* ---------- a finger shows the new dark mode button, once ----------
-   On the home page, after the opening screen and any pop-up. Counts as seen when it is closed or has run for 9 seconds; not shown to those who have already used the button. */
-const coachDone=()=>stored("tk_coach")==="1"||!!stored("tk_theme");
-let coachT=null;
-function coachEnd(seen){if($("coach").hidden)return;clearTimeout(coachT);$("coach").hidden=true;popAt=Date.now();if(seen)keepLocal("tk_coach","1");else setTimeout(coachTry,1500)}
+/* ---------- a finger shows what is new, once ----------
+   For EVERY new feature add one entry at the top of COACH: the page goes dark, only the new button stays light and a finger taps it.
+   id = remembered on the phone as tk_coach_<id>; el = the button on the home page; till = last day it still counts as new; page = its own page (whoever has been there is not shown it).
+   On the home page, after the opening screen and any pop-up; one a visit, newest first. Counts as seen when it is closed or has run for 9 seconds. */
+const COACH=[
+  {id:"papers",el:()=>document.querySelector("#home .c-papers"),page:"papers",till:"2027-01-31",h:"જૂના પેપરો આવી ગયાં!",p:"કોન્સ્ટેબલ, PSI, TET, TAT, GPSC, તલાટી, ક્લાર્ક જેવી 22 પરીક્ષાનાં 162 પેપર. ખોલવા આ બટન દબાવો."},
+  {id:"",el:()=>$("thmBtn"),round:true,seen:()=>!!stored("tk_theme"),h:"Dark mode આવી ગયું!",p:"રાત્રે આરામથી વાંચવા અહીં ઉપર 🌙 દબાવો. ફરી દબાવો એટલે Light mode."}];
+const coachKey=c=>"tk_coach"+(c.id?"_"+c.id:""),coachNext=()=>COACH.find(c=>stored(coachKey(c))!=="1"&&!(c.seen&&c.seen())&&!(c.till&&today()>c.till)&&c.el());
+let coachT=null,coachNow=null,coachOver=false;
+function coachEnd(seen){
+  if(!coachNow)return;const c=coachNow,shown=!$("coach").hidden;clearTimeout(coachT);coachNow=null;$("coach").hidden=true;if(shown)popAt=Date.now();
+  if(seen){coachOver=true;keepLocal(coachKey(c),"1")}else setTimeout(coachTry,1500);
+}
 function coachPlace(){
-  const r=$("thmBtn").getBoundingClientRect(),h=$("coach").querySelector(".hole"),f=$("coach").querySelector(".hand"),x=r.left+r.width/2,y=r.top+r.height/2;
-  h.style.cssText=`left:${r.left-6}px;top:${r.top-6}px;width:${r.width+12}px;height:${r.height+12}px`;
-  f.style.left=x-26+"px";f.style.top=y+12+"px";f.style.setProperty("--fx",innerWidth/2-x-10+"px");f.style.setProperty("--fy",innerHeight*.62-y+"px");
-  $("coach").querySelector(".say").style.top=r.bottom+80+"px";
+  const c=coachNow,q=s=>$("coach").querySelector(s),r=c.el().getBoundingClientRect(),h=q(".hole"),f=q(".hand"),x=r.left+r.width/2,y=r.top+r.height/2,g=c.round?6:5,s=q(".say");
+  h.style.cssText=`left:${r.left-g}px;top:${r.top-g}px;width:${r.width+2*g}px;height:${r.height+2*g}px`;
+  f.style.left=(c.round?x-26:r.right-r.width*.3-26)+"px";f.style.top=(c.round?y+12:r.bottom-24)+"px";f.style.setProperty("--fx",innerWidth/2-x-10+"px");f.style.setProperty("--fy",(c.round?innerHeight*.62-y:Math.max(60,innerHeight-r.bottom-30))+"px");
+  s.style.right=(c.round?14:Math.max(14,innerWidth-r.left-45-s.offsetWidth))+"px";
+  s.style.top=(c.round||r.top<s.offsetHeight+24?r.bottom+(c.round?80:60):r.top-s.offsetHeight-20)+"px";
 }
 function coachTry(){
-  if(coachDone())return;
+  if(coachNow||coachOver||!coachNext())return;
   if(view()!=="home"||Q||document.hidden||!$("pop").hidden||!$("errF").hidden||!$("repF").hidden||!$("nmF").hidden||scrollY>30||Date.now()-popAt<1200)return void setTimeout(coachTry,900);
-  coachPlace();$("coach").hidden=false;popAt=Date.now()+9e3;coachT=setTimeout(()=>coachEnd(true),9e3); // other pop-ups wait
+  const c=coachNow=coachNext(),r=c.el().getBoundingClientRect(),up=r.bottom-innerHeight*.78;
+  if(up>0)window.scrollTo({top:up,behavior:"smooth"});
+  coachT=setTimeout(()=>{
+    if(!$("pop").hidden||view()!=="home")return coachEnd(false);
+    $("coT").textContent=c.h;$("coP").textContent=c.p;$("coach").classList.toggle("sq",!c.round);
+    $("coach").hidden=false;coachPlace();popAt=Date.now()+9e3;coachT=setTimeout(()=>coachEnd(true),9e3); // other pop-ups wait
+  },up>0?700:0);
 }
 $("coach").addEventListener("click",e=>{
-  const r=$("thmBtn").getBoundingClientRect(),on=e.clientX>=r.left-8&&e.clientX<=r.right+8&&e.clientY>=r.top-8&&e.clientY<=r.bottom+8;
+  if(!coachNow)return;const b=coachNow.el(),r=b.getBoundingClientRect(),on=!e.target.closest(".say")&&e.clientX>=r.left-8&&e.clientX<=r.right+8&&e.clientY>=r.top-8&&e.clientY<=r.bottom+8;
   if(!on&&e.target.closest(".say")&&!e.target.closest("button"))return;
-  coachEnd(true);if(on)$("thmBtn").click();
+  coachEnd(true);if(on)b.click();
 });
-window.addEventListener("resize",()=>{if(!$("coach").hidden)coachPlace()});window.addEventListener("hashchange",()=>coachEnd(false));
-document.addEventListener("keydown",e=>{if(e.key==="Escape")coachEnd(true)});
+$("coach").addEventListener("touchmove",e=>e.preventDefault(),{passive:false});
+for(const v of["resize","scroll"])window.addEventListener(v,()=>{if(coachNow&&!$("coach").hidden)coachPlace()});
+const coachBeen=()=>{const c=COACH.find(c=>c.page===view());if(c)keepLocal(coachKey(c),"1")};
+window.addEventListener("hashchange",()=>{coachBeen();coachEnd(false)});coachBeen();
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("coach").hidden)coachEnd(true)});
 afterSplash(()=>setTimeout(coachTry,2200));
 
 /* ---------- social media ---------- */

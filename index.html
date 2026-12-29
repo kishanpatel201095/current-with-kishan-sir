@@ -1065,11 +1065,12 @@ nav a[aria-current]::before{content:"";position:absolute;inset:0;border-radius:1
 #coach .hand{position:absolute;width:66px;height:78px;filter:drop-shadow(0 6px 10px #0008);transform:translate(var(--fx),var(--fy));animation:co-go 1.500s .25s cubic-bezier(.5,0,.2,1) forwards,co-tap 1.500s 1.750s ease-in-out infinite}
 #coach .say{position:absolute;right:14px;width:min(300px,calc(100vw - 28px));padding:16px 18px;border-radius:22px;background:var(--card);color:var(--ink);box-shadow:0 18px 44px #0008;opacity:0;animation:co-say .4s 1.300s cubic-bezier(.2,1.400,.4,1) forwards}
 #coach .say em{display:inline-block;font-style:normal;font-size:13px;font-weight:700;background:linear-gradient(135deg,#ffc533,#ff7a00);color:#3a1a00;border-radius:99px;padding:1px 12px}#coach .say h3{margin:6px 0 2px;font-size:21px;line-height:1.3}#coach .say p{margin:0;line-height:1.5}#coach .say button{width:100%;margin-top:12px;min-height:48px}
+#coach.sq .hole,#coach.sq .hole::before,#coach.sq .hole::after{border-radius:26px}#coach.sq .hole::before,#coach.sq .hole::after{animation-name:co-ring2}@keyframes co-ring2{0%{transform:scale(1);opacity:.95}100%{transform:scale(1.220,1.260);opacity:0}}
 @keyframes co-go{to{transform:translate(0,0)}}@keyframes co-tap{0%,60%,100%{transform:translate(0,0) scale(1)}30%{transform:translate(-2px,-7px) scale(.88)}}
 @keyframes co-ring{0%{transform:scale(.9);opacity:.95}100%{transform:scale(1.900);opacity:0}}@keyframes co-say{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}
 </style>
 <div id="coach" role="dialog" aria-labelledby="coT" hidden><i class="hole"></i>
-  <div class="say"><em>નવું</em><h3 id="coT">Dark mode આવી ગયું!</h3><p>રાત્રે આરામથી વાંચવા અહીં ઉપર 🌙 દબાવો. ફરી દબાવો એટલે Light mode.</p><button id="coOk">સમજાઈ ગયું</button></div>
+  <div class="say"><em>નવું</em><h3 id="coT"></h3><p id="coP"></p><button id="coOk">સમજાઈ ગયું</button></div>
   <svg class="hand" viewBox="0 0 66 78" aria-hidden="true"><path d="M20 7.500a6.500 6.500 0 0 1 13 0V31l2.500-.500a5.800 5.800 0 0 1 6.900 4.300l.100.400 1.700-.200a5.800 5.800 0 0 1 6.500 4.600l1.200-.100a5.600 5.600 0 0 1 6.100 5.600V54c0 12.500-8.500 21-20 21h-4.500c-7 0-11.800-2.700-15.600-8.300L6.400 50.400a5.900 5.900 0 0 1 8.700-7.700l4.900 4.400z" fill="#ffd9b3" stroke="#3a1a00" stroke-width="2.600" stroke-linejoin="round"/><path d="M33 31v10M42.500 35v8M50.700 39.800V46" stroke="#3a1a00" stroke-width="2.200" stroke-linecap="round" fill="none"/><path d="M23.500 6.500a3 3 0 0 1 6 0v4h-6z" fill="#fff3e2"/></svg>
 </div>
 <div id="pop" hidden><div class="pop-card" role="dialog" aria-modal="true" aria-labelledby="popT">
