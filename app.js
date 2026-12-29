@@ -137,7 +137,21 @@ function startDay(d,back){
   start({id:dayId(d),title:dayName(d),qs,mode:"test",total:t.length*DAY_SEC,back});
 }
 /* ---------- navigation ---------- */
-const view=()=>{const h=location.hash.slice(1);return VIEWS.includes(h)?h:"home"};
+const view=()=>{const h=location.hash.slice(1).split("/")[0];return VIEWS.includes(h)?h:"home"};
+/* one exam on a page of its own: #papers/gpsc, #test/bus. subIn: the student came from the list of exams, so "back" is the phone's back */
+const sub=()=>location.hash.slice(1).split("/")[1]||"";
+let subIn=false;
+const subGo=k=>{subIn=true;location.hash=view()+"/"+k},subBack=()=>{if(subIn)return history.back();location.replace("#"+view())};
+addEventListener("hashchange",()=>{if(!sub())subIn=false});
+const subBtn=`<button class="mbk" data-a="all"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5l-7 7 7 7M4.500 12H20"/></svg>બધી પરીક્ષા</button>`;
+/* the coloured heading of such a page: name, line, cartoon and colours of the exam; without x the heading of the list */
+function subHead(id,x){
+  const m=$(id),b=m.querySelector(".band"),h=b.querySelector("h1"),p=b.querySelector("p");let c=b.querySelector(".bpic");
+  if(b.h0==null){b.h0=h.textContent;b.p0=p.textContent}
+  h.textContent=x?x.h:b.h0;p.textContent=x?x.p:b.p0;b.classList.toggle("bsub",!!x);
+  if(x&&x.col&&x.col.length>1){m.style.setProperty("--g1",x.col[1]);m.style.setProperty("--g2",x.col[0])}else{m.style.removeProperty("--g1");m.style.removeProperty("--g2")}
+  if(c)c.remove();if(x&&x.pic){c=document.createElement("span");c.className="bpic";c.innerHTML=`<img src="${esc(BASE()+x.pic)}" alt="" width="104" height="118">`;b.appendChild(c)}
+}
 function show(v){
   for(const m of document.querySelectorAll("main"))m.hidden=m.id!==v;
   $("nav").hidden=v==="run";
@@ -443,13 +457,16 @@ async function loadOld(){
   if(view()==="papers")paintOld()}
 function renderOld(){if(!OP)OP=normOld(cache("_old"));paintOld();loadOld()}
 function paintOld(){
-  const e=OP&&(OP.find(x=>x.id===S.opx)||OP[0]),gs=e?e.gs:[],gr=gs.includes(S.opg)?S.opg:gs[0];
-  $("oTabs").innerHTML=(OP||[]).map(x=>`<button class="ext" data-x="${esc(x.id)}" aria-pressed="${x===e}" aria-selected="${x===e}"${x.col.length===3?` style="--a:${x.col[0]};--b:${x.col[1]};--l:${x.col[2]}"`:""}>${x.pic?`<span class="exf"><img src="${BASE()+x.pic}" alt="" width="58" height="66"></span>`:""}<b>${esc(x.name)}<small>${x.papers.length} પેપર</small></b></button>`).join("");
-  $("oList").innerHTML=e?`<h2 class="exh">${esc(e.name)}નાં જૂનાં પેપર</h2>`+(gs.length>1?`<div class="ogs">${gs.map(g=>`<button data-g="${esc(g)}" aria-pressed="${g===gr}">${esc(g)}</button>`).join("")}</div>`:"")
+  const k=sub(),e=OP&&OP.find(x=>x.id===k),gs=e?e.gs:[],gr=gs.includes(S.opg)?S.opg:gs[0],wait=k&&!OP;
+  subHead("papers",e&&{h:e.name,p:"જૂનાં પેપર · "+e.papers.length+" PDF",pic:e.pic,col:e.col});
+  $("oAll").hidden=!!(e||wait);$("oOne").hidden=!(e||wait);
+  if(!e)$("oTabs").innerHTML=(OP||[]).map(x=>`<button class="ext" data-x="${esc(x.id)}"${x.col.length===3?` style="--a:${x.col[0]};--b:${x.col[1]};--l:${x.col[2]}"`:""}>${x.pic?`<span class="exf"><img src="${BASE()+x.pic}" alt="" width="58" height="66"></span>`:""}<b>${esc(x.name)}<small>${x.papers.length} પેપર</small></b></button>`).join("")
+    ||`<p class="box">${OP?"પેપર ખૂલ્યાં નહીં. ઇન્ટરનેટ ચાલુ કરીને ફરી ખોલો.":"લોડ થઈ રહ્યું છે…"}</p>`;
+  $("oOne").innerHTML=e?subBtn+(gs.length>1?`<div class="ogs">${gs.map(g=>`<button data-g="${esc(g)}" aria-pressed="${g===gr}">${esc(g)}</button>`).join("")}</div>`:"")
     +e.papers.filter(p=>!gr||p.g===gr).map(p=>{const d=p.date?pDate(p.date):null,t=[d?gDate(p.date):p.when,p.n?p.n+" પ્રશ્ન":"",p.note].filter(Boolean).join(" · ");
     return`<article class="op"><div class="oy"><b>${esc(p.year)}</b>${d?`<small>${d.toLocaleDateString("gu-IN",{month:"short"})}</small>`:""}</div><div><h3>${esc(p.title)}</h3><p>${esc(t)}</p></div>
       <div class="oa"><a href="${esc(BASE()+p.file)}" target="_blank" rel="noopener" download>પેપર ડાઉનલોડ</a>${p.key?`<a class="k" href="${esc(BASE()+p.key)}" target="_blank" rel="noopener" download>આન્સર કી</a>`:""}</div></article>`}).join("")
-    :`<p class="box">${OP?"પેપર ખૂલ્યાં નહીં. ઇન્ટરનેટ ચાલુ કરીને ફરી ખોલો.":"લોડ થઈ રહ્યું છે…"}</p>`;
+    :wait?`<p class="box">લોડ થઈ રહ્યું છે…</p>`:"";
 }
 
 /* ---------- subject MCQ ---------- */
@@ -548,7 +565,7 @@ let mTop=0;
 /* ---------- mock tests: "mocks" in maha/config.json = [{name: the tab, tests: ids of events, papers: [{id, title, n, min}] = tests for practice at any time (maha/<id>.json, not locked), live: the heading of the live test, subs: [[subject, questions]]}].
    A tab with papers shows its next live test on top and every test as one row.
    A test that all of Gujarat took together stays here afterwards, for whoever missed it; before its result this page shows its countdown card ---------- */
-let mkTab=0,mkPick="",mkBusy=false; // mkPick: the exam the student has pressed; the place of the buttons can change
+let mkBusy=false;
 /* the exam whose live test comes next stands first, until 8:00 on the morning after its result (as on the home page); exams without a coming test follow in the order of the config */
 const mkSoon=g=>Math.min(...g.tests.map(id=>{const e=mhEv(id);return mhNow()<mhEnd(e)?e.s:Infinity}),Infinity),mkTabs=()=>mkAll().map((g,i)=>({g,i,s:mkSoon(g)})).sort((a,b)=>a.s===b.s?a.i-b.i:a.s<b.s?-1:1).map(x=>x.g);
 const mkAll=()=>mhOn()?(Array.isArray(MC.mocks)?MC.mocks:[]).map(g=>({name:str(g.name),tests:(Array.isArray(g.tests)?g.tests:[]).filter(id=>MC.events.some(e=>e.id===id)),papers:MC.papers.filter(e=>(g.papers||[]).includes(e)),subs:g.subs||[],live:str(g.live)||"LIVE મોક ટેસ્ટ"})).filter(g=>g.name&&(g.tests.length||g.papers.length)):[];
@@ -580,13 +597,18 @@ function mkGroup(g){
 }
 /* the police tab leads to the running page as well; not while its live test runs */
 const mkRun=g=>g.tests.some(id=>mhEv(id).theme==="police")&&!g.tests.some(id=>["live","wait"].includes(mhPhase(id)))?`<a class="drun" href="#daud"><img src="${BASE()}daud/m.svg" alt="" width="52" height="59"><span><b>દોડની તૈયારી કરો</b><small>ટાઇમર, સ્ટ્રેચિંગ અને પ્લાન</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>`:"";
+/* the name of an exam in the address: the theme of its events, or its own name */
+const mkEv=g=>MC.events.find(e=>g.tests.includes(e.id)&&mhPic[e.theme]),mkKey=g=>{const t=mkEv(g);return t?t.theme:encodeURIComponent(g.name)};
+const mkCol={police:["#4a68ff","#1b2a6b"],bus:["#12a08c","#0b5c52"],tet:["#8b5cd6","#4c1d80"]};
 function renderTest(){
-  const g=mkTabs();$("tSoon").hidden=!!g.length;$("tMock").hidden=!g.length;if(!g.length)return;
-  mkTab=Math.max(0,g.findIndex(x=>x.name===mkPick));
-  $("tTabs").innerHTML=g.map((x,i)=>{ // every exam: its cartoon and its name
-    const t=MC.events.find(e=>x.tests.includes(e.id)&&mhPic[e.theme]);
-    return`<button class="ext ${t?t.theme:""}" role="tab" data-i="${i}" aria-selected="${i===mkTab}">${t?`<span class="exf"><img src="${BASE()}maha/${mhPic[t.theme][1]}" alt="" width="58" height="66"></span>`:""}<b>${esc(x.name)}</b></button>`}).join("");
-  $("tList").innerHTML=(MC.demo?`<div class="mhd"><b>ખાનગી preview: કયો સમય જોવો છે?</b><div>${[["","અત્યારે"],["sat","હોમ: ટેસ્ટના દિવસે સવારે"],["on","હોમ: ટેસ્ટ ચાલુ"],["done","પરિણામ પછી"],["n1","પહેલી ટેસ્ટ પતે પછી"],["n2","બીજી ટેસ્ટ પતે પછી"]].map(([k,n])=>`<button data-demo="${k}" aria-pressed="${(MC.dk||"")===k}">${n}</button>`).join("")}</div></div>`:"")+(g[mkTab].papers.length||g[mkTab].subs.length?mkGroup(g[mkTab]):g[mkTab].tests.map(mkCard).reverse().join(""));
+  const all=mkTabs();$("tSoon").hidden=!!all.length;$("tMock").hidden=!all.length;if(!all.length){subHead("test");return}
+  const k=sub(),g=all.find(x=>mkKey(x)===k),t=g&&mkEv(g);
+  subHead("test",g&&{h:g.name,p:"મોક ટેસ્ટ",pic:t?"maha/"+mhPic[t.theme][1]:"",col:t&&mkCol[t.theme]});
+  $("tHead").hidden=$("tTabs").hidden=!!g;
+  $("tTabs").innerHTML=g?"":all.map(x=>{ // every exam: its cartoon, its name, and its next live test
+    const t=mkEv(x),n=x.papers.length+x.tests.filter(id=>mhPhase(id)==="done").length,up=x.tests.filter(id=>mhNow()<mhEnd(mhEv(id))).sort((a,b)=>mhEv(a).s-mhEv(b).s)[0],on=up&&mhPhase(up)==="live";
+    return`<button class="ext ${t?t.theme:""}" data-x="${mkKey(x)}">${t?`<span class="exf"><img src="${BASE()}maha/${mhPic[t.theme][1]}" alt="" width="58" height="66"></span>`:""}<b>${esc(x.name)}<small${on?' class="on"':""}>${on?"અત્યારે LIVE":up?"LIVE "+new Date(mhEv(up).s).toLocaleDateString("gu-IN",{day:"numeric",month:"short",timeZone:"Asia/Kolkata"}):n+" ટેસ્ટ"}</small></b></button>`}).join("");
+  $("tList").innerHTML=g?subBtn+(g.papers.length||g.subs.length?mkGroup(g):g.tests.map(mkCard).reverse().join("")):(MC.demo?`<div class="mhd"><b>ખાનગી preview: કયો સમય જોવો છે?</b><div>${[["","અત્યારે"],["sat","હોમ: ટેસ્ટના દિવસે સવારે"],["on","હોમ: ટેસ્ટ ચાલુ"],["done","પરિણામ પછી"],["n1","પહેલી ટેસ્ટ પતે પછી"],["n2","બીજી ટેસ્ટ પતે પછી"]].map(([k,n])=>`<button data-demo="${k}" aria-pressed="${(MC.dk||"")===k}">${n}</button>`).join("")}</div></div>`:"");
   mhTickSoon();
 }
 async function mkStart(id,fresh){
@@ -1119,11 +1141,11 @@ onBtn("uKind",b=>{uKind=b.dataset.k;uMore=JOB_PAGE;renderUpd()});
 onBtn("uList",b=>{if(b.dataset.more){uMore+=JOB_PAGE;renderUpd();return}
   const u=uShown[+b.dataset.n];if(!u)return;
   waShare(["📢 *"+u.title+"*",(u.tag||UPD_KIND[u.kind][0])+" જાહેર",u.org,u.exam?"પરીક્ષા: "+u.exam:"",u.date&&!(u.exam&&/પરીક્ષા/.test(u.dateLbl))?(u.dateLbl||"તારીખ")+": "+gDate(u.date):"",u.official?"સત્તાવાર વેબસાઇટ: "+u.official:"","","📲 પરીક્ષાની આવી માહિતી રોજ મેળવવા Current With Kishan Sir એપ:"].filter((l,i)=>l||i===6).join("\n"))});
-onBtn("oTabs",b=>{S.opx=b.dataset.x;save();paintOld();const l=$("oList");if(l.getBoundingClientRect().top>innerHeight*.55)scrollBy({top:l.getBoundingClientRect().top-90,behavior:"smooth"})});onBtn("oList",b=>{if(b.dataset.g){S.opg=b.dataset.g;save();paintOld()}});
+onBtn("oTabs",b=>subGo(b.dataset.x));onBtn("oOne",b=>{if(b.dataset.a==="all")return subBack();if(b.dataset.g){S.opg=b.dataset.g;save();paintOld()}});
 onBtn("fTabs",b=>{fTab=b.dataset.t;renderPdf()});
 onBtn("mGrid",b=>{mSub=b.dataset.s;mOpen=true;mPart="topic";mGrp=0;mTop=scrollY;try{history.pushState({ms:1},"")}catch(e){}renderMcq();window.scrollTo(0,0)});
-onBtn("tTabs",b=>{mkPick=b.lastElementChild.textContent;renderTest()});
-onBtn("tList",b=>{if(b.dataset.demo!=null){mhState().w={};MC.dk=b.dataset.demo;mhDemo=0;const e=mhEv(mhId());if(MC.dk)mkPick="";if(/^n\d/.test(MC.dk)){const x=MC.events.filter(e=>Date.now()<mhEnd(e))[MC.dk[1]-1]||e;mhDemo=mhEnd(x)+MIN-Date.now()}else if(MC.dk)mhDemo=(MC.dk==="sat"?mhDay(e.s)+600*MIN:MC.dk==="on"?e.s+5*MIN:e.s+(e.res+1)*MIN)-Date.now();return/sat|on/.test(MC.dk)?go("home"):renderTest()}if(b.dataset.back){delete mhW()[b.dataset.back];save();toast("આ ટેસ્ટ હોમ સ્ક્રીન પર પાછી આવી ગઈ.");return renderTest()}if(b.dataset.t)mkStart(b.dataset.t,!!b.dataset.new)});
+onBtn("tTabs",b=>subGo(b.dataset.x));
+onBtn("tList",b=>{if(b.dataset.a==="all")return subBack();if(b.dataset.demo!=null){mhState().w={};MC.dk=b.dataset.demo;mhDemo=0;const e=mhEv(mhId());if(/^n\d/.test(MC.dk)){const x=MC.events.filter(e=>Date.now()<mhEnd(e))[MC.dk[1]-1]||e;mhDemo=mhEnd(x)+MIN-Date.now()}else if(MC.dk)mhDemo=(MC.dk==="sat"?mhDay(e.s)+600*MIN:MC.dk==="on"?e.s+5*MIN:e.s+(e.res+1)*MIN)-Date.now();return/sat|on/.test(MC.dk)?go("home"):renderTest()}if(b.dataset.back){delete mhW()[b.dataset.back];save();toast("આ ટેસ્ટ હોમ સ્ક્રીન પર પાછી આવી ગઈ.");return renderTest()}if(b.dataset.t)mkStart(b.dataset.t,!!b.dataset.new)});
 onBtn("mOne",b=>{if(b.dataset.a==="back")return history.back();
   if(b.dataset.p){mPart=b.dataset.p;mGrp=0;return renderMcq()}
   if(b.dataset.g){const g=+b.dataset.g;mGrp=mGrp===g?-1:g;renderMcq();const h=$("mOne").querySelector(`[data-g="${g}"]`);if(h&&h.getBoundingClientRect().top<70)h.scrollIntoView({block:"start"});return}

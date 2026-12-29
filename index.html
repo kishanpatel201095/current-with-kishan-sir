@@ -384,7 +384,7 @@ header .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
 <main id="test" hidden>
   <section class="band"><div class="wrap"><h1>મોક ટેસ્ટ</h1><p>આખા અભ્યાસક્રમના, સાચી પરીક્ષા જેવા મોક ટેસ્ટ.</p></div></section>
   <div class="wrap">
-    <div id="tMock" hidden><h2 class="exh">તમારી પરીક્ષા પસંદ કરો</h2><div id="tTabs" role="tablist"></div><div id="tList"></div></div>
+    <div id="tMock" hidden><h2 class="exh" id="tHead">તમારી પરીક્ષા પસંદ કરો</h2><div id="tTabs" role="group" aria-label="પરીક્ષા"></div><div id="tList"></div></div>
     <div class="box soon" id="tSoon"><i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg></i><b>મોક ટેસ્ટ ટૂંક સમયમાં આવશે</b><p>અત્યારે વિષય પસંદ કરીને ટેસ્ટ આપવા માટે વિષયવાર MCQ ટેસ્ટ ખોલો.</p><a class="btn go" href="#mcq">વિષયવાર MCQ ટેસ્ટ આપો</a></div>
   </div>
 </main>
@@ -550,7 +550,9 @@ header .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
 
 <!-- OLD PAPERS: papers/index.json -->
 <style>
-#oTabs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:22px}#oTabs .ext{cursor:pointer;min-height:68px}#oTabs small{display:block;font-size:13px;font-weight:600;opacity:.85}
+#oTabs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:22px}.ext{cursor:pointer}#oTabs .ext,#tTabs .ext{min-height:72px}.ext small{display:block;margin-top:1px;font-size:13px;font-weight:600;opacity:.85}.ext small.on{color:#c81e1e;opacity:1;font-weight:700}#tTabs[hidden]{display:none}#oTabs .box{grid-column:1/-1}
+.bsub{min-height:118px;display:flex;align-items:center}.bsub .wrap{width:100%;padding-right:132px}.bsub .wrap h1{line-height:1.2}.bpic{position:absolute;right:14px;bottom:0;width:104px;height:112px;overflow:hidden;z-index:1}.bpic img{display:block;width:104px;height:118px}
+#papers .mbk,#test .mbk{margin:14px 0 12px;gap:0}#papers .mbk svg,#test .mbk svg{margin-right:8px}#tTabs .ext{min-height:84px}
 .ogs{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 4px}.ogs button{min-height:44px;padding:4px 14px;border-radius:22px;border:1.5px solid #0f766e;background:var(--card);color:var(--ink);font:inherit;font-size:16px;font-weight:700;cursor:pointer;box-shadow:none}.ogs [aria-pressed=true]{background:#0f766e;color:#fff}
 .op{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px;margin-top:12px;box-shadow:var(--sh);display:grid;grid-template-columns:66px 1fr;gap:4px 14px;align-items:center}
 .op .oy{align-self:stretch;border-radius:14px;background:#0f766e1f;color:#0b5f59;display:grid;place-content:center;text-align:center;line-height:1.25;min-height:66px}.op .oy b{font-size:22px}.op .oy small{font-size:13px;font-weight:600}
@@ -561,9 +563,9 @@ header .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
 <main id="papers" hidden>
   <section class="band"><div class="wrap"><h1>જૂના પેપરો</h1><p>અગાઉની પરીક્ષાનાં પેપર, પરીક્ષા પ્રમાણે. PDF ડાઉનલોડ કરીને પ્રેક્ટિસ કરો.</p></div></section>
   <div class="wrap">
-    <h2 class="exh">તમારી પરીક્ષા પસંદ કરો</h2>
-    <div id="oTabs" role="group" aria-label="પરીક્ષા"></div>
-    <div id="oList"></div>
+    <div id="oAll"><h2 class="exh">તમારી પરીક્ષા પસંદ કરો</h2>
+    <div id="oTabs" role="group" aria-label="પરીક્ષા"></div></div>
+    <div id="oOne" hidden></div>
     <p class="gov">આ પેપર ભરતી બોર્ડે લીધેલી અગાઉની પરીક્ષાનાં છે. આ એપ કોઈ સરકારી સંસ્થાની નથી.</p>
   </div>
 </main>
