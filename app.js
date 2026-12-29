@@ -431,21 +431,22 @@ function renderPdf(){
   $("fOther").innerHTML=o.map(p=>`<div class="rowc"><span class="pdfi">PDF</span><div style="flex:1"><b>${esc(p.t)}</b><div class="small">${esc(p.cat||"")}</div></div>${okUrl(p.url)?`<a class="btn sm" href="${esc(p.url)}" target="_blank" rel="noopener">ખોલો</a>`:""}</div>`).join("");
 }
 
-/* ---------- old exam papers: papers/index.json = {"exams":[{"id","name","papers":[{"title","date" (or "year"+"when" if the paper gives no exam date),"n","note","file","key"}]}]} ---------- */
+/* ---------- old exam papers: papers/index.json = {"exams":[{"id","name","pic" (cartoon),"col" [light,dark,pale],"papers":[{"title","date" (or "year"+"when" if the paper gives no exam date),"n","note","g" (group, as in GPSC),"file","key"}]}]} ---------- */
 let OP=null,opBusy=false;
 const opFile=f=>/^papers\/[\w.-]+\.pdf$/.test(f||"")?f:"";
 function normOld(d){
   if(!d||!Array.isArray(d.exams))return null;
-  return d.exams.map(e=>({id:str(e.id),name:str(e.name),papers:(Array.isArray(e.papers)?e.papers:[]).filter(p=>p&&str(p.title)&&(isISO(p.date)||/^\d{4}$/.test(p.year))&&opFile(p.file)).map(p=>({title:str(p.title),date:isISO(p.date)?p.date:"",year:str(p.year)||String(p.date).slice(0,4),when:str(p.when),n:+p.n||0,note:str(p.note),file:p.file,key:opFile(p.key)})).sort((a,b)=>b.year.localeCompare(a.year)||b.date.localeCompare(a.date))})).filter(e=>e.id&&e.name&&e.papers.length)}
+  return d.exams.map(e=>({id:str(e.id),name:str(e.name),pic:/^(maha|papers\/c)\/[\w-]+\.svg$/.test(e.pic||"")?e.pic:"",col:(Array.isArray(e.col)?e.col:[]).filter(c=>/^#[0-9a-f]{6}$/i.test(c)),gs:(Array.isArray(e.gs)?e.gs:(Array.isArray(e.papers)?e.papers:[]).map(p=>p&&p.g)).map(str).filter((g,i,a)=>g&&a.indexOf(g)===i),papers:(Array.isArray(e.papers)?e.papers:[]).filter(p=>p&&str(p.title)&&(isISO(p.date)||/^\d{4}$/.test(p.year))&&opFile(p.file)).map(p=>({title:str(p.title),date:isISO(p.date)?p.date:"",year:str(p.year)||String(p.date).slice(0,4),when:str(p.when),n:+p.n||0,note:str(p.note),g:str(p.g),file:p.file,key:opFile(p.key)})).sort((a,b)=>b.year.localeCompare(a.year)||b.date.localeCompare(a.date))})).filter(e=>e.id&&e.name&&e.papers.length)}
 async function loadOld(){
   if(opBusy)return;opBusy=true;const d=normOld(await getJSON("papers/index.json"));opBusy=false;
   if(d){OP=d;cache("_old",{exams:d})}else if(!OP)OP=[];
   if(view()==="papers")paintOld()}
 function renderOld(){if(!OP)OP=normOld(cache("_old"));paintOld();loadOld()}
 function paintOld(){
-  const e=OP&&(OP.find(x=>x.id===S.opx)||OP[0]);
-  $("oTabs").innerHTML=(OP||[]).map(x=>`<button data-x="${esc(x.id)}" aria-pressed="${x===e}"><b>${esc(x.name)}</b><small>${x.papers.length} પેપર</small></button>`).join("");
-  $("oList").innerHTML=e?e.papers.map(p=>{const d=p.date?pDate(p.date):null,t=[d?gDate(p.date):p.when,p.n?p.n+" પ્રશ્ન":"",p.note].filter(Boolean).join(" · ");
+  const e=OP&&(OP.find(x=>x.id===S.opx)||OP[0]),gs=e?e.gs:[],gr=gs.includes(S.opg)?S.opg:gs[0];
+  $("oTabs").innerHTML=(OP||[]).map(x=>`<button class="ext" data-x="${esc(x.id)}" aria-pressed="${x===e}" aria-selected="${x===e}"${x.col.length===3?` style="--a:${x.col[0]};--b:${x.col[1]};--l:${x.col[2]}"`:""}>${x.pic?`<span class="exf"><img src="${BASE()+x.pic}" alt="" width="58" height="66"></span>`:""}<b>${esc(x.name)}<small>${x.papers.length} પેપર</small></b></button>`).join("");
+  $("oList").innerHTML=e?`<h2 class="exh">${esc(e.name)}નાં જૂનાં પેપર</h2>`+(gs.length>1?`<div class="ogs">${gs.map(g=>`<button data-g="${esc(g)}" aria-pressed="${g===gr}">${esc(g)}</button>`).join("")}</div>`:"")
+    +e.papers.filter(p=>!gr||p.g===gr).map(p=>{const d=p.date?pDate(p.date):null,t=[d?gDate(p.date):p.when,p.n?p.n+" પ્રશ્ન":"",p.note].filter(Boolean).join(" · ");
     return`<article class="op"><div class="oy"><b>${esc(p.year)}</b>${d?`<small>${d.toLocaleDateString("gu-IN",{month:"short"})}</small>`:""}</div><div><h3>${esc(p.title)}</h3><p>${esc(t)}</p></div>
       <div class="oa"><a href="${esc(BASE()+p.file)}" target="_blank" rel="noopener" download>પેપર ડાઉનલોડ</a>${p.key?`<a class="k" href="${esc(BASE()+p.key)}" target="_blank" rel="noopener" download>આન્સર કી</a>`:""}</div></article>`}).join("")
     :`<p class="box">${OP?"પેપર ખૂલ્યાં નહીં. ઇન્ટરનેટ ચાલુ કરીને ફરી ખોલો.":"લોડ થઈ રહ્યું છે…"}</p>`;
@@ -1118,7 +1119,7 @@ onBtn("uKind",b=>{uKind=b.dataset.k;uMore=JOB_PAGE;renderUpd()});
 onBtn("uList",b=>{if(b.dataset.more){uMore+=JOB_PAGE;renderUpd();return}
   const u=uShown[+b.dataset.n];if(!u)return;
   waShare(["📢 *"+u.title+"*",(u.tag||UPD_KIND[u.kind][0])+" જાહેર",u.org,u.exam?"પરીક્ષા: "+u.exam:"",u.date&&!(u.exam&&/પરીક્ષા/.test(u.dateLbl))?(u.dateLbl||"તારીખ")+": "+gDate(u.date):"",u.official?"સત્તાવાર વેબસાઇટ: "+u.official:"","","📲 પરીક્ષાની આવી માહિતી રોજ મેળવવા Current With Kishan Sir એપ:"].filter((l,i)=>l||i===6).join("\n"))});
-onBtn("oTabs",b=>{S.opx=b.dataset.x;save();paintOld()});
+onBtn("oTabs",b=>{S.opx=b.dataset.x;save();paintOld();const l=$("oList");if(l.getBoundingClientRect().top>innerHeight*.55)scrollBy({top:l.getBoundingClientRect().top-90,behavior:"smooth"})});onBtn("oList",b=>{if(b.dataset.g){S.opg=b.dataset.g;save();paintOld()}});
 onBtn("fTabs",b=>{fTab=b.dataset.t;renderPdf()});
 onBtn("mGrid",b=>{mSub=b.dataset.s;mOpen=true;mPart="topic";mGrp=0;mTop=scrollY;try{history.pushState({ms:1},"")}catch(e){}renderMcq();window.scrollTo(0,0)});
 onBtn("tTabs",b=>{mkPick=b.lastElementChild.textContent;renderTest()});

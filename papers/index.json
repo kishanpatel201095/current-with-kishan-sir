@@ -1,8 +1,33 @@
 {
  "exams": [
   {
+   "id": "constable",
+   "name": "કોન્સ્ટેબલ",
+   "pic": "maha/police.svg",
+   "col": [
+    "#4a68ff",
+    "#1b2a6b",
+    "#dfe5ff"
+   ],
+   "papers": [
+    {
+     "title": "કોન્સ્ટેબલ (લોકરક્ષક)",
+     "date": "2026-06-14",
+     "n": 200,
+     "note": "જવાબ સાથે (ફાઇનલ આન્સર કી)",
+     "file": "papers/Constable-LRD_2026-06-14_Final-Answers.pdf"
+    }
+   ]
+  },
+  {
    "id": "conductor",
-   "name": "GSRTC કંડક્ટર",
+   "name": "કંડક્ટર",
+   "pic": "maha/conductor.svg",
+   "col": [
+    "#12a08c",
+    "#0b5c52",
+    "#c9eee3"
+   ],
    "papers": [
     {
      "title": "GSRTC કંડક્ટર",
@@ -17,6 +42,12 @@
   {
    "id": "tet1",
    "name": "TET-1",
+   "pic": "maha/teacher.svg",
+   "col": [
+    "#8b5cd6",
+    "#4c1d80",
+    "#e8dcfa"
+   ],
    "papers": [
     {
      "title": "TET-1 (ધોરણ 1 થી 5)",
@@ -38,19 +69,224 @@
   {
    "id": "gpsc",
    "name": "GPSC",
+   "pic": "papers/c/gpsc.svg",
+   "col": [
+    "#e0a12b",
+    "#7a4a06",
+    "#fdebc3"
+   ],
    "papers": [
     {
      "title": "GPSC કોમન સામાન્ય અભ્યાસ",
      "date": "2026-06-07",
      "n": 200,
      "note": "જવાબ સાથે (કામચલાઉ આન્સર કી)",
-     "file": "papers/GPSC-Common-GS_2026-06-07_Provisional-Answers.pdf"
+     "file": "papers/GPSC-Common-GS_2026-06-07_Provisional-Answers.pdf",
+     "g": "વર્ગ 1-2"
+    },
+    {
+     "title": "GPSC વર્ગ 1-2",
+     "date": "2025-04-20",
+     "n": 200,
+     "note": "જવાબ સાથે (કામચલાઉ આન્સર કી)",
+     "g": "વર્ગ 1-2",
+     "file": "papers/GPSC-Class-1-2_2025-04-20_Provisional-Answers.pdf"
+    },
+    {
+     "title": "GPSC વર્ગ 1-2",
+     "date": "2024-01-07",
+     "n": 400,
+     "note": "પેપર 1 અને 2 · જવાબ સાથે (કામચલાઉ આન્સર કી)",
+     "g": "વર્ગ 1-2",
+     "file": "papers/GPSC-Class-1-2_2024-01-07_Provisional-Answers.pdf"
+    },
+    {
+     "title": "GPSC વર્ગ 1-2",
+     "date": "2023-01-08",
+     "n": 400,
+     "note": "પેપર 1 અને 2 · જવાબ સાથે (કામચલાઉ આન્સર કી)",
+     "g": "વર્ગ 1-2",
+     "file": "papers/GPSC-Class-1-2_2023-01-08_Provisional-Answers.pdf"
+    },
+    {
+     "title": "GPSC વર્ગ 1-2",
+     "date": "2021-12-26",
+     "n": 400,
+     "note": "પેપર 1 અને 2 · જવાબ સાથે (કામચલાઉ આન્સર કી)",
+     "g": "વર્ગ 1-2",
+     "file": "papers/GPSC-Class-1-2_2021-12-26_Provisional-Answers.pdf"
+    },
+    {
+     "title": "GPSC વર્ગ 1-2",
+     "date": "2021-03-21",
+     "n": 400,
+     "note": "પેપર 1 અને 2 · જવાબ સાથે (કામચલાઉ આન્સર કી)",
+     "g": "વર્ગ 1-2",
+     "file": "papers/GPSC-Class-1-2_2021-03-21_Provisional-Answers.pdf"
+    },
+    {
+     "title": "GPSC વર્ગ 1-2 પેપર 1",
+     "date": "2019-10-13",
+     "n": 200,
+     "note": "જવાબ સાથે (કામચલાઉ આન્સર કી)",
+     "g": "વર્ગ 1-2",
+     "file": "papers/GPSC-Class-1-2-Paper-1_2019-10-13_Provisional-Answers.pdf"
+    },
+    {
+     "title": "GPSC વર્ગ 1-2 પેપર 2",
+     "date": "2019-10-13",
+     "n": 200,
+     "note": "જવાબ સાથે (કામચલાઉ આન્સર કી)",
+     "g": "વર્ગ 1-2",
+     "file": "papers/GPSC-Class-1-2-Paper-2_2019-10-13_Provisional-Answers.pdf"
+    },
+    {
+     "title": "GPSC વર્ગ 1-2 પેપર 1",
+     "date": "2018-10-21",
+     "n": 200,
+     "note": "જવાબ સાથે (કામચલાઉ આન્સર કી)",
+     "g": "વર્ગ 1-2",
+     "file": "papers/GPSC-Class-1-2-Paper-1_2018-10-21_Provisional-Answers.pdf"
+    },
+    {
+     "title": "GPSC વર્ગ 1-2 પેપર 2",
+     "date": "2018-10-21",
+     "n": 200,
+     "note": "જવાબ સાથે (કામચલાઉ આન્સર કી)",
+     "g": "વર્ગ 1-2",
+     "file": "papers/GPSC-Class-1-2-Paper-2_2018-10-21_Provisional-Answers.pdf"
+    },
+    {
+     "title": "નાયબ સેક્શન અધિકારી / નાયબ મામલતદાર",
+     "date": "2025-09-07",
+     "n": 200,
+     "note": "જવાબ સાથે (કામચલાઉ આન્સર કી)",
+     "g": "નાયબ મામલતદાર (DySO)",
+     "file": "papers/GPSC-DySO_2025-09-07_Provisional-Answers.pdf"
+    },
+    {
+     "title": "નાયબ સેક્શન અધિકારી / નાયબ મામલતદાર",
+     "date": "2023-10-15",
+     "n": 200,
+     "note": "જવાબ સાથે (કામચલાઉ આન્સર કી)",
+     "g": "નાયબ મામલતદાર (DySO)",
+     "file": "papers/GPSC-DySO_2023-10-15_Provisional-Answers.pdf"
+    },
+    {
+     "title": "નાયબ સેક્શન અધિકારી / નાયબ મામલતદાર",
+     "date": "2022-10-16",
+     "n": 200,
+     "note": "જવાબ સાથે (કામચલાઉ આન્સર કી)",
+     "g": "નાયબ મામલતદાર (DySO)",
+     "file": "papers/GPSC-DySO_2022-10-16_Provisional-Answers.pdf"
+    },
+    {
+     "title": "નાયબ સેક્શન અધિકારી / નાયબ મામલતદાર",
+     "date": "2021-08-01",
+     "n": 200,
+     "note": "જવાબ સાથે (કામચલાઉ આન્સર કી)",
+     "g": "નાયબ મામલતદાર (DySO)",
+     "file": "papers/GPSC-DySO_2021-08-01_Provisional-Answers.pdf"
+    },
+    {
+     "title": "નાયબ સેક્શન અધિકારી / નાયબ મામલતદાર",
+     "date": "2019-12-08",
+     "n": 200,
+     "note": "જવાબ સાથે (કામચલાઉ આન્સર કી)",
+     "g": "નાયબ મામલતદાર (DySO)",
+     "file": "papers/GPSC-DySO_2019-12-08_Provisional-Answers.pdf"
+    },
+    {
+     "title": "નાયબ સેક્શન અધિકારી / નાયબ મામલતદાર",
+     "date": "2018-12-16",
+     "n": 200,
+     "note": "જવાબ સાથે (કામચલાઉ આન્સર કી)",
+     "g": "નાયબ મામલતદાર (DySO)",
+     "file": "papers/GPSC-DySO_2018-12-16_Provisional-Answers.pdf"
+    },
+    {
+     "title": "રાજ્ય વેરા નિરીક્ષક (STI)",
+     "date": "2026-01-04",
+     "n": 200,
+     "note": "જવાબ સાથે (કામચલાઉ આન્સર કી)",
+     "g": "STI",
+     "file": "papers/GPSC-STI_2026-01-04_Provisional-Answers.pdf"
+    },
+    {
+     "title": "રાજ્ય વેરા નિરીક્ષક (STI)",
+     "date": "2025-04-06",
+     "n": 200,
+     "note": "જવાબ સાથે (કામચલાઉ આન્સર કી)",
+     "g": "STI",
+     "file": "papers/GPSC-STI_2025-04-06_Provisional-Answers.pdf"
+    },
+    {
+     "title": "રાજ્ય વેરા નિરીક્ષક (STI)",
+     "date": "2024-12-22",
+     "n": 200,
+     "note": "જવાબ સાથે (કામચલાઉ આન્સર કી)",
+     "g": "STI",
+     "file": "papers/GPSC-STI_2024-12-22_Provisional-Answers.pdf"
+    },
+    {
+     "title": "રાજ્ય વેરા નિરીક્ષક (STI)",
+     "date": "2021-08-08",
+     "n": 200,
+     "note": "જવાબ સાથે (કામચલાઉ આન્સર કી)",
+     "g": "STI",
+     "file": "papers/GPSC-STI_2021-08-08_Provisional-Answers.pdf"
+    },
+    {
+     "title": "રાજ્ય વેરા નિરીક્ષક (STI)",
+     "date": "2021-03-07",
+     "n": 200,
+     "note": "જવાબ સાથે (કામચલાઉ આન્સર કી)",
+     "g": "STI",
+     "file": "papers/GPSC-STI_2021-03-07_Provisional-Answers.pdf"
+    },
+    {
+     "title": "રાજ્ય વેરા નિરીક્ષક (STI)",
+     "date": "2019-06-09",
+     "n": 200,
+     "note": "જવાબ સાથે (કામચલાઉ આન્સર કી)",
+     "g": "STI",
+     "file": "papers/GPSC-STI_2019-06-09_Provisional-Answers.pdf"
+    },
+    {
+     "title": "પોલીસ ઇન્સ્પેક્ટર (PI)",
+     "date": "2021-01-03",
+     "n": 300,
+     "note": "જવાબ સાથે (કામચલાઉ આન્સર કી)",
+     "g": "PI",
+     "file": "papers/GPSC-PI_2021-01-03_Provisional-Answers.pdf"
+    },
+    {
+     "title": "પોલીસ ઇન્સ્પેક્ટર (PI)",
+     "date": "2019-06-30",
+     "n": 300,
+     "note": "જવાબ સાથે (કામચલાઉ આન્સર કી)",
+     "g": "PI",
+     "file": "papers/GPSC-PI_2019-06-30_Provisional-Answers.pdf"
+    },
+    {
+     "title": "પોલીસ ઇન્સ્પેક્ટર (PI)",
+     "date": "2017-10-15",
+     "n": 300,
+     "note": "જવાબ સાથે (કામચલાઉ આન્સર કી)",
+     "g": "PI",
+     "file": "papers/GPSC-PI_2017-10-15_Provisional-Answers.pdf"
     }
    ]
   },
   {
    "id": "talati",
    "name": "તલાટી",
+   "pic": "papers/c/talati.svg",
+   "col": [
+    "#e0663a",
+    "#8a2f0e",
+    "#fde0d2"
+   ],
    "papers": [
     {
      "title": "તલાટી કમ મંત્રી (દિવ્યાંગ ખાસ ભરતી)",
@@ -71,6 +307,12 @@
   {
    "id": "jrclerk",
    "name": "જુનિયર ક્લાર્ક",
+   "pic": "papers/c/jrclerk.svg",
+   "col": [
+    "#e0569b",
+    "#86184f",
+    "#fddcec"
+   ],
    "papers": [
     {
      "title": "જુનિયર ક્લાર્ક (દિવ્યાંગ ખાસ ભરતી)",
@@ -91,6 +333,12 @@
   {
    "id": "cce",
    "name": "CCE (ક્લાર્ક)",
+   "pic": "papers/c/cce.svg",
+   "col": [
+    "#3aa5d8",
+    "#0d4f74",
+    "#d3edfa"
+   ],
    "papers": [
     {
      "title": "CCE પેપર 1",
@@ -217,6 +465,12 @@
   {
    "id": "chitnis",
    "name": "નાયબ ચીટનીસ",
+   "pic": "papers/c/chitnis.svg",
+   "col": [
+    "#6b86a8",
+    "#2a3f5c",
+    "#dfe7f1"
+   ],
    "papers": [
     {
      "title": "નાયબ ચીટનીસ",
@@ -245,6 +499,12 @@
   {
    "id": "gramsevak",
    "name": "ગ્રામ સેવક",
+   "pic": "papers/c/gramsevak.svg",
+   "col": [
+    "#4fae4a",
+    "#1d5a1b",
+    "#dcf3da"
+   ],
    "papers": [
     {
      "title": "ગ્રામ સેવક",
@@ -266,6 +526,12 @@
   {
    "id": "health",
    "name": "હેલ્થ વર્કર",
+   "pic": "papers/c/health.svg",
+   "col": [
+    "#e2574c",
+    "#8c1f17",
+    "#fde0dd"
+   ],
    "papers": [
     {
      "title": "મલ્ટી પર્પઝ હેલ્થ વર્કર (પુરુષ)",
