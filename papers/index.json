@@ -1,0 +1,296 @@
+{
+ "exams": [
+  {
+   "id": "conductor",
+   "name": "GSRTC કંડક્ટર",
+   "papers": [
+    {
+     "title": "GSRTC કંડક્ટર",
+     "date": "2024-12-29",
+     "n": 100,
+     "note": "Series C · જવાબ સાથે",
+     "file": "papers/GSRTC-Conductor_2024-12-29_Series-C.pdf",
+     "key": "papers/GSRTC-Conductor_2024-12-29_Final-Answer-Key.pdf"
+    }
+   ]
+  },
+  {
+   "id": "tet1",
+   "name": "TET-1",
+   "papers": [
+    {
+     "title": "TET-1 (ધોરણ 1 થી 5)",
+     "date": "2025-12-21",
+     "n": 150,
+     "note": "Set A",
+     "file": "papers/TET-1_2025-12-21_Set-A.pdf",
+     "key": "papers/TET-1_2025-12-21_Set-A_Final-Answer-Key.pdf"
+    },
+    {
+     "title": "TET-1 (ધોરણ 1 થી 5)",
+     "date": "2023-04-16",
+     "n": 150,
+     "note": "Set A",
+     "file": "papers/TET-1_2023-04-16_Set-A.pdf"
+    }
+   ]
+  },
+  {
+   "id": "gpsc",
+   "name": "GPSC",
+   "papers": [
+    {
+     "title": "GPSC કોમન સામાન્ય અભ્યાસ",
+     "date": "2026-06-07",
+     "n": 200,
+     "note": "જવાબ સાથે (કામચલાઉ આન્સર કી)",
+     "file": "papers/GPSC-Common-GS_2026-06-07_Provisional-Answers.pdf"
+    }
+   ]
+  },
+  {
+   "id": "talati",
+   "name": "તલાટી",
+   "papers": [
+    {
+     "title": "તલાટી કમ મંત્રી (દિવ્યાંગ ખાસ ભરતી)",
+     "date": "2026-02-18",
+     "n": 100,
+     "note": "જવાબ સાથે",
+     "file": "papers/GPSSB-Talati_2026-02-18_With-Answers.pdf"
+    },
+    {
+     "title": "તલાટી કમ મંત્રી",
+     "date": "2023-05-07",
+     "n": 100,
+     "note": "Set C · જવાબ સાથે",
+     "file": "papers/GPSSB-Talati_2023-05-07_With-Answers.pdf"
+    }
+   ]
+  },
+  {
+   "id": "jrclerk",
+   "name": "જુનિયર ક્લાર્ક",
+   "papers": [
+    {
+     "title": "જુનિયર ક્લાર્ક (દિવ્યાંગ ખાસ ભરતી)",
+     "date": "2026-02-18",
+     "n": 100,
+     "note": "જવાબ સાથે",
+     "file": "papers/GPSSB-Junior-Clerk_2026-02-18_With-Answers.pdf"
+    },
+    {
+     "title": "જુનિયર ક્લાર્ક",
+     "date": "2023-04-09",
+     "n": 100,
+     "note": "Set F · જવાબ સાથે",
+     "file": "papers/GPSSB-Junior-Clerk_2023-04-09_With-Answers.pdf"
+    }
+   ]
+  },
+  {
+   "id": "cce",
+   "name": "CCE (ક્લાર્ક)",
+   "papers": [
+    {
+     "title": "CCE પેપર 1",
+     "year": "2026",
+     "when": "જાહેરાત 378/2025-26",
+     "n": 150,
+     "note": "જવાબ સાથે",
+     "file": "papers/GSSSB-CCE_2025-26_Paper-01_With-Answers.pdf"
+    },
+    {
+     "title": "CCE પેપર 2",
+     "year": "2026",
+     "when": "જાહેરાત 378/2025-26",
+     "n": 150,
+     "note": "જવાબ સાથે",
+     "file": "papers/GSSSB-CCE_2025-26_Paper-02_With-Answers.pdf"
+    },
+    {
+     "title": "CCE પેપર 3",
+     "year": "2026",
+     "when": "જાહેરાત 378/2025-26",
+     "n": 150,
+     "note": "જવાબ સાથે",
+     "file": "papers/GSSSB-CCE_2025-26_Paper-03_With-Answers.pdf"
+    },
+    {
+     "title": "CCE પેપર 4",
+     "year": "2026",
+     "when": "જાહેરાત 378/2025-26",
+     "n": 150,
+     "note": "જવાબ સાથે",
+     "file": "papers/GSSSB-CCE_2025-26_Paper-04_With-Answers.pdf"
+    },
+    {
+     "title": "CCE પેપર 5",
+     "year": "2026",
+     "when": "જાહેરાત 378/2025-26",
+     "n": 150,
+     "note": "જવાબ સાથે",
+     "file": "papers/GSSSB-CCE_2025-26_Paper-05_With-Answers.pdf"
+    },
+    {
+     "title": "CCE પેપર 6",
+     "year": "2026",
+     "when": "જાહેરાત 378/2025-26",
+     "n": 150,
+     "note": "જવાબ સાથે",
+     "file": "papers/GSSSB-CCE_2025-26_Paper-06_With-Answers.pdf"
+    },
+    {
+     "title": "CCE પેપર 7",
+     "year": "2026",
+     "when": "જાહેરાત 378/2025-26",
+     "n": 150,
+     "note": "જવાબ સાથે",
+     "file": "papers/GSSSB-CCE_2025-26_Paper-07_With-Answers.pdf"
+    },
+    {
+     "title": "CCE પેપર 8",
+     "year": "2026",
+     "when": "જાહેરાત 378/2025-26",
+     "n": 150,
+     "note": "જવાબ સાથે",
+     "file": "papers/GSSSB-CCE_2025-26_Paper-08_With-Answers.pdf"
+    },
+    {
+     "title": "CCE પેપર 9",
+     "year": "2026",
+     "when": "જાહેરાત 378/2025-26",
+     "n": 150,
+     "note": "જવાબ સાથે",
+     "file": "papers/GSSSB-CCE_2025-26_Paper-09_With-Answers.pdf"
+    },
+    {
+     "title": "CCE પેપર 10",
+     "year": "2026",
+     "when": "જાહેરાત 378/2025-26",
+     "n": 150,
+     "note": "જવાબ સાથે",
+     "file": "papers/GSSSB-CCE_2025-26_Paper-10_With-Answers.pdf"
+    },
+    {
+     "title": "CCE પેપર 1",
+     "year": "2024",
+     "when": "જાહેરાત 212/2023-24",
+     "n": 100,
+     "note": "જવાબ સાથે",
+     "file": "papers/GSSSB-CCE_2023-24_Paper-01_With-Answers.pdf"
+    },
+    {
+     "title": "CCE પેપર 2",
+     "year": "2024",
+     "when": "જાહેરાત 212/2023-24",
+     "n": 100,
+     "note": "જવાબ સાથે",
+     "file": "papers/GSSSB-CCE_2023-24_Paper-02_With-Answers.pdf"
+    },
+    {
+     "title": "CCE પેપર 3",
+     "year": "2024",
+     "when": "જાહેરાત 212/2023-24",
+     "n": 100,
+     "note": "જવાબ સાથે",
+     "file": "papers/GSSSB-CCE_2023-24_Paper-03_With-Answers.pdf"
+    },
+    {
+     "title": "CCE પેપર 4",
+     "year": "2024",
+     "when": "જાહેરાત 212/2023-24",
+     "n": 100,
+     "note": "જવાબ સાથે",
+     "file": "papers/GSSSB-CCE_2023-24_Paper-04_With-Answers.pdf"
+    },
+    {
+     "title": "CCE પેપર 5",
+     "year": "2024",
+     "when": "જાહેરાત 212/2023-24",
+     "n": 100,
+     "note": "જવાબ સાથે",
+     "file": "papers/GSSSB-CCE_2023-24_Paper-05_With-Answers.pdf"
+    }
+   ]
+  },
+  {
+   "id": "chitnis",
+   "name": "નાયબ ચીટનીસ",
+   "papers": [
+    {
+     "title": "નાયબ ચીટનીસ",
+     "year": "2026",
+     "when": "જાહેરાત 2025-26",
+     "n": 150,
+     "note": "જવાબ સાથે",
+     "file": "papers/GPSSB-Deputy-Chitnis_2025-26_With-Answers.pdf"
+    },
+    {
+     "title": "નાયબ ચીટનીસ",
+     "date": "2018-11-23",
+     "n": 150,
+     "note": "Set A · જવાબ સાથે",
+     "file": "papers/GPSSB-Deputy-Chitnis_2018-11-23_With-Answers.pdf"
+    },
+    {
+     "title": "નાયબ ચીટનીસ",
+     "date": "2017-02-05",
+     "n": 150,
+     "note": "Set A · જવાબ સાથે",
+     "file": "papers/GPSSB-Deputy-Chitnis_2017-02-05_With-Answers.pdf"
+    }
+   ]
+  },
+  {
+   "id": "gramsevak",
+   "name": "ગ્રામ સેવક",
+   "papers": [
+    {
+     "title": "ગ્રામ સેવક",
+     "year": "2026",
+     "when": "જાહેરાત 2025-26",
+     "n": 100,
+     "note": "જવાબ સાથે",
+     "file": "papers/GPSSB-Gram-Sevak_2025-26_With-Answers.pdf"
+    },
+    {
+     "title": "ગ્રામ સેવક",
+     "date": "2022-06-05",
+     "n": 100,
+     "note": "Set E · જવાબ સાથે",
+     "file": "papers/GPSSB-Gram-Sevak_2022-06-05_With-Answers.pdf"
+    }
+   ]
+  },
+  {
+   "id": "health",
+   "name": "હેલ્થ વર્કર",
+   "papers": [
+    {
+     "title": "મલ્ટી પર્પઝ હેલ્થ વર્કર (પુરુષ)",
+     "year": "2026",
+     "when": "જાહેરાત 2025-26",
+     "n": 100,
+     "note": "જવાબ સાથે",
+     "file": "papers/GPSSB-MPHW_2025-26_With-Answers.pdf"
+    },
+    {
+     "title": "ફીમેલ હેલ્થ વર્કર",
+     "year": "2026",
+     "when": "જાહેરાત 2025-26",
+     "n": 100,
+     "note": "જવાબ સાથે",
+     "file": "papers/GPSSB-FHW_2025-26_With-Answers.pdf"
+    },
+    {
+     "title": "ફીમેલ હેલ્થ વર્કર",
+     "date": "2022-06-26",
+     "n": 100,
+     "note": "Set E · જવાબ સાથે",
+     "file": "papers/GPSSB-FHW_2022-06-26_With-Answers.pdf"
+    }
+   ]
+  }
+ ]
+}
