@@ -39,6 +39,7 @@ import com.google.android.gms.ads.rewarded.RewardedAdLoadCallback;
 final class Ads {
     private static final long FREE_HOURS = 3;            // the website reads this number, so its text always matches
     private static final long FREE_MS = FREE_HOURS * 60 * 60 * 1000;
+    private static final long BANNER_RETRY_MS = 90L * 1000;
     private static final long AD_LIFE_MS = 55L * 60 * 1000;   // Google's full-screen ads expire after an hour
 
     private final Activity activity;
@@ -50,7 +51,9 @@ final class Ads {
     private final boolean test;
     private String bannerUnit;
     private String rewardUnit;
+    private final Runnable bannerAgain = this::retryBanner;
     private AdView banner;
+    private boolean bannerShown;
     private RewardedAd reward;
     private long rewardAt;
     private boolean loading, showing, earned, dead;
@@ -119,12 +122,19 @@ final class Ads {
             ad.setAdListener(new AdListener() {
                 @Override
                 public void onAdLoaded() {
-                    if (banner == ad) box.setVisibility(View.VISIBLE);
+                    if (banner != ad) return;
+                    bannerShown = true;
+                    box.setVisibility(View.VISIBLE);
                 }
 
                 @Override
                 public void onAdFailedToLoad(LoadAdError error) {
-                    if (banner == ad) box.setVisibility(View.GONE);
+                    // A later request without an ad leaves the earlier ad where it is. (Hiding the strip would also stop
+                    // the refresh for good, because Google refreshes only a banner that can be seen.)
+                    if (banner != ad || bannerShown) return;
+                    box.setVisibility(View.GONE);
+                    main.removeCallbacks(bannerAgain);
+                    main.postDelayed(bannerAgain, BANNER_RETRY_MS);
                 }
             });
             box.addView(ad, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL));
@@ -135,7 +145,15 @@ final class Ads {
         }
     }
 
+    /** Nothing has been shown yet: ask once more after a while. */
+    private void retryBanner() {
+        if (dead || banner == null || bannerShown || until() > 0) return;
+        banner.loadAd(new AdRequest.Builder().build());
+    }
+
     private void removeBanner() {
+        main.removeCallbacks(bannerAgain);
+        bannerShown = false;
         box.setVisibility(View.GONE);
         box.removeAllViews();
         if (banner != null) banner.destroy();
