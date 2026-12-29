@@ -1,4 +1,13 @@
 {
+ "update": {
+  "version": 2,
+  "link": "https://play.google.com/store/apps/details?id=com.teachingkishan.current",
+  "title": "એપની નવી અપડેટ આવી છે",
+  "lines": [
+   "નવી સુવિધા અને સુધારા મેળવો",
+   "તમારો સ્કોર અને સેવ કરેલું બધું સચવાઈ રહેશે"
+  ]
+ },
  "news": {
   "id": "2026-12-23-results",
   "title": "એપમાં નવું ઉમેરાયું",
