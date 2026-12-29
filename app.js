@@ -1100,7 +1100,7 @@ onBtn("uList",b=>{if(b.dataset.more){uMore+=JOB_PAGE;renderUpd();return}
 onBtn("fTabs",b=>{fTab=b.dataset.t;renderPdf()});
 onBtn("mGrid",b=>{mSub=b.dataset.s;mOpen=true;mPart="topic";mGrp=0;mTop=scrollY;try{history.pushState({ms:1},"")}catch(e){}renderMcq();window.scrollTo(0,0)});
 onBtn("tTabs",b=>{mkPick=b.lastElementChild.textContent;renderTest()});
-onBtn("tList",b=>{if(b.dataset.demo!=null){MC.dk=b.dataset.demo;mhDemo=0;const e=mhEv(mhId());if(MC.dk)mkPick="";if(/^n\d/.test(MC.dk)){const x=MC.events.filter(e=>Date.now()<mhEnd(e))[MC.dk[1]-1]||e;mhDemo=mhEnd(x)+MIN-Date.now()}else if(MC.dk)mhDemo=(MC.dk==="sat"?mhDay(e.s)+600*MIN:MC.dk==="on"?e.s+5*MIN:e.s+(e.res+1)*MIN)-Date.now();return/sat|on/.test(MC.dk)?go("home"):renderTest()}if(b.dataset.t)mkStart(b.dataset.t,!!b.dataset.new)});
+onBtn("tList",b=>{if(b.dataset.demo!=null){mhState().w={};MC.dk=b.dataset.demo;mhDemo=0;const e=mhEv(mhId());if(MC.dk)mkPick="";if(/^n\d/.test(MC.dk)){const x=MC.events.filter(e=>Date.now()<mhEnd(e))[MC.dk[1]-1]||e;mhDemo=mhEnd(x)+MIN-Date.now()}else if(MC.dk)mhDemo=(MC.dk==="sat"?mhDay(e.s)+600*MIN:MC.dk==="on"?e.s+5*MIN:e.s+(e.res+1)*MIN)-Date.now();return/sat|on/.test(MC.dk)?go("home"):renderTest()}if(b.dataset.t)mkStart(b.dataset.t,!!b.dataset.new)});
 onBtn("mOne",b=>{if(b.dataset.a==="back")return history.back();
   if(b.dataset.p){mPart=b.dataset.p;mGrp=0;return renderMcq()}
   if(b.dataset.g){const g=+b.dataset.g;mGrp=mGrp===g?-1:g;renderMcq();const h=$("mOne").querySelector(`[data-g="${g}"]`);if(h&&h.getBoundingClientRect().top<70)h.scrollIntoView({block:"start"});return}
@@ -1554,8 +1554,11 @@ const mhMine=id=>mhState().t[id],mhEv=id=>MC.events.find(e=>e.id===id)||MC.paper
 /* The home page shows a test from 6 in the morning of its day until 8 in the morning after its result; then the next test counts */
 const mhDay=t=>Math.floor((t+IST)/DAY)*DAY-IST,mhEnd=e=>mhDay(e.s+e.res*MIN)+DAY+480*MIN;
 const mhId=()=>(MC.events.find(e=>mhNow()<mhEnd(e))||MC.events[MC.events.length-1]).id;
-const mhOn=()=>!!MC,mhShow=()=>{if(!MC)return false;const e=mhEv(mhId()),t=mhNow();return t>=mhDay(e.s)+360*MIN&&t<mhEnd(e)};
-let mhLateAt=0;
+const mhOn=()=>!!MC,mhShow=()=>{if(!MC)return false;const e=mhEv(mhId()),t=mhNow();return t>=mhDay(e.s)+360*MIN&&t<mhEnd(e)&&!mhNo(e.id)};
+/* "હું આપીશ" / "મારે આપવાની નથી" under the home card, answered once for every test and kept on the phone only: w = {id: 1 or 0}. After "no" the card stays away
+   from the home page (the Mock Test section never changes); whoever takes that test after all sees the card again */
+const mhW=()=>{const m=mhState();return m.w=m.w&&typeof m.w==="object"?m.w:{}},mhNo=id=>mhW()[id]===0&&!mhMine(id);
+let mhLateAt=0,mhUndo="";
 /* ranks 1 to 3 with names, the same on every phone: tp = {id, l: [[rank, students with these marks, marks, [[name, id]]]]} */
 const mhTop3=id=>{const t=mhState().tp;return t&&t.id===id?t.l:null};
 const mhNeedTop=id=>!mhTop3(id)&&(mhShow()||view()==="maha")&&mhNow()<mhEv(id).s+30*DAY;
@@ -1611,7 +1614,15 @@ function mhCard(id,home){
   if(t&&t.done)return kick(name+" · "+mhDate(e))+T("ગુજરાતનો રેન્ક ગણાઈ રહ્યો છે…")+`<p>ઇન્ટરનેટ ચાલુ રાખો, રેન્ક થોડી વારમાં દેખાશે.</p>`+(home?mhPod(id):"")+more("તમારા ગુણ જુઓ");
   return kick(name+" · "+mhDate(e))+T((mhTop3(id)||[]).length?"ગુજરાતમાં પહેલા 3":"ટેસ્ટ પૂરી થઈ")+(home?mhPod(id):"")+`<p>રહી ગયા હો તો પ્રેક્ટિસ માટે આપી શકો છો.</p>`+more("પ્રેક્ટિસ માટે આ ટેસ્ટ આપો");
 }
-function mhHome(){const e=$("mhHome");e.hidden=!mhShow();if(e.hidden)return;e.className="mhc "+mhSkin(mhId());e.innerHTML=mhMap+mhCard(mhId(),true);mhPh="";mhTickSoon()}
+function mhAsk(){
+  const a=$("mhAsk"),id=mhOn()?mhId():"",p=id&&mhPhase(id),yes='<button data-a="1" class="y"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.500 4.500L19 7.500"/></svg>હું આપીશ</button>',no='<button data-a="0" class="n">મારે આપવાની નથી</button>';
+  const x=!id?"":mhUndo===id&&mhNo(id)?'<p>આ ટેસ્ટ હોમ પરથી હટાવી દીધી. મોક ટેસ્ટ વિભાગમાં મળશે.</p><button data-a="u" class="u">પાછી લાવો</button>':mhShow()&&!mhMine(id)&&mhW()[id]==null?p==="pre"?no+yes:p==="live"?no:"":"";
+  a.hidden=!x;a.className=x?mhSkin(id)+(x.includes("<p>")?" un":""):"";if(a.innerHTML!==x)a.innerHTML=x;
+}
+$("mhAsk").addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b||!mhOn())return;const id=mhId(),a=b.dataset.a;if(a==="u"){delete mhW()[id];mhUndo=""}else{mhW()[id]=+a;mhUndo=a==="0"?id:""}
+  save();if(a==="1")toast("સરસ! ટેસ્ટ શરૂ થાય એટલે અહીંથી જ આપજો.");mhHome()});
+addEventListener("hashchange",()=>{mhUndo=""});
+function mhHome(){const e=$("mhHome");mhAsk();e.hidden=!mhShow();if(e.hidden)return;e.className="mhc "+mhSkin(mhId());e.innerHTML=mhMap+mhCard(mhId(),true);mhPh="";mhTickSoon()}
 const mhTickSoon=()=>{const id=mhId(),t=mhMine(id);mhPh=id+mhPhase(id)+mhShow()+(t?[t.done,t.sent,!!t.r].join():"")+!!mhTop3(id);mhTick()};
 /* neg: 0 in the event = an exam without negative marks (TET): four options, a wrong answer costs nothing. cut: [[who, marks, %]] = the pass mark of the whole paper */
 const mhNeg=e=>e&&e.neg===0?0:NEG,mhNegBox=e=>mhNeg(e)?`<div><b>−0.25</b><span>ખોટો જવાબ</span></div>`:`<div><b>0</b><span>ખોટો જવાબ</span></div>`;
