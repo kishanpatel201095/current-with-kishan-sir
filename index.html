@@ -296,7 +296,7 @@ header .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
       <p class="small" style="margin:8px 2px 0">વિશ્વ: બધા સમાચાર · ભારત: આખા દેશના (ગુજરાત સહિત) · ગુજરાત: માત્ર ગુજરાતના</p>
       <button class="glt" id="caTop" hidden></button>
       <div id="caList"></div>
-      <div class="qz dt" id="caTest" hidden><b id="ctName"></b><span id="ctInfo"></span><button class="go" id="ctBtn"></button></div>
+      <div class="qz dt" id="caTest" hidden><b id="ctName"></b><span id="ctInfo"></span><div class="tb"><button class="ghost" id="ctLook" hidden>જવાબો જુઓ</button><button class="go" id="ctBtn"></button></div></div>
       <a class="yt" id="caYt" href="#ca" target="_blank" rel="noopener" hidden><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg></i><b>આજનો વિડિયો જુઓ</b><span>Current With Kishan Sir ચેનલ પર કરંટ અફેર્સનો વિડિયો (YouTube ખૂલશે)</span></a>
       <div class="qz" id="caPdf" hidden><b>આ દિવસની PDF</b><span>બધા સમાચાર એક PDF માં, ઓફલાઇન વાંચવા માટે.</span><a class="btn go" id="caPdfA" href="#pdf" target="_blank" rel="noopener" download>PDF ડાઉનલોડ કરો</a></div>
       <p class="small" style="margin-top:14px">અહીં માત્ર પરીક્ષામાં પૂછાઈ શકે તેવા સમાચાર મુકાય છે: નિમણૂક, યોજના, પુરસ્કાર, રમતગમત, વિજ્ઞાન, સંરક્ષણ, મહત્વના દિવસો.</p>
@@ -335,6 +335,7 @@ header .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
 .tst.day i{background:linear-gradient(135deg,#0f766e,#16a34a);box-shadow:0 3px 0 #0b4f49;line-height:1.05;align-content:center}.tst.day i small{font-size:12px;font-weight:600}
 .tst b{display:block;font-size:19px;line-height:1.25}.tst .go{width:auto;min-height:48px;font-size:16px;padding:8px 16px}
 .tst .best{color:var(--ok);font-weight:600}
+.tb{display:flex;gap:10px;align-items:stretch}.tb>button{flex:1 1 0;min-width:0;width:auto}.tst .tb>.go{flex-basis:auto}.tst.two .tb{grid-column:1/-1}.tst.two .tb>button{flex:1 1 0;min-height:48px;font-size:16px;padding:8px 10px}.qz .tb,.mhc .tb{margin-top:12px}.qz .tb .go,.mhc .tb>button{margin-top:0}
 .mnum{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;font-weight:600}
 .mnum select{width:auto;min-width:96px;background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.4);color:#fff;font-weight:600}
 .mnum select option{color:#101a44;background:#fff}
@@ -964,8 +965,8 @@ main{zoom:var(--z,1)}:root[data-text=s]{--z:.92}:root[data-text=l]{--z:1.17}@med
 <main id="result" hidden>
   <section class="band score"><div class="wrap"><b class="big" id="rScore"></b><p id="rMsg"></p></div></section>
   <div class="wrap">
-    <div class="split"><i id="bOk"></i><i id="bBad"></i><i id="bSkip"></i></div>
-    <div class="keys"><span class="ok-t" id="kOk"></span><span class="bad-t" id="kBad"></span><span class="small" id="kSkip"></span></div>
+    <div class="split" id="rBar"><i id="bOk"></i><i id="bBad"></i><i id="bSkip"></i></div>
+    <div class="keys" id="rKeys"><span class="ok-t" id="kOk"></span><span class="bad-t" id="kBad"></span><span class="small" id="kSkip"></span></div>
     <p class="small" id="rNeg"></p>
     <div class="row"><button id="againBtn">ફરી આપો</button><button id="shareBtn" class="ghost">મિત્રોને મોકલવા કોપી કરો</button><button class="ghost" id="homeBtn">પાછા જાઓ</button></div>
     <p class="note" id="shareMsg" role="status"></p>
