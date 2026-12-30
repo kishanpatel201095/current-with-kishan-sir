@@ -1579,7 +1579,7 @@ window.addEventListener("hashchange",()=>{sOwn=false;sureShow(false)});
    id = remembered on the phone as tk_coach_<id>; el = the button on the home page; till = last day it still counts as new; page = its own page (whoever has been there is not shown it).
    On the home page, after the opening screen and any pop-up; one a visit, newest first. Counts as seen when it is closed or has run for 9 seconds. */
 const COACH=[
-  {id:"papers",el:()=>document.querySelector("#home .c-papers"),page:"papers",till:"2027-01-31",h:"જૂના પેપરો આવી ગયાં!",p:"કોન્સ્ટેબલ, PSI, TET, TAT, GPSC, તલાટી, ક્લાર્ક જેવી 22 પરીક્ષાનાં 162 પેપર. ખોલવા આ બટન દબાવો."},
+  {id:"papers",el:()=>document.querySelector("#home .c-papers"),page:"papers",till:"2027-01-31",h:"જૂના પેપરો આવી ગયાં!",p:"કોન્સ્ટેબલ, PSI, TET, TAT, GPSC, તલાટી, ક્લાર્ક જેવી 23 પરીક્ષાનાં 174 પેપર. ખોલવા આ બટન દબાવો."},
   {id:"",el:()=>$("thmBtn"),round:true,seen:()=>!!stored("tk_theme"),h:"Dark mode આવી ગયું!",p:"રાત્રે આરામથી વાંચવા અહીં ઉપર 🌙 દબાવો. ફરી દબાવો એટલે Light mode."}];
 const coachKey=c=>"tk_coach"+(c.id?"_"+c.id:""),coachNext=()=>COACH.find(c=>stored(coachKey(c))!=="1"&&!(c.seen&&c.seen())&&!(c.till&&today()>c.till)&&c.el());
 let coachT=null,coachNow=null,coachOver=false;

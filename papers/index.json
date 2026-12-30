@@ -1497,6 +1497,127 @@
    ]
   },
   {
+   "id": "labtech",
+   "name": "લેબ ટેકનિશિયન",
+   "pic": "papers/c/labtech.svg",
+   "col": [
+    "#2aa6b8",
+    "#0b4f5c",
+    "#d2f1f5"
+   ],
+   "papers": [
+    {
+     "title": "લેબ ટેકનિશિયન (GSSSB) કેમિસ્ટ્રી ગ્રુપ",
+     "date": "2025-12-14",
+     "n": 210,
+     "note": "જવાબ સાથે (સાચો જવાબ લીલા રંગમાં)",
+     "file": "papers/GSSSB-Lab-Technician-Chemistry_2025-12-14_Answers.pdf",
+     "g": "GSSSB, પંચાયત"
+    },
+    {
+     "title": "લેબ ટેકનિશિયન (GSSSB) બાયોલોજી ગ્રુપ",
+     "date": "2025-06-07",
+     "n": 210,
+     "note": "જવાબ સાથે (સાચો જવાબ લીલા રંગમાં)",
+     "file": "papers/GSSSB-Lab-Technician-Biology_2025-06-07_Answers.pdf",
+     "g": "GSSSB, પંચાયત"
+    },
+    {
+     "title": "લેબ ટેકનિશિયન (પંચાયત)",
+     "date": "2022-03-13",
+     "n": 150,
+     "note": "Series F · જવાબ સાથે (ફાઇનલ આન્સર કી)",
+     "file": "papers/GPSSB-Lab-Technician_2022-03-13_Series-F_Final-Answers.pdf",
+     "g": "GSSSB, પંચાયત"
+    },
+    {
+     "title": "લેબ ટેકનિશિયન (GSSSB)",
+     "date": "2019-11-30",
+     "n": 150,
+     "note": "Series D · ફાઇનલ આન્સર કી",
+     "file": "papers/GSSSB-Lab-Technician_2019-11-30_Series-D.pdf",
+     "g": "GSSSB, પંચાયત",
+     "key": "papers/GSSSB-Lab-Technician_2019-11-30_Series-D_Final-Answer-Key.pdf"
+    },
+    {
+     "title": "લેબ ટેકનિશિયન (પંચાયત)",
+     "date": "2017-01-29",
+     "n": 100,
+     "note": "Series D · જવાબ સાથે (ફાઇનલ આન્સર કી)",
+     "file": "papers/GPSSB-Lab-Technician_2017-01-29_Series-D_Final-Answers.pdf",
+     "g": "GSSSB, પંચાયત"
+    },
+    {
+     "title": "લેબ ટેકનિશિયન · ગાંધીનગર મહાનગરપાલિકા",
+     "date": "2021-08-08",
+     "n": 100,
+     "note": "Series B · ફાઇનલ આન્સર કી",
+     "file": "papers/GMC-Lab-Technician_2021-08-08_Series-B.pdf",
+     "g": "મહાનગરપાલિકા",
+     "key": "papers/GMC-Lab-Technician_2021-08-08_Series-B_Final-Answer-Key.pdf"
+    },
+    {
+     "title": "લેબ ટેકનિશિયન · જામનગર મહાનગરપાલિકા",
+     "date": "2021-06-19",
+     "n": 100,
+     "note": "Series B · કામચલાઉ આન્સર કી",
+     "file": "papers/JMC-Lab-Technician_2021-06-19_Series-B.pdf",
+     "g": "મહાનગરપાલિકા",
+     "key": "papers/JMC-Lab-Technician_2021-06-19_Series-B_Provisional-Answer-Key.pdf"
+    },
+    {
+     "title": "લેબ ટેકનિશિયન · વડોદરા મહાનગરપાલિકા",
+     "date": "2021-03-28",
+     "n": 100,
+     "note": "Series C · ફાઇનલ આન્સર કી",
+     "file": "papers/VMC-Lab-Technician_2021-03-28_Series-C.pdf",
+     "g": "મહાનગરપાલિકા",
+     "key": "papers/VMC-Lab-Technician_2021-03-28_Series-C_Final-Answer-Key.pdf"
+    },
+    {
+     "title": "લેબ ટેકનિશિયન · રાજકોટ મહાનગરપાલિકા",
+     "date": "2020-11-08",
+     "n": 100,
+     "note": "Series D · કામચલાઉ આન્સર કી",
+     "file": "papers/RMC-Lab-Technician_2020-11-08_Series-D.pdf",
+     "g": "મહાનગરપાલિકા",
+     "key": "papers/RMC-Lab-Technician_2020-11-08_Series-D_Provisional-Answer-Key.pdf"
+    },
+    {
+     "title": "લેબ ટેકનિશિયન · ભાવનગર મહાનગરપાલિકા",
+     "date": "2020-11-01",
+     "n": 100,
+     "note": "Series C · કામચલાઉ આન્સર કી",
+     "file": "papers/BMC-Lab-Technician_2020-11-01_Series-C.pdf",
+     "g": "મહાનગરપાલિકા",
+     "key": "papers/BMC-Lab-Technician_2020-11-01_Series-C_Provisional-Answer-Key.pdf"
+    },
+    {
+     "title": "લેબ ટેકનિશિયન · વડોદરા મહાનગરપાલિકા",
+     "date": "2019-12-15",
+     "n": 100,
+     "note": "Series A · ફાઇનલ આન્સર કી",
+     "file": "papers/VMC-Lab-Technician_2019-12-15_Series-A.pdf",
+     "g": "મહાનગરપાલિકા",
+     "key": "papers/VMC-Lab-Technician_2019-12-15_Series-A_Final-Answer-Key.pdf"
+    },
+    {
+     "title": "લેબ ટેકનિશિયન · ભાવનગર મહાનગરપાલિકા",
+     "date": "2018-12-30",
+     "n": 100,
+     "note": "કામચલાઉ આન્સર કી",
+     "file": "papers/BMC-Lab-Technician_2018-12-30.pdf",
+     "g": "મહાનગરપાલિકા",
+     "key": "papers/BMC-Lab-Technician_2018-12-30_Provisional-Answer-Key.pdf"
+    }
+   ],
+   "pen": 1,
+   "gs": [
+    "GSSSB, પંચાયત",
+    "મહાનગરપાલિકા"
+   ]
+  },
+  {
    "id": "forest",
    "name": "ફોરેસ્ટ ગાર્ડ",
    "pic": "papers/c/forest.svg",
