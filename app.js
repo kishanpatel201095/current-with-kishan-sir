@@ -38,6 +38,8 @@ const cache=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(
 let Q=null,timer=null,left=0;
 /* the answers of the last attempt of every test, for "જવાબો જુઓ" beside "ફરી આપો": {test id: {a: one sign per question in the order of the file ("-" = no answer), g: negative mark, t: time}} */
 let ANS=cache("_ans");if(!ANS||typeof ANS!=="object"||Array.isArray(ANS))ANS={};
+// on a slow connection the saved page of before can meet this newer file: its missing parts are added unseen, so nothing stops
+for(const id of["ctLook","rBar","rKeys"])if(!$(id)){const b=document.createElement("button");b.id=id;b.style.display="none";document.body.append(b)}
 const withK=qs=>qs.map((q,k)=>({...q,k})); // k: the place in the file, because a test is shown shuffled
 function ansPut(id,qs,ans,g){
   const a=Array(qs.length).fill("-");qs.forEach((q,i)=>{if(ans[i]!=null)a[q.k==null?i:q.k]=ans[i]});
