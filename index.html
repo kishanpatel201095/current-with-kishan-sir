@@ -190,7 +190,7 @@ header .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
   </div></section>
   <div class="wrap">
     <a class="mhc" id="mhHome" href="#maha" hidden></a>
-    <div id="mhAsk" role="group" aria-label="આ ટેસ્ટ આપવાના છો?" hidden></div>
+    <div id="mhAsk" role="group" aria-label="આ ટેસ્ટ આપવાના છો?" hidden></div><a id="mhNext" href="#test" hidden></a>
     <a class="exm" id="hExam" href="#settings" hidden><b id="hExamN"></b><span><strong id="hExamT"></strong><small id="hExamD"></small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
     <section class="dcard" id="dCard" aria-labelledby="dT" hidden><div class="dtop"><span class="dleaf"><small id="dMon"></small><b id="dDay"></b></span><h2 id="dT">આજનો દિવસ</h2></div><div id="dRows"></div></section>
     <p class="free4"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg>એપ આજીવન Free રહેશે</p>
@@ -344,6 +344,7 @@ header .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
 .ext,.ext:active:not(:disabled){--a:#4a68ff;--b:#1b2a6b;--l:#dfe5ff;justify-content:flex-start;min-width:0;min-height:60px;padding:0 8px 0 6px;border-radius:16px;background:linear-gradient(120deg,var(--l),#fff);color:var(--b);border:2px solid var(--b);box-shadow:0 3px 0 var(--b)}
 .ext.bus,.ext.bus:active:not(:disabled){--a:#12a08c;--b:#0b5c52;--l:#c9eee3}
 .ext.tet,.ext.tet:active:not(:disabled){--a:#8b5cd6;--b:#4c1d80;--l:#e8dcfa}
+.ext.helper,.ext.helper:active:not(:disabled){--a:#e07b1f;--b:#7a3606;--l:#fde6cf}
 .ext[aria-selected=true],.ext[aria-selected=true]:active:not(:disabled){background:linear-gradient(120deg,var(--a),var(--b) 80%);color:#fff;border-color:#ffc533;box-shadow:0 3px 0 #c98a00}
 .ext b{min-width:0;font-size:17px;line-height:1.2;font-weight:700;text-align:start}
 .exf{flex:none;align-self:flex-end;position:relative;width:52px;height:54px;margin-right:7px;overflow:hidden;border-radius:26px 26px 0 0;background:linear-gradient(180deg,var(--a),var(--b))}.ext[aria-selected=true] .exf{background:rgba(255,255,255,.24)}.exf img{position:absolute;left:-3px;top:1px;width:58px;height:66px}
@@ -419,6 +420,15 @@ header .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
 .mhc.tet h2,.mhc.tet .h2{color:#33175c}.mhc.tet p{color:#4d3a6b}.mhc.tet .mhu{color:#7a4a05}
 .tet .mhf{border-color:#4c1d80}.tet .mhf::before{background:linear-gradient(180deg,#a67be0,#4c1d80)}
 .pol.bus.tet .mht div,.pol.bus.tet .mhp,.mhc.pol.bus.tet .mhm{background:#4c1d80}.pol.bus.tet .mhr b{color:#4c1d80}.pol.bus.tet .mhr span{color:#4d3a6b}
+/* GSRTC helper test: the same card in workshop orange */
+.mhc.pol.bus.help{color:#4a2004;background:linear-gradient(160deg,#fffaf4,#fcdfc2);box-shadow:0 4px 0 #8a3d07,var(--sh);border-color:#efb988}
+.mhc.help::before{background:linear-gradient(90deg,#8a3d07 0 50%,#2f6fb8 50%)}.help .mhmap{fill:#a34a08}.pol.bus.help .mhk{color:#7a3606}
+.mhc.help h2,.mhc.help .h2{color:#4a2004}.mhc.help p{color:#6b3a16}.mhc.help .mhu{color:#1f4f8a}
+.help .mhf{border-color:#7a3606}.help .mhf::before{background:linear-gradient(180deg,#f2a25a,#a34a08)}
+.pol.bus.help .mht div,.pol.bus.help .mhp,.mhc.pol.bus.help .mhm{background:#7a3606}.pol.bus.help .mhr b{color:#7a3606}.pol.bus.help .mhr span{color:#6b3a16}
+/* a second live test on the same day */
+#mhNext{--c:#1b2a6b;--l:#fff;position:relative;overflow:hidden;display:flex;align-items:center;margin-top:12px;min-height:58px;padding:6px 12px 0 10px;border-radius:18px;text-decoration:none;color:var(--c);background:var(--l);border:2px solid var(--c);box-shadow:0 3px 0 var(--c)}#mhNext[hidden]{display:none}#mhNext.bus{--c:#0b5c52;--l:#e3f6f0}#mhNext.tet{--c:#4c1d80;--l:#f1e8fc}#mhNext.help{--c:#7a3606;--l:#fdebd8}
+#mhNext img{flex:none;display:block;align-self:flex-end;width:46px;height:52px;margin-right:10px}#mhNext span{flex:1 1 0;min-width:0;padding-bottom:6px;line-height:1.25}#mhNext small{display:block;font-size:14.5px;font-weight:700;color:#c00f22}#mhNext b{font-size:18px}#mhNext svg{flex:none;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 /* on the home page the card is smaller */
 #mhHome.pol{padding:20px 16px 14px}#mhHome .mhl1{display:none}#mhHome.pol p{font-size:15px}#mhHome.pol .mhu{font-size:14.5px}#mhHome .mhw>div{padding-bottom:4px}#mhHome .mhw+p{margin-top:7px!important}
 #mhHome .mhf,#mhHome .mhf img{width:100px;height:114px}#mhHome .mhf::before{height:93px}#mhHome.pol.bus .mhw .h2{font-size:33px!important}
@@ -427,7 +437,7 @@ header .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
 @media(max-width:359px){#mhHome.pol.bus .mhw .h2{font-size:28px!important}#mhHome .mhgo b{font-size:21px}}
 .pol .mht div{background:#1b2a6b}.pol .mht b{color:#ffd25e}.pol .mht span{color:#fff}
 .mkb{width:100%;margin-top:14px}
-#mhAsk{display:flex;margin-top:12px;--c:#c8102e;--d:#8f0a20}#mhAsk[hidden]{display:none}#mhAsk.bus{--c:#0f8071;--d:#0a5148}#mhAsk.tet{--c:#6d35b8;--d:#4c1d80}
+#mhAsk{display:flex;margin-top:12px;--c:#c8102e;--d:#8f0a20}#mhAsk[hidden]{display:none}#mhAsk.bus{--c:#0f8071;--d:#0a5148}#mhAsk.tet{--c:#6d35b8;--d:#4c1d80}#mhAsk.help{--c:#c2590c;--d:#7a3606}
 #mhAsk button,#mhAsk button:active:not(:disabled){flex:1 1 0;min-width:0;min-height:50px;padding:6px 8px;border-radius:17px;font-size:16.500px;font-weight:700;line-height:1.25;white-space:nowrap}#mhAsk button+button{margin-left:10px}
 #mhAsk .n,#mhAsk .n:active:not(:disabled){background:var(--card);color:var(--ink);border:1.5px solid var(--line);box-shadow:0 2px 0 var(--line)}
 #mhAsk .y,#mhAsk .y:active:not(:disabled){background:linear-gradient(135deg,var(--c),var(--d));color:#fff;border:0;box-shadow:0 3px 0 var(--d)}#mhAsk svg{width:21px;height:21px;margin-right:6px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;vertical-align:-4px}

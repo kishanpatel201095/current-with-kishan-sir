@@ -617,7 +617,7 @@ function mkGroup(g){
 const mkRun=g=>g.tests.some(id=>mhEv(id).theme==="police")&&!g.tests.some(id=>["live","wait"].includes(mhPhase(id)))?`<a class="drun" href="#daud"><img src="${BASE()}daud/m.svg" alt="" width="52" height="59"><span><b>દોડની તૈયારી કરો</b><small>ટાઇમર, સ્ટ્રેચિંગ અને પ્લાન</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>`:"";
 /* the name of an exam in the address: the theme of its events, or its own name */
 const mkEv=g=>MC.events.find(e=>g.tests.includes(e.id)&&mhPic[e.theme]),mkKey=g=>{const t=mkEv(g);return t?t.theme:encodeURIComponent(g.name)};
-const mkCol={police:["#4a68ff","#1b2a6b"],bus:["#12a08c","#0b5c52"],tet:["#8b5cd6","#4c1d80"]};
+const mkCol={police:["#4a68ff","#1b2a6b"],bus:["#12a08c","#0b5c52"],tet:["#8b5cd6","#4c1d80"],helper:["#e07b1f","#7a3606"]};
 function renderTest(){
   const all=mkTabs();$("tSoon").hidden=!!all.length;$("tMock").hidden=!all.length;if(!all.length){subHead("test");return}
   const k=sub(),g=all.find(x=>mkKey(x)===k),t=g&&mkEv(g);
@@ -1632,7 +1632,7 @@ function renderSocial(){
 
 /* ---------- a test that all students take together: LRD mock test, મહા ટેસ્ટ ----------
    All get the same questions at the same time; after the result time each one sees the rank in Gujarat.
-   maha/config.json switches it on: {on, api and api2: addresses of the server, demo, events:[{id, title, sub: small line under the title, theme: "police" (constable), "bus" (conductor) or "tet" (teacher) = its own colours and picture, start, min, res: minutes after the start when the result opens, n, parts:[{name,n,subs:[[name,n]]}], pass: % needed in every part, neg: 0 = no negative marks, cut: [[who, marks, %]] = pass mark of the whole paper, topics}]}.
+   maha/config.json switches it on: {on, api and api2: addresses of the server, demo, events:[{id, title, sub: small line under the title, theme: "police" (constable), "bus" (conductor), "tet" (teacher) or "helper" (GSRTC helper) = its own colours and picture, start, min, res: minutes after the start when the result opens, n, parts:[{name,n,subs:[[name,n]]}], pass: % needed in every part, neg: 0 = no negative marks, cut: [[who, marks, %]] = pass mark of the whole paper, topics}]}.
    Nothing is shown while the file is missing, "on" is false, or there is neither a server nor "demo". demo = private preview: sample numbers, always labelled so.
    The phone marks the test. It sends only the number of right and wrong answers of each part and a random number kept on the phone (so that one phone counts once), the name, shown to everybody only for ranks 1 to 3 (event.hide = [id] hides one), and the district, counted and shown beside the names of ranks 1 to 3. No mobile number, no login.
    Questions come early but locked (maha/<id>.json, made by tools/make_event.py); the server gives the key from the start. */
@@ -1640,8 +1640,8 @@ let MC=null,mhOff=0,mhDemo=0,mhT=null,mhPh="",mhSending=false,mhAsking=false;con
 const MIN=6e4,IST=330*MIN,DAY=864e5,mhNow=()=>Date.now()+mhOff+mhDemo,mhNum=n=>Number(n).toLocaleString("en-IN");
 const mhState=()=>{const m=S.maha=S.maha&&typeof S.maha==="object"?S.maha:{};if(!m.u)m.u=[...crypto.getRandomValues(new Uint8Array(12))].map(x=>x.toString(16).padStart(2,"0")).join("");m.t=m.t||{};return m};
 const mhMine=id=>mhState().t[id],mhEv=id=>MC.events.find(e=>e.id===id)||MC.papers.find(e=>e.id===id)||(mhMine(id)||{}).ev;
-/* The home page shows a test from 6 in the morning of its day until 8 in the morning after its result; then the next test counts */
-const mhDay=t=>Math.floor((t+IST)/DAY)*DAY-IST,mhEnd=e=>mhDay(e.s+e.res*MIN)+DAY+480*MIN;
+/* The home page shows a test from 6 in the morning of its day until 8 in the morning after its result; then the next test counts. Two tests on one day: the second one takes over 90 minutes before its start */
+const mhDay=t=>Math.floor((t+IST)/DAY)*DAY-IST,mhEnd=e=>{const m=mhDay(e.s+e.res*MIN)+DAY+480*MIN,n=Math.min(...MC.events.filter(x=>x.s>e.s).map(x=>x.s))-90*MIN;return n<m?Math.max(n,e.s+(e.res+30)*MIN):m};
 const mhId=()=>(MC.events.find(e=>mhNow()<mhEnd(e))||MC.events[MC.events.length-1]).id;
 const mhOn=()=>!!MC,mhShow=()=>{if(!MC)return false;const e=mhEv(mhId()),t=mhNow();return t>=mhDay(e.s)+360*MIN&&t<mhEnd(e)&&!mhNo(e.id)};
 /* "હું આપીશ" / "મારે આપવાની નથી" under the home card, answered once for every test and kept on the phone only: w = {id: 1 or 0}. After "no" the card stays away
@@ -1692,7 +1692,7 @@ function mhTick(){
   for(const e of document.querySelectorAll("main:not([hidden]) .mhs"))e.textContent=mhClock(ms);
 }
 /* the card: on the home page, and at the top of its own page */
-const mhPic={police:["pol","police.svg"],bus:["pol bus","conductor.svg"],tet:["pol bus tet","teacher.svg"]},mhSkin=id=>(mhPic[mhEv(id).theme]||[""])[0]; // theme: [class of the card, picture in maha/]
+const mhPic={police:["pol","police.svg"],bus:["pol bus","conductor.svg"],tet:["pol bus tet","teacher.svg"],helper:["pol bus help","helper.svg"]},mhSkin=id=>(mhPic[mhEv(id).theme]||[""])[0]; // theme: [class of the card, picture in maha/]
 const mhFace=(e,x)=>mhPic[e.theme]?`<div class="mhw"><div>${x}</div><span class="mhf"><img src="${BASE()}maha/${mhPic[e.theme][1]}" alt="" width="126" height="143"></span></div>`:x;
 /* the big start button: on the home page the whole card is the link */
 const mhGo=(x,home)=>{const T=home?"span":"button";return`<${T} class="mhgo"${home?"":' data-a="start"'}><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6a1 1 0 0 0 1.5.86l11-6.8a1 1 0 0 0 0-1.72l-11-6.8A1 1 0 0 0 8 5.2z"/></svg></i><b>${x}</b>${mhAr}</${T}>`};
@@ -1713,7 +1713,13 @@ function mhAsk(){
 }
 $("mhAsk").addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b||!mhOn())return;const id=mhId(),a=b.dataset.a;mhW()[id]=+a;save();
   toast(a==="1"?"સરસ! ટેસ્ટ શરૂ થાય એટલે અહીંથી જ આપજો.":"આ ટેસ્ટ હવે મોક ટેસ્ટ વિભાગમાં મળશે.");mhHome()});
-function mhHome(){const e=$("mhHome");mhAsk();e.hidden=!mhShow();if(e.hidden)return;e.className="mhc "+mhSkin(mhId());e.innerHTML=mhMap+mhCard(mhId(),true);mhPh="";mhTickSoon()}
+/* another live test later on the same day: one line under the card, which leads to its tab */
+function mhSecond(){
+  const a=$("mhNext"),id=mhOn()?mhId():"",e=id&&mhEv(id),t=id&&mhNow(),x=id&&t>=mhDay(e.s)+360*MIN&&MC.events.find(o=>o.s>e.s&&o.s>t&&mhDay(o.s)===mhDay(t)&&!mhNo(o.id)),g=x&&mkAll().find(g=>g.tests.includes(x.id));
+  a.hidden=!g;if(!g)return;a.className=mhSkin(x.id);a.href="#test/"+mkKey(g);
+  a.innerHTML=(mhPic[x.theme]?`<img src="${BASE()}maha/${mhPic[x.theme][1]}" alt="" width="46" height="52">`:"")+`<span><small>આજે ${mhAt(x,0)} વાગ્યે LIVE</small><b>${esc(x.title)}</b></span>${mhAr}`;
+}
+function mhHome(){const e=$("mhHome");mhAsk();mhSecond();e.hidden=!mhShow();if(e.hidden)return;e.className="mhc "+mhSkin(mhId());e.innerHTML=mhMap+mhCard(mhId(),true);mhPh="";mhTickSoon()}
 const mhTickSoon=()=>{const id=mhId(),t=mhMine(id);mhPh=id+mhPhase(id)+mhShow()+(t?[t.done,t.sent,!!t.r].join():"")+!!mhTop3(id);mhTick()};
 /* neg: 0 in the event = an exam without negative marks (TET): four options, a wrong answer costs nothing. cut: [[who, marks, %]] = the pass mark of the whole paper */
 const mhNeg=e=>e&&e.neg===0?0:NEG,mhNegBox=e=>mhNeg(e)?`<div><b>−0.25</b><span>ખોટો જવાબ</span></div>`:`<div><b>0</b><span>ખોટો જવાબ</span></div>`;

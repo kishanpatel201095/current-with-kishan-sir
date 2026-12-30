@@ -348,6 +348,8 @@ def plan(today, out=None):
         if j[1]["type"] == "last":
             g = (j[0], j[1], g[2])                            # it closes tomorrow: it takes the place of the game
         j = tonight(*soon[0])
+        for t, ev in soon[1:]:                                # a second live test on the same day
+            j[0]["body"] += f" {clock(t)} વાગ્યે {' '.join(str(ev['title']).split())} પણ LIVE."
     if j[1]["type"] == "test" and e and e[0]["link"] == "#daytest":
         e = quiz(today, n) or e                               # never the same test twice a day
     five = datetime.datetime.combine(today, datetime.time(*AT["game"]), IST)
