@@ -17,7 +17,7 @@
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f3f5ff,#080d26);--card:light-dark(#fff,#111a45);--soft:light-dark(#e9edfc,#18235a);--line:light-dark(#dce2f6,#2a3672);--ink:light-dark(#101a44,#eef1ff);--mute:light-dark(#5b6489,#a9b2dc);--sec:#2f47e6;--saf:#ff8a00;--tint:light-dark(#fff1dc,#3a2708);--acc:light-dark(#b85c00,#ffb454);--blue:light-dark(#2236c9,#9db0ff);--ok:light-dark(#0f8a4b,#4fd18b);--bad:light-dark(#cf2e2e,#ff7a7a);--g1:#101c80;--g2:#3b5bff;--sh:0 2px 4px rgba(16,26,68,.05),0 10px 26px rgba(16,26,68,.09)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-#mcq,.c-mcq{--g1:#5b21b6;--g2:#8b5cf6}#test,.c-test{--g1:#be123c;--g2:#f43f5e}#papers,.c-papers{--g1:#0f766e;--g2:#0d9488}#pdf,.c-pdf{--g1:#c2410c;--g2:#ea580c}
+#mcq,.c-mcq{--g1:#5b21b6;--g2:#8b5cf6}#test,.c-test{--g1:#be123c;--g2:#f43f5e}#papers,.c-papers{--g1:#0f766e;--g2:#0d9488}#syllabus,.c-syl{--g1:#3730a3;--g2:#6366f1}#pdf,.c-pdf{--g1:#c2410c;--g2:#ea580c}
 #bharti,.c-bharti{--g1:#15803d;--g2:#16a34a}#updates,.c-upd{--g1:#0369a1;--g2:#0ea5e9}#planner,.c-planner{--g1:#a21caf;--g2:#d946ef}#games,.c-games{--g1:#0e7490;--g2:#0891b2}#social,.c-social{--g1:#1d4ed8;--g2:#ec4899}#exams,.c-exams{--g1:#3730a3;--g2:#6366f1}#din{--g1:#7c2d12;--g2:#ea580c}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
@@ -198,6 +198,7 @@ header .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
       <a class="c-bharti" href="#bharti"><i class="fx"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M18 14v-3a3 3 0 0 1 3-3h6a3 3 0 0 1 3 3v3" fill="none" stroke="#7c4a1e" stroke-width="3" stroke-linecap="round"/><rect x="5" y="14" width="38" height="27" rx="5.5" fill="#fbbf24"/><path d="M5 25c9 5.5 29 5.5 38 0v-5.5a5.5 5.5 0 0 0-5.5-5.5h-27A5.5 5.5 0 0 0 5 19.500z" fill="#d97706"/><rect x="20" y="22.500" width="8" height="7.500" rx="2" fill="#fef3c7" stroke="#7c4a1e" stroke-width="1.600"/></svg></i><b>નવી ભરતી</b></a>
       <a class="c-upd" href="#updates"><i class="fx"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="4" width="28" height="37" rx="4.500" fill="#fff"/><path d="M12 13h16M12 20h16M12 27h9" stroke="#7dd3fc" stroke-width="3" stroke-linecap="round"/><path d="M28 34l-3.500 11 6.500-3 6.500 3L34 34z" fill="#dc2626"/><circle cx="31" cy="29" r="9.500" fill="#fbbf24" stroke="#d97706" stroke-width="1.600"/><path d="M27 29.200l2.900 2.900 5.200-6" stroke="#7c2d12" stroke-width="2.800" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></i><b>રિઝલ્ટ અને કોલ લેટર</b></a>
       <a class="c-papers" href="#papers"><i class="fx"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="13" y="3" width="28" height="35" rx="4" fill="#99f6e4" transform="rotate(7 27 20)"/><rect x="7" y="7" width="29" height="37" rx="4" fill="#fff" stroke="#0d9488" stroke-width="1.600"/><rect x="7" y="7" width="29" height="9" rx="4" fill="#0f766e"/><path d="M12 11.500h12" stroke="#fff" stroke-width="2.400" stroke-linecap="round"/><path d="M19 22h12M19 29h12M19 36h8" stroke="#94a3b8" stroke-width="2.600" stroke-linecap="round"/><circle cx="13.500" cy="22" r="2.200" fill="#0d9488"/><circle cx="13.500" cy="29" r="2.200" fill="#f59e0b"/><circle cx="13.500" cy="36" r="2.200" fill="#0d9488"/></svg></i><b>જૂના પેપરો</b></a>
+      <a class="c-syl wide" href="#syllabus"><i class="fx"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 12C19 8 12 7 5 8v30c7-1 14 0 19 4 5-4 12-5 19-4V8c-7-1-14 0-19 4z" fill="#fff" stroke="#3730a3" stroke-width="1.600" stroke-linejoin="round"/><path d="M24 12v30" stroke="#3730a3" stroke-width="1.600"/><path d="M10 15.500c3-.2 6 .3 9 1.600M10 22c3-.2 6 .3 9 1.600M10 28.500c3-.2 6 .3 9 1.600" stroke="#94a3b8" stroke-width="2.400" stroke-linecap="round" fill="none"/><rect x="28.500" y="25" width="3.600" height="8" rx="1.200" fill="#f59e0b"/><rect x="33.400" y="20" width="3.600" height="12.400" rx="1.200" fill="#22c55e"/><rect x="38.200" y="15" width="3" height="17" rx="1.200" fill="#6366f1"/></svg></i><b>સિલેબસ અને પરીક્ષા પદ્ધતિ</b></a>
       <a class="c-mcq" href="#mcq"><i class="fx"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="9" y="8" width="30" height="36" rx="5.500" fill="#7c3aed"/><rect x="13" y="13.500" width="22" height="26.500" rx="2.500" fill="#f5f3ff"/><rect x="17.500" y="4.500" width="13" height="7.500" rx="3.200" fill="#4c1d95"/><path d="M16 20.500l2 2 3.600-4.200M16 28.500l2 2 3.600-4.200" stroke="#16a34a" stroke-width="2.500" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M25 20.500h7M25 28.500h7M25 35.500h5" stroke="#a78bfa" stroke-width="2.500" stroke-linecap="round"/><circle cx="18.500" cy="35.500" r="2.200" fill="none" stroke="#a78bfa" stroke-width="1.900"/></svg></i><b>વિષયવાર MCQ ટેસ્ટ</b></a>
       <a class="c-games" href="#games"><i class="fx"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 14h20a10 10 0 0 1 9.800 8l2 10.500a5.500 5.500 0 0 1-9.600 4.600L32 32.500H16l-4.200 4.600A5.500 5.500 0 0 1 2.200 32.500l2-10.500A10 10 0 0 1 14 14z" fill="#0891b2"/><path d="M14 14h20a10 10 0 0 1 9.800 8l.5 2.600C36 21 12 21 3.700 24.600l.5-2.600A10 10 0 0 1 14 14z" fill="#22d3ee" opacity=".55"/><path d="M15 20v8M11 24h8" stroke="#fff" stroke-width="3.600" stroke-linecap="round"/><circle cx="31" cy="21" r="2.600" fill="#fde047"/><circle cx="36" cy="25.500" r="2.600" fill="#fb7185"/><circle cx="30.500" cy="29" r="2.600" fill="#a3e635"/></svg></i><b>ગેમ ઝોન</b></a>
       <a class="c-test" href="#test"><i class="fx"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="20.500" y="3" width="7" height="5.500" rx="1.800" fill="#9f1239"/><path d="M36.500 11l3 3" stroke="#9f1239" stroke-width="3.400" stroke-linecap="round"/><circle cx="24" cy="27" r="16.500" fill="#f43f5e"/><circle cx="24" cy="27" r="12" fill="#fff1f2"/><path d="M24 18.500V27l5.500 3.500" stroke="#9f1239" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="27" r="2" fill="#9f1239"/></svg></i><b>મોક ટેસ્ટ</b></a>
@@ -556,6 +557,36 @@ header .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
     <div class="scroll" id="xTabs" role="group" aria-label="બોર્ડ પસંદ કરો" style="margin-top:14px"></div>
     <div id="xList"></div>
     <p class="gov"><span id="xUpd"></span>બોર્ડ તારીખ બદલી શકે છે. પરીક્ષા પહેલાં સત્તાવાર વેબસાઇટ જરૂર જોઈ લો. આ એપ કોઈ સરકારી સંસ્થાની નથી.</p>
+  </div>
+</main>
+
+<!-- SYLLABUS AND EXAM PATTERN: syllabus/index.json -->
+<style>
+#yTabs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:22px}#yTabs .ext{min-height:76px}#yTabs .box{grid-column:1/-1}
+#syllabus .mbk{margin:14px 0 12px;gap:0}#syllabus .mbk svg{margin-right:8px}
+.yb{margin:0 4px 10px;font-size:15px;line-height:1.45;color:var(--mute)}.yb b{color:var(--ink)}
+.yf{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.yf div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 4px;text-align:center;box-shadow:var(--sh)}
+.yf small{display:block;font-size:14px;color:var(--mute);line-height:1.3}.yf b{display:block;font-size:17px;line-height:1.3;margin-top:2px}
+@media(max-width:359px){.yf{grid-template-columns:1fr 1fr}}
+.yst{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px}.yst li{display:flex;align-items:center;gap:7px;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:5px 13px 5px 5px;font-size:15px;font-weight:600;line-height:1.3}
+.yst i{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:14px;font-weight:700;color:#fff;background:var(--g1)}
+.yn{margin:14px 0 0;padding:12px 14px;border-radius:16px;background:#fff4d6;border:1px solid #f0c04a;color:#4a3200;font-size:15.5px;line-height:1.45}.dk .yn{background:#3a2c0a;border-color:#8a6a1a;color:#ffe6a8}
+#syllabus .seg{margin-top:16px}#syllabus .seg button{font-size:17px;font-weight:700}#syllabus .seg button[aria-pressed=true]{background:linear-gradient(135deg,var(--g1),var(--g2));color:#fff}
+.ys{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:15px 15px 13px;margin-top:12px;box-shadow:var(--sh)}.ys h3{margin:0;font-size:18.5px;line-height:1.35}.ys>p{margin:2px 0 0;font-size:15px;color:var(--mute);line-height:1.4}
+.yr{margin-top:11px}.yr div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:16.5px;line-height:1.4}.yr div b{flex:none;white-space:nowrap}.yr i{display:block;height:8px;border-radius:9px;background:var(--soft);margin-top:4px;overflow:hidden}.yr i::after{content:"";display:block;height:100%;width:var(--w);border-radius:9px;background:linear-gradient(90deg,var(--g1),var(--g2))}
+.ys ul{margin:12px 0 0;padding:10px 0 0 19px;border-top:1px dashed var(--line);font-size:15.5px;line-height:1.45}.ys li+li{margin-top:4px}
+.ytp{background:var(--card);border:1px solid var(--line);border-radius:18px;margin-top:10px;box-shadow:var(--sh);overflow:hidden}.ytp summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;min-height:58px;padding:9px 14px;font-size:17.5px;font-weight:700;line-height:1.3}.ytp summary::-webkit-details-marker{display:none}
+.ytp summary span{flex:1;min-width:0}.ytp summary small{flex:none;font-size:14.5px;font-weight:700;border-radius:99px;padding:3px 11px;background:var(--soft);color:var(--ink)}.ytp summary svg{flex:none;width:20px;height:20px;fill:none;stroke:var(--mute);stroke-width:2.400;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}.ytp[open] summary svg{transform:rotate(180deg)}
+.ytp ul{margin:0;padding:2px 16px 15px 34px;font-size:16.5px;line-height:1.5}.ytp li+li{margin-top:5px}.ytp li::marker{color:var(--g2)}
+.ya{display:grid;gap:10px;margin-top:18px}.ya a{min-height:52px;display:grid;place-items:center;text-align:center;border-radius:16px;padding:8px 12px;font-weight:700;font-size:17px;line-height:1.3;text-decoration:none;color:#fff;background:linear-gradient(135deg,var(--g1),var(--g2))}.ya a.k{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
+</style>
+<main id="syllabus" hidden>
+  <section class="band"><div class="wrap"><h1>સિલેબસ અને પરીક્ષા પદ્ધતિ</h1><p>કયા વિષયના કેટલા ગુણ, કેટલો સમય અને શું વાંચવું, પરીક્ષા પ્રમાણે.</p></div></section>
+  <div class="wrap">
+    <div id="yAll"><h2 class="exh">તમારી પરીક્ષા પસંદ કરો</h2>
+    <div id="yTabs" role="group" aria-label="પરીક્ષા"></div></div>
+    <div id="yOne" hidden></div>
+    <p class="gov">ફોર્મ ભરતા પહેલાં અને પરીક્ષા પહેલાં ભરતી બોર્ડની સત્તાવાર જાહેરાત જરૂર જુઓ. આ એપ કોઈ સરકારી સંસ્થાની નથી.</p>
   </div>
 </main>
 

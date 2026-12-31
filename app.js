@@ -10,7 +10,7 @@ const gDate=k=>isISO(k)?pDate(k).toLocaleDateString("gu-IN",{day:"numeric",month
 const dLabel=d=>d===today()?"આજ":d===addDays(-1)?"ગઈકાલ":pDate(d).toLocaleDateString("gu-IN",{day:"numeric",month:"short"});
 const daysTo=k=>Math.round((pDate(k)-pDate(today()))/864e5);
 const KEY="tk_ca_quiz_v1",L="ABCDE",NEG=0.25,NA=4;
-const VIEWS=["home","ca","bharti","updates","mcq","pdf","test","planner","games","social","settings","din","exams","maha","daud","papers"];
+const VIEWS=["home","ca","bharti","updates","mcq","pdf","test","planner","games","social","settings","din","exams","maha","daud","papers","syllabus"];
 const SCOPES=[["world","વિશ્વ"],["india","ભારત"],["gujarat","ગુજરાત"]];
 const SNAME={world:"વિશ્વ",india:"ભારત",gujarat:"ગુજરાત"};
 const fmt=n=>String(Math.round(n*100)/100);
@@ -485,6 +485,32 @@ function paintOld(){
       <div class="oa"><a href="${esc(BASE()+p.file)}" target="_blank" rel="noopener" download>પેપર ડાઉનલોડ</a>${p.key?`<a class="k" href="${esc(BASE()+p.key)}" target="_blank" rel="noopener" download>આન્સર કી</a>`:""}</div></article>`}).join("")
     +(e.pen?`<p class="opn">પેપરમાં પેનની નિશાની કોઈ ઉમેદવારની છે. સાચા જવાબ આન્સર કીમાં જુઓ.</p>`:"")
     :wait?`<p class="box">લોડ થઈ રહ્યું છે…</p>`:"";
+}
+
+/* ---------- syllabus and exam pattern: syllabus/index.json = {"exams":[{id, name, line, org, base (which notice it follows), note, pic, col, facts:[[label, value]], steps:[], stages:[{h, sub, rows:[[subject, marks or text]], notes:[]}], topics:[{h, m, l:[]}], official (site of the board), papers (id in papers/index.json), mock (name of the tab in the mock tests)}]} ---------- */
+let SY=null,syBusy=false,syTab="p";
+const strs=a=>(Array.isArray(a)?a:[]).map(str).filter(Boolean),pairs=a=>(Array.isArray(a)?a:[]).filter(Array.isArray).map(r=>[str(r[0]),typeof r[1]==="number"?r[1]:str(r[1])]).filter(r=>r[0]);
+const normSyl=d=>!d||!Array.isArray(d.exams)?null:d.exams.map(e=>({id:str(e.id),name:str(e.name),line:str(e.line),org:str(e.org),base:str(e.base),note:str(e.note),pic:/^(maha|papers\/c)\/[\w-]+\.svg$/.test(e.pic||"")?e.pic:"",col:(Array.isArray(e.col)?e.col:[]).filter(c=>/^#[0-9a-f]{6}$/i.test(c)),facts:pairs(e.facts),steps:strs(e.steps),stages:(Array.isArray(e.stages)?e.stages:[]).map(s=>({h:str(s.h),sub:str(s.sub),rows:pairs(s.rows),notes:strs(s.notes)})),topics:(Array.isArray(e.topics)?e.topics:[]).map(t=>({h:str(t.h),m:+t.m||0,l:strs(t.l)})),official:/^https:\/\/[\w.-]+$/.test(e.official||"")?e.official:"",papers:/^\w+$/.test(e.papers||"")?e.papers:"",mock:str(e.mock)})).filter(e=>e.id&&e.name&&e.stages.length);
+async function loadSyl(){
+  if(syBusy)return;syBusy=true;const d=normSyl(await getJSON("syllabus/index.json"));syBusy=false;
+  if(d){SY=d;cache("_syl",{exams:d})}else if(!SY)SY=[];
+  if(view()==="syllabus")paintSyl()}
+function renderSyl(){if(!SY)SY=normSyl(cache("_syl"));syTab="p";paintSyl();loadSyl()}
+function paintSyl(){
+  const k=sub(),e=SY&&SY.find(x=>x.id===k),wait=k&&!SY;
+  subHead("syllabus",e&&{h:e.name,p:e.line,pic:e.pic,col:e.col});
+  $("yAll").hidden=!!(e||wait);$("yOne").hidden=!(e||wait);
+  if(!e){$("yTabs").innerHTML=(SY||[]).map(x=>`<button class="ext" data-x="${esc(x.id)}"${x.col.length===3?` style="--a:${x.col[0]};--b:${x.col[1]};--l:${x.col[2]}"`:""}>${x.pic?`<span class="exf"><img src="${BASE()+x.pic}" alt="" width="58" height="66"></span>`:""}<b>${esc(x.name)}<small>${esc(x.line)}</small></b></button>`).join("")
+    ||`<p class="box">${SY?"સિલેબસ ખૂલ્યો નહીં. ઇન્ટરનેટ ચાલુ કરીને ફરી ખોલો.":"લોડ થઈ રહ્યું છે…"}</p>`;
+    $("yOne").innerHTML=wait?`<p class="box">લોડ થઈ રહ્યું છે…</p>`:"";return}
+  const g=e.mock&&mkAll().find(x=>x.name.includes(e.mock)),li=a=>a.map(x=>`<li>${esc(x)}</li>`).join("");
+  const rows=s=>{const mx=Math.max(1,...s.rows.map(r=>+r[1]||0));return s.rows.map(r=>typeof r[1]==="number"?`<div class="yr"><div><span>${esc(r[0])}</span><b>${r[1]} ગુણ</b></div><i style="--w:${Math.round(r[1]*100/mx)}%"></i></div>`:`<div class="yr"><div><span>${esc(r[0])}</span><b>${esc(r[1])}</b></div></div>`).join("")};
+  $("yOne").innerHTML=subBtn+`<p class="yb"><b>${esc(e.org)}</b><br>${esc(e.base)}</p><div class="yf">${e.facts.map(f=>`<div><small>${esc(f[0])}</small><b>${esc(f[1])}</b></div>`).join("")}</div>`
+    +(e.note?`<p class="yn">${esc(e.note)}</p>`:"")
+    +`<div class="seg" role="group" aria-label="શું જોવું છે"><button data-y="p" aria-pressed="${syTab==="p"}">પરીક્ષા પદ્ધતિ</button><button data-y="s" aria-pressed="${syTab==="s"}">સિલેબસ</button></div>`
+    +(syTab==="p"?`<ol class="yst" aria-label="પસંદગીના તબક્કા">${e.steps.map((s,i)=>`<li><i>${i+1}</i>${esc(s)}</li>`).join("")}</ol>`+e.stages.map(s=>`<article class="ys"><h3>${esc(s.h)}</h3>${s.sub?`<p>${esc(s.sub)}</p>`:""}${rows(s)}${s.notes.length?`<ul>${li(s.notes)}</ul>`:""}</article>`).join("")
+      :e.topics.map((t,i)=>`<details class="ytp"${i?"":" open"}><summary><span>${esc(t.h)}</span>${t.m?`<small>${t.m} ગુણ</small>`:""}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><ul>${li(t.l)}</ul></details>`).join(""))
+    +`<div class="ya">${g?`<a href="#test/${mkKey(g)}">મોક ટેસ્ટ આપો</a>`:""}${e.papers?`<a href="#papers/${esc(e.papers)}">જૂના પેપરો જુઓ</a>`:""}${e.official?`<a class="k" href="${esc(e.official)}" target="_blank" rel="noopener">સત્તાવાર વેબસાઇટ ખોલો</a>`:""}</div>`;
 }
 
 /* ---------- subject MCQ ---------- */
@@ -1212,6 +1238,7 @@ onBtn("uList",b=>{if(b.dataset.more){uMore+=JOB_PAGE;renderUpd();return}
   const u=uShown[+b.dataset.n];if(!u)return;
   waShare(["📢 *"+u.title+"*",(u.tag||UPD_KIND[u.kind][0])+" જાહેર",u.org,u.exam?"પરીક્ષા: "+u.exam:"",u.date&&!(u.exam&&/પરીક્ષા/.test(u.dateLbl))?(u.dateLbl||"તારીખ")+": "+gDate(u.date):"",u.official?"સત્તાવાર વેબસાઇટ: "+u.official:"","","📲 પરીક્ષાની આવી માહિતી રોજ મેળવવા Current With Kishan Sir એપ:"].filter((l,i)=>l||i===6).join("\n"))});
 onBtn("oTabs",b=>subGo(b.dataset.x));onBtn("oOne",b=>{if(b.dataset.a==="all")return subBack();if(b.dataset.g){S.opg=b.dataset.g;save();paintOld()}});
+onBtn("yTabs",b=>subGo(b.dataset.x));onBtn("yOne",b=>{if(b.dataset.a==="all")return subBack();if(b.dataset.y){syTab=b.dataset.y;const y=scrollY;paintSyl();window.scrollTo(0,y)}});
 onBtn("fTabs",b=>{fTab=b.dataset.t;renderPdf()});
 onBtn("mGrid",b=>{mSub=b.dataset.s;mOpen=true;mPart="topic";mGrp=0;mTop=scrollY;try{history.pushState({ms:1},"")}catch(e){}renderMcq();window.scrollTo(0,0)});
 onBtn("tTabs",b=>subGo(b.dataset.x));
@@ -1623,6 +1650,7 @@ window.addEventListener("hashchange",()=>{sOwn=false;sureShow(false)});
    id = remembered on the phone as tk_coach_<id>; el = the button on the home page; till = last day it still counts as new; page = its own page (whoever has been there is not shown it).
    On the home page, after the opening screen and any pop-up; one a visit, newest first. Counts as seen when it is closed or has run for 9 seconds. */
 const COACH=[
+  {id:"syl",el:()=>document.querySelector("#home .c-syl"),page:"syllabus",till:"2027-02-05",h:"સિલેબસ હવે એપમાં!",p:"કોન્સ્ટેબલ, PSI, GPSC, CCE, તલાટી, TET, TAT જેવી 20 પરીક્ષાનો સિલેબસ અને પરીક્ષા પદ્ધતિ. ખોલવા આ બટન દબાવો."},
   {id:"gtop",el:()=>gtOn()&&document.querySelector("#home .c-games"),page:"games",till:"2027-01-31",h:"ગેમ રમો, ટોપ 3 માં આવો!",p:"દરેક ગેમમાં આ અઠવાડિયાના ટોપ 3 નાં નામ દેખાશે. સૌથી વધુ રમો અને \"હાર્ડકોર GK ગેમર\" બનો."},
   {id:"papers",el:()=>document.querySelector("#home .c-papers"),page:"papers",till:"2027-01-31",h:"જૂના પેપરો આવી ગયાં!",p:"કોન્સ્ટેબલ, PSI, TET, TAT, GPSC, તલાટી, ક્લાર્ક જેવી 23 પરીક્ષાનાં 174 પેપર. ખોલવા આ બટન દબાવો."},
   {id:"",el:()=>$("thmBtn"),round:true,seen:()=>!!stored("tk_theme"),h:"Dark mode આવી ગયું!",p:"રાત્રે આરામથી વાંચવા અહીં ઉપર 🌙 દબાવો. ફરી દબાવો એટલે Light mode."}];
@@ -1723,7 +1751,7 @@ async function mhBoot(){
   c.papers=(Array.isArray(c.mocks)?c.mocks:[]).flatMap(g=>Array.isArray(g.papers)?g.papers:[]).filter(e=>e.id&&e.n>0&&e.min>0);for(const e of c.papers){e.s=0;e.parts=Array.isArray(e.parts)?e.parts:[]}
   // the phone's clock may be wrong: the web server's clock decides
   if(c.demo!==true)try{const r=await fetch(BASE()+"maha/config.json?t="+Date.now(),{method:"HEAD",cache:"no-store"}),d=Date.parse(r.headers.get("date")||"");if(d&&Math.abs(d-Date.now())>15e3)mhOff=d-Date.now()}catch(e){}
-  MC=c;repOn();meSend();mhState();mhTick();clearInterval(mhT);mhT=setInterval(mhTick,1000);if(!Q&&/^(home|maha|test)$/.test(view()))RENDER[view()]();if(view()==="games"){gtDraw();gtLoad()}
+  MC=c;repOn();meSend();mhState();mhTick();clearInterval(mhT);mhT=setInterval(mhTick,1000);if(!Q&&/^(home|maha|test|syllabus)$/.test(view()))RENDER[view()]();if(view()==="games"){gtDraw();gtLoad()}
 }
 function mhTick(){
   if(!mhOn())return;const id=mhId(),p=mhPhase(id),t=mhMine(id),k=id+p+mhShow()+(t?[t.done,t.sent,!!t.r].join():"")+!!mhTop3(id);
@@ -2000,7 +2028,7 @@ $("daud").addEventListener("click",ev=>{const b=ev.target.closest("[data-a]");if
 });
 addEventListener("hashchange",()=>{if(P0)pEnd();if(view()!=="daud"){clearInterval(dSwT);document.querySelectorAll("#dBox video").forEach(v=>v.pause())}});
 
-const RENDER={home:renderHome,ca:renderCA,bharti:renderBharti,updates:renderUpd,mcq:renderMcq,pdf:renderPdf,test:renderTest,planner:renderPlanner,games:renderGames,social:renderSocial,settings:renderSettings,din:renderDin,exams:renderExams,maha:renderMaha,daud:renderDaud,papers:renderOld};
+const RENDER={home:renderHome,ca:renderCA,bharti:renderBharti,updates:renderUpd,mcq:renderMcq,pdf:renderPdf,test:renderTest,planner:renderPlanner,games:renderGames,social:renderSocial,settings:renderSettings,din:renderDin,exams:renderExams,maha:renderMaha,daud:renderDaud,papers:renderOld,syllabus:renderSyl};
 
 function boot(d){
   if(d&&d.Q&&!d.Q.done&&d.Q.qs){Q=d.Q;show("run");runTimer();if(Q&&!Q.done)renderQ()}else show(view());
