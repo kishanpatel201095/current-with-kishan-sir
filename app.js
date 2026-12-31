@@ -159,7 +159,8 @@ const view=()=>{const h=location.hash.slice(1).split("/")[0];return VIEWS.includ
 const sub=()=>location.hash.slice(1).split("/")[1]||"";
 let subIn=false;
 const subGo=k=>{subIn=true;location.hash=view()+"/"+k},subBack=()=>{if(subIn)return history.back();location.replace("#"+view())};
-addEventListener("hashchange",()=>{if(!sub())subIn=false});
+let subV=view();
+addEventListener("hashchange",()=>{if(!sub()||view()!==subV)subIn=false;subV=view()});
 const subBtn=`<button class="mbk" data-a="all"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5l-7 7 7 7M4.500 12H20"/></svg>બધી પરીક્ષા</button>`;
 /* the coloured heading of such a page: name, line, cartoon and colours of the exam; without x the heading of the list */
 function subHead(id,x){
@@ -473,13 +474,16 @@ async function loadOld(){
   if(d){OP=d;cache("_old",{exams:d})}else if(!OP)OP=[];
   if(view()==="papers")paintOld()}
 function renderOld(){if(!OP)OP=normOld(cache("_old"));paintOld();loadOld()}
+/* the syllabus of the exam on top of its papers: [page in the syllabus, small line under the name]; an exam that is not named here has its own page of the same id */
+const OSY={talati:[["talati","તલાટી કમ મંત્રી"],["revtalati","મહેસૂલ તલાટી"]],srclerk:[["cce","GSSSB ની CCE પરીક્ષા પ્રમાણે"]],headclerk:[["cce","GSSSB ની CCE પરીક્ષા પ્રમાણે"]],binsach:[["cce","GSSSB ની CCE પરીક્ષા પ્રમાણે"]],chitnis:[]};
+const oSyl=id=>(OSY[id]||[[id,"કયા વિષયના કેટલા ગુણ, શું વાંચવું"]]).map(x=>`<a class="osy" href="#syllabus/${esc(x[0])}"><em>${yIcon("book")}</em><span><b>સિલેબસ અને પરીક્ષા પદ્ધતિ</b><small>${x[1]}</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>`).join("");
 function paintOld(){
   const k=sub(),e=OP&&OP.find(x=>x.id===k),gs=e?e.gs:[],gr=gs.includes(S.opg)?S.opg:gs[0],wait=k&&!OP;
   subHead("papers",e&&{h:e.name,p:"જૂનાં પેપર · "+e.papers.length+" PDF",pic:e.pic,col:e.col});
   $("oAll").hidden=!!(e||wait);$("oOne").hidden=!(e||wait);
   if(!e)$("oTabs").innerHTML=(OP||[]).map(x=>`<button class="ext" data-x="${esc(x.id)}"${x.col.length===3?` style="--a:${x.col[0]};--b:${x.col[1]};--l:${x.col[2]}"`:""}>${x.pic?`<span class="exf"><img src="${BASE()+x.pic}" alt="" width="58" height="66"></span>`:""}<b>${esc(x.name)}<small>${x.papers.length} પેપર</small></b></button>`).join("")
     ||`<p class="box">${OP?"પેપર ખૂલ્યાં નહીં. ઇન્ટરનેટ ચાલુ કરીને ફરી ખોલો.":"લોડ થઈ રહ્યું છે…"}</p>`;
-  $("oOne").innerHTML=e?subBtn+(gs.length>1?`<div class="ogs">${gs.map(g=>`<button data-g="${esc(g)}" aria-pressed="${g===gr}">${esc(g)}</button>`).join("")}</div>`:"")
+  $("oOne").innerHTML=e?subBtn+oSyl(e.id)+(gs.length>1?`<div class="ogs">${gs.map(g=>`<button data-g="${esc(g)}" aria-pressed="${g===gr}">${esc(g)}</button>`).join("")}</div>`:"")
     +e.papers.filter(p=>!gr||p.g===gr).map(p=>{const d=p.date?pDate(p.date):null,t=[d?gDate(p.date):p.when,p.n?p.n+" પ્રશ્ન":"",p.note].filter(Boolean).join(" · ");
     return`<article class="op"><div class="oy"><b>${esc(p.year)}</b>${d?`<small>${d.toLocaleDateString("gu-IN",{month:"short"})}</small>`:""}</div><div><h3>${esc(p.title)}</h3><p>${esc(t)}</p></div>
       <div class="oa"><a href="${esc(BASE()+p.file)}" target="_blank" rel="noopener" download>પેપર ડાઉનલોડ</a>${p.key?`<a class="k" href="${esc(BASE()+p.key)}" target="_blank" rel="noopener" download>આન્સર કી</a>`:""}</div></article>`}).join("")
