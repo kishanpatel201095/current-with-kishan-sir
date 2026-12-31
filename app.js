@@ -1024,7 +1024,7 @@ so:{
    The phone sends its sum only when it is enough for the first three (or its name already stands there), and never while a LIVE test is running, so the server stays free for the test.
    "all" counts games that brought 40 points or more, also "કોણ પહેલું?", which has no list of its own because two students share one phone.
    maha/config.json: "gtop": {"on": true, "hide": [id]}; "demo" in that file = sample names, nothing is sent. */
-const GT_DAY=3000,GT_ALL=200,GT_K="vr wh mp in od tp mm sm tl rf so ch all".split(" "),GT_NAME=["હાર્ડકોર ગેમર","સુપર ગેમર","સ્ટાર ગેમર"];
+const GT_DAY=3000,GT_ALL=200,GT_K="vr wh mp in od tp mm sm tl rf so ch all".split(" "),GT_NAME=["હાર્ડકોર GK ગેમર","સુપર GK ગેમર","સ્ટાર GK ગેમર"];
 let gtNow="",gtT=null,gtBusy=false,gtGot=0; // gtT = {w, g: {game: [[points, name, district, id], …]}}
 const gtOn=()=>!!(MC&&MC.gtop&&MC.gtop.on),gtWeek=()=>Math.floor((mhNow()+198e5+3*DAY)/(7*DAY));
 const gtQuiet=()=>MC.events.some(e=>mhNow()>e.s-15*MIN&&mhNow()<e.s+(e.res+10)*MIN);
@@ -1044,7 +1044,7 @@ async function gtLoad(force){
 }
 function gtDemo(){const N=["કિરણ","મીના","રાહુલ","અંજલિ","વિજય","પૂજા","હાર્દિક","નેહા"].map(x=>x+" (નમૂનો)");gtT={w:gtWeek(),g:{}};GT_K.forEach((k,i)=>gtT.g[k]=[0,1,2].map(j=>[k==="all"?[46,38,29][j]:[840,610,390][j]-i*20,N[(i+j*3)%8],[7,28,33,20,26,29,3,8][(i*2+j)%8],"x"+j]))}
 async function gtSend(k){
-  const m=gtMe(),p=m.p[k]||0,l=gtList(k);if(!p||!S.me||S.game.no||!l||!gtOn())return;
+  const m=gtMe(),p=m.p[k]||0,l=gtList(k);if(!p||!S.me||!l||!gtOn())return;
   const at=l.findIndex(x=>x[3]===S.game.i),had=at>=0;if(had?l[at][0]>=p:l.length>2&&p<=l[2][0])return;
   let a=null;
   if(MC.demo){S.game.i="me";const x=l.filter(x=>x[3]!=="me");x.push([p,S.me.n,S.me.d,"me"]);a={i:"me",l:x.sort((a,b)=>b[0]-a[0]).slice(0,3)}}
@@ -1055,18 +1055,13 @@ async function gtSend(k){
 function gtDraw(){
   const all=gtNow==="all",e=$(all?"gtAll":"gtTop"),o=$(all?"gtTop":"gtAll");o.hidden=true;const l=gtOn()&&GT_K.includes(gtNow)&&view()==="games"&&(!all||!$("gMenu").hidden)?gtList(gtNow):null;
   if(!l)return void(e.hidden=true);
-  const hide=Array.isArray(MC.gtop.hide)?MC.gtop.hide:[],m=gtMe(),p=m.p[gtNow]||0,un=all?"ગેમ":"પોઇન્ટ",in3=!S.game.no&&l.findIndex(x=>x[3]===S.game.i),need=l.length>2?l[2][0]+1-p:1;
+  const hide=Array.isArray(MC.gtop.hide)?MC.gtop.hide:[],m=gtMe(),p=m.p[gtNow]||0,un=all?"ગેમ":"પોઇન્ટ",in3=l.findIndex(x=>x[3]===S.game.i),need=l.length>2?l[2][0]+1-p:1;
   e.innerHTML=`<div class="gth"><b>${all?"ગેમ ઝોનના ટોપ 3":"આ ગેમના ટોપ 3"}</b><span>આ અઠવાડિયે</span></div><ol>${[0,1,2].map(i=>{const x=l[i],ok=x&&!hide.includes(str(x[3]));
     return`<li class="m${i+1}${x&&in3===i?" me":""}"><i>${i+1}</i>${all?`<em>${GT_NAME[i]}</em>`:""}<b${ok&&str(x[1]).split(" ").some(w=>w.length>10)?' class="ln"':""}>${ok?esc(str(x[1])):x?"વિદ્યાર્થી":"તમારું નામ?"}</b>${ok&&DIST[x[2]]?`<small>${DIST[x[2]]}</small>`:""}${x?`<u>${mhNum(+x[0]||0)} ${un}</u>`:""}</li>`}).join("")}</ol>
-    <p>${S.game.no?"તમારું નામ અહીં બતાવાતું નથી.":(in3===0?"તમે પહેલા નંબરે છો! ":in3>0?"તમે ટોપ 3 માં છો! ":"")+(p||l.length>2?all?`તમે <b>${mhNum(p)}</b> ગેમ રમ્યા.`:`તમારા <b>${mhNum(p)}</b> પોઇન્ટ.`:"")+(in3>=0&&in3!==false?"":l.length>2?` ટોપ 3 માટે <b>${mhNum(Math.max(1,need))}</b> ${all?"ગેમ":"પોઇન્ટ"} વધુ જોઈએ.`:" ગેમ રમો અને ટોપ 3 માં આવો!")}</p>
-    ${all?`<p class="gtn">${S.game.no?"":"ટોપ 3 માં આવો તો નામ અને જિલ્લો બધાને દેખાય છે. "}<button type="button" data-gt>${S.game.no?"મારું નામ બતાવો":"મારું નામ ન બતાવો"}</button></p>`:""}`;
+    <p>${(in3===0?"તમે પહેલા નંબરે છો! ":in3>0?"તમે ટોપ 3 માં છો! ":"")+(p||l.length>2?all?`તમે <b>${mhNum(p)}</b> ગેમ રમ્યા.`:`તમારા <b>${mhNum(p)}</b> પોઇન્ટ.`:"")+(in3>=0?"":l.length>2?` ટોપ 3 માટે <b>${mhNum(Math.max(1,need))}</b> ${all?"ગેમ":"પોઇન્ટ"} વધુ જોઈએ.`:" ગેમ રમો અને ટોપ 3 માં આવો!")}</p>
+    ${all?`<p class="gtn">ટોપ 3 માં આવો તો નામ અને જિલ્લો બધાને દેખાય છે.</p>`:""}`;
   e.hidden=false;
 }
-for(const id of["gtAll","gtTop"])$(id).addEventListener("click",async e=>{
-  if(!e.target.closest("[data-gt]"))return;const no=S.game.no=!S.game.no,m=gtMe();save();gtDraw();
-  if(!no){for(const k of Object.keys(m.p))await gtSend(k);return}
-  if(MC.demo){for(const k of GT_K)gtT.g[k]=gtT.g[k].filter(x=>x[3]!=="me");return gtDraw()}
-  if(S.game.i)try{await mhFetch("/games",{method:"POST",body:JSON.stringify({u:S.game.u,w:m.w,k:"all",p:0})});await gtLoad(true)}catch(e){}});
 
 /* ટોપર ચેલેન્જ (10 levels, one wrong answer ends, two lifelines) */
 let tp=null;
@@ -1628,7 +1623,7 @@ window.addEventListener("hashchange",()=>{sOwn=false;sureShow(false)});
    id = remembered on the phone as tk_coach_<id>; el = the button on the home page; till = last day it still counts as new; page = its own page (whoever has been there is not shown it).
    On the home page, after the opening screen and any pop-up; one a visit, newest first. Counts as seen when it is closed or has run for 9 seconds. */
 const COACH=[
-  {id:"gtop",el:()=>gtOn()&&document.querySelector("#home .c-games"),page:"games",till:"2027-01-31",h:"ગેમ રમો, ટોપ 3 માં આવો!",p:"દરેક ગેમમાં આ અઠવાડિયાના ટોપ 3 નાં નામ દેખાશે. સૌથી વધુ રમો અને \"હાર્ડકોર ગેમર\" બનો."},
+  {id:"gtop",el:()=>gtOn()&&document.querySelector("#home .c-games"),page:"games",till:"2027-01-31",h:"ગેમ રમો, ટોપ 3 માં આવો!",p:"દરેક ગેમમાં આ અઠવાડિયાના ટોપ 3 નાં નામ દેખાશે. સૌથી વધુ રમો અને \"હાર્ડકોર GK ગેમર\" બનો."},
   {id:"papers",el:()=>document.querySelector("#home .c-papers"),page:"papers",till:"2027-01-31",h:"જૂના પેપરો આવી ગયાં!",p:"કોન્સ્ટેબલ, PSI, TET, TAT, GPSC, તલાટી, ક્લાર્ક જેવી 23 પરીક્ષાનાં 174 પેપર. ખોલવા આ બટન દબાવો."},
   {id:"",el:()=>$("thmBtn"),round:true,seen:()=>!!stored("tk_theme"),h:"Dark mode આવી ગયું!",p:"રાત્રે આરામથી વાંચવા અહીં ઉપર 🌙 દબાવો. ફરી દબાવો એટલે Light mode."}];
 const coachKey=c=>"tk_coach"+(c.id?"_"+c.id:""),coachNext=()=>COACH.find(c=>stored(coachKey(c))!=="1"&&!(c.seen&&c.seen())&&!(c.till&&today()>c.till)&&c.el());
