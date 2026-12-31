@@ -7,6 +7,8 @@
    GET  /students?k=…            how many students of each district, for the owner only; &id=<test> = of one test; &names=1&from=<n> = the names, 1,000 at a time
    GET  /stats                   the owner's page with these numbers (stats.js); its key stands after the # of the link, so it is never part of an address that is asked for
    GET  /names, /names.json      the owner's page with the names (names.js) and the list for it; a key of its own, only in the header, never in an address
+   GET  /games                   the three students with the most points of this week (Monday to Sunday in India) in each game: {w: week, g: {game: [[points, name, district, random id], ...]}}
+   POST /games {u,w,k,p,n,d}     one phone's points of this week in game k; u = a random number made only for the games. Answer: the three of this game and i = the own public id (made from u, which cannot be worked back). p 0 = take my name out
    POST /report {id,w,r,i,m,k,t}  "a mistake in the app": what it is about, the kind, the student's words. No name, number, e-mail or IP address is stored; deleted after 30 days
    GET  /reports?k=…&open=1      the reports (open=1: only those without an answer yet), for the daily check only (the key itself is not kept here, only its SHA-256)
    GET  /result?id=…             from the result time: h[i] = number of students with i = 4 x marks + questions; pass = number who reached the pass mark in every part; top = [[i, name, random id, district], …] the names of ranks 1 to 3 (district -1: not to be shown)
@@ -60,6 +62,10 @@ async function event(id) {
   if (!list || Date.now() - at > MIN) { asking ??= load(); if (!list) await asking; }
   return (list || []).find(e => e.id === id);
 }
+
+/* ---------- the games: points of a week, only the best 10 of each game are kept ---------- */
+const GAMES = ["vr", "wh", "mp", "in", "od", "tp", "mm", "sm", "tl", "rf", "so", "ch", "all"], GDAY = 3000, ADAY = 200, GKEEP = 10;   // GDAY: the app gives at most this many points a day in one game; "all" = number of games finished in the whole game zone, at most ADAY a day
+const week = t => Math.floor((t + 198e5 + 3 * 864e5) / 6048e5), weekAt = w => w * 6048e5 - 3 * 864e5 - 198e5;            // weeks start on Monday 00:00 in India
 
 /* ---------- one board: marks; the board named "lock": the key pair ---------- */
 export class Board extends DurableObject {
@@ -142,7 +148,34 @@ export class Board extends DurableObject {
     return true;
   }
   reports() { this.rep(); return this.sql.exec("SELECT id, at, d FROM r WHERE at>? ORDER BY at", Date.now() - REP_KEEP).toArray().map(x => ({ id: x.id, at: new Date(x.at).toISOString(), ...JSON.parse(x.d) })); }
+  /* the board named "games": u = the phone, i = its public id, k = game, p = points, t = when it had them (the first one with the same points stands first) */
+  gam() { if (!this.gt) { this.gt = 1; this.sql.exec("CREATE TABLE IF NOT EXISTS g(w INTEGER NOT NULL, k TEXT NOT NULL, u TEXT NOT NULL, i TEXT NOT NULL, p INTEGER NOT NULL, n TEXT NOT NULL, d INTEGER NOT NULL, t INTEGER NOT NULL, PRIMARY KEY(w,k,u)) WITHOUT ROWID"); this.near = new Map(); this.gtop = {}; } }
+  games(w) {                                                  // kept in memory, made new only for a game that changed
+    this.gam(); if (this.gw !== w) { this.gw = w; this.gtop = {}; }
+    for (const k of GAMES) this.gtop[k] ??= this.sql.exec("SELECT p, n, d, i FROM g WHERE w=? AND k=? ORDER BY p DESC, t LIMIT 3", w, k).toArray().map(r => [r.p, r.n, r.d, r.i]);
+    return this.gtop;
+  }
+  async game(u, i, w, k, p, n, d, from) {
+    this.gam();
+    const t = Date.now(), c = this.near.get(w + from) || 0; if (c >= 5000) return null;      // one address (many phones of a mobile network) in memory only
+    if (this.near.size > 20000) this.near.clear();
+    this.near.set(w + from, c + 1);
+    const old = this.sql.exec("SELECT p, n, d FROM g WHERE w=? AND k=? AND u=?", w, k, u).toArray()[0];
+    if (!p) { if (this.sql.exec("DELETE FROM g WHERE u=?", u).rowsWritten) this.gtop = {}; }
+    else if (!old || p > old.p || n !== old.n || d !== old.d) {
+      this.sql.exec("INSERT INTO g VALUES(?,?,?,?,?,?,?,?) ON CONFLICT(w,k,u) DO UPDATE SET t=CASE WHEN excluded.p>p THEN excluded.t ELSE t END, p=MAX(p,excluded.p), n=excluded.n, d=excluded.d", w, k, u, i, p, n, d, t);
+      this.sql.exec("DELETE FROM g WHERE w=? AND k=? AND u NOT IN (SELECT u FROM g WHERE w=? AND k=? ORDER BY p DESC, t LIMIT ?)", w, k, w, k, GKEEP);
+      if (this.gw === w) delete this.gtop[k];
+      if (!this.alarmSet) { this.alarmSet = true; if (!(await this.ctx.storage.getAlarm())) await this.ctx.storage.setAlarm(weekAt(w + 1) + 36e5); }
+    }
+    return { i, l: this.games(w)[k] };
+  }
   async alarm() {
+    if (this.sql.exec("SELECT name FROM sqlite_master WHERE name='g'").toArray().length) {
+      const w = week(Date.now()); this.sql.exec("DELETE FROM g WHERE w<?", w); this.alarmSet = false;      // names of a past week are not kept
+      if (this.sql.exec("SELECT COUNT(*) n FROM g").one().n) await this.ctx.storage.setAlarm(weekAt(w + 1) + 36e5);
+      return;
+    }
     if (this.sql.exec("SELECT name FROM sqlite_master WHERE name='st'").toArray().length) {
       this.sql.exec("DELETE FROM st WHERE t<?", Date.now() - 365 * 864e5);
       await this.ctx.storage.setAlarm(Date.now() + 7 * 864e5);
@@ -191,6 +224,16 @@ export default {
         if (t > e.s + (e.res - 1) * MIN) return reply(req, { e: "late" }, 410);
         await board(env, id + ":" + parseInt(u.slice(0, 6), 16) % SHARDS).add(u, NEG * c - w + e.n, pass, naam(m), dist(d), g === 1);
         return reply(req, { ok: 1 });
+      }
+      if (url.pathname === "/games") {
+        const w = week(t), b = board(env, "games");
+        if (req.method !== "POST") return reply(req, { w, g: await b.games(w) }, 200, 60);
+        const text = await req.text(); if (text.length > 400) return reply(req, { e: "size" }, 400);
+        const x = JSON.parse(text), n = naam(x.n), d = dist(x.d), day = Math.floor((t - weekAt(w)) / 864e5) + 1;
+        if (!/^[0-9a-f]{24}$/.test(x.u || "") || !GAMES.includes(x.k) || !Number.isInteger(x.p) || x.p < 0 || x.p > day * (x.k === "all" ? ADAY : GDAY) || x.p && (d < 0 || !n)) return reply(req, { e: "bad" }, 400);
+        if (x.w !== w) return reply(req, { e: "week", w }, 409);
+        const a = await b.game(x.u, [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode("game:" + x.u)))].slice(0, 5).map(y => y.toString(16).padStart(2, "0")).join(""), w, x.k, x.p, n, d, req.headers.get("cf-connecting-ip") || "");
+        return a ? reply(req, { w, ...a }) : reply(req, { e: "full" }, 429);
       }
       if (url.pathname === "/report" && req.method === "POST") {
         const text = await req.text(); if (text.length > 2000) return reply(req, { e: "size" }, 400);
