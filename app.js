@@ -711,7 +711,7 @@ function planAct(act){
 let tl=[],tlDone=false,rf=null,rfT=null;
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
 function gPanel(p){for(const id of["gMenu","gTlBox","gRfBox","gMmBox","gTpBox","gSmBox","g6Box"])$(id).hidden=id!==p;const m=p==="gMenu",n={gTlBox:"કાલક્રમ ગેમ",gRfBox:"રેપિડ ફાયર: સાચું કે ખોટું",gMmBox:"જોડી મેળવો",gTpBox:"ટોપર ચેલેન્જ",gSmBox:"સ્પીડ મેથ"}[p];
-  $("games").classList.toggle("ing",!m);$("gBack").hidden=m;$("gName").hidden=!n;$("gName").textContent=n||"";window.scrollTo(0,0)}
+  $("games").classList.toggle("ing",!m);$("gBack").hidden=m;$("gName").hidden=!n;$("gName").textContent=n||"";gtNow=m?"all":{gTlBox:"tl",gRfBox:"rf",gMmBox:"mm",gTpBox:"tp",gSmBox:"sm",g6Box:g6&&g6.k}[p]||"";gtDraw();gtLoad();window.scrollTo(0,0)}
 /* 3 stars per game, from the best score saved so far */
 const G_ST={g_vr:["vr",[4,7,10]],g_wh:["wh",[80,150,210]],g_mp:["mp",[4,7,10]],g_in:["in",[4,7,10]],g_od:["od",[4,7,10]],gTp:["tp",[3,6,10]],gSm:["sm",[8,15,25]],gTl:["tl",[1,5,15]],gRf:["rf",[8,15,25]],g_so:["so",[4,7,10]],g_ch:["ch",[1,5,15]]};
 const gStar=id=>{if(id==="gMm"){const m=S.game.mm;return!m?0:m<=9?3:m<=13?2:1}const[k,t]=G_ST[id];return t.filter(x=>(S.game[k]||0)>=x).length};
@@ -736,7 +736,7 @@ function tlDraw(){
 }
 function tlCheck(){
   const right=tl.slice().sort((a,b)=>a[0]-b[0]),n=tl.filter((e,i)=>right[i]===e).length;
-  tlDone=true;tlDraw();
+  tlDone=true;tlDraw();gtAdd("tl",n*10);
   if(n===tl.length){S.game.tl++;save();$("tlMsg").textContent="શાબાશ! આખો ક્રમ સાચો."}
   else $("tlMsg").textContent=n+"/"+tl.length+" ઘટના સાચી જગ્યાએ. સાચો ક્રમ: "+right.map(e=>e[0]).join(" → ");
 }
@@ -756,7 +756,7 @@ function rfAns(v){
 function rfEnd(){
   clearInterval(rfT);$("rfTrue").disabled=$("rfFalse").disabled=true;$("rfAgain").hidden=false;
   const best=rf.score>S.game.rf;if(best){S.game.rf=rf.score;save()}
-  $("rfMsg").className="note";$("rfMsg").textContent="સમય પૂરો! "+rf.n+" માંથી "+rf.score+" સાચા."+(best?" નવો શ્રેષ્ઠ સ્કોર!":"");
+  $("rfMsg").className="note";$("rfMsg").textContent="સમય પૂરો! "+rf.n+" માંથી "+rf.score+" સાચા."+(best?" નવો શ્રેષ્ઠ સ્કોર!":"");gtAdd("rf",(2*rf.score-rf.n)*10);
 }
 
 /* જોડી મેળવો (memory match) */
@@ -777,7 +777,7 @@ function mmPick(i){
     mm.moves++;const[a,b]=mm.open;
     if(mm.cards[a].k===mm.cards[b].k){
       mm.done.push(a,b);mm.open=[];
-      if(mm.done.length===mm.cards.length){const best=!S.game.mm||mm.moves<S.game.mm;if(best){S.game.mm=mm.moves;save()}$("mmMsg").textContent="બધી જોડી મળી ગઈ! "+mm.moves+" ચાલમાં."+(best?" નવો રેકોર્ડ!":"")}
+      if(mm.done.length===mm.cards.length){const best=!S.game.mm||mm.moves<S.game.mm;if(best){S.game.mm=mm.moves;save()}$("mmMsg").textContent="બધી જોડી મળી ગઈ! "+mm.moves+" ચાલમાં."+(best?" નવો રેકોર્ડ!":"");gtAdd("mm",Math.max(20,100-(mm.moves-6)*6))}
     }else{mm.lock=true;const cur=mm;setTimeout(()=>{cur.open=[];cur.lock=false;if(mm===cur&&!$("gMmBox").hidden)mmDraw()},900)}
   }
   mmDraw();
@@ -844,7 +844,7 @@ vr:{
   tap(a,b){const g=g6;
     if(a==="top"){this.play(b.dataset.k);return gDraw(1)}
     if(a==="o"){g.pick=+b.dataset.k;g.res[g.i]=g.pick===g.list[g.i].ans}
-    if(a==="next"){g.i++;g.pick=null;if(g.i>=g.list.length){const n=g.res.filter(Boolean).length,T=S.game.vt=S.game.vt||{};g.best=!!T[g.top]&&n>T[g.top];T[g.top]=Math.max(n,T[g.top]||0);S.game.vr=Math.max(n,S.game.vr||0);save()}return gDraw(1)}
+    if(a==="next"){g.i++;g.pick=null;if(g.i>=g.list.length){const n=g.res.filter(Boolean).length,T=S.game.vt=S.game.vt||{};g.best=!!T[g.top]&&n>T[g.top];T[g.top]=Math.max(n,T[g.top]||0);S.game.vr=Math.max(n,S.game.vr||0);save();gtAdd("vr",n*10)}return gDraw(1)}
     if(a==="again"){this.play(g.top);return gDraw(1)}
     if(a==="share")return gShareScore("વિઝ્યુઅલ રીઝનિંગ ("+TK.visual.topics.find(t=>t[0]===g.top)[1]+")",g.res.filter(Boolean).length+"/"+g.list.length);
     gDraw()}
@@ -902,7 +902,7 @@ ch:{
     if(a==="new"||a==="again")return chPlay([...Array(4)].map(()=>rnd([...CH_A])).join(""),null);
     if(a==="code"){const c=chRead($("chIn").value);if(!c){g.msg="કોડ ખોટો છે. મિત્રના મેસેજમાંથી 5 અક્ષરનો કોડ ફરી લખો.";return gDraw()}return chPlay(c.seed,c.score)}
     if(a==="o"){g.pick=+b.dataset.k;g.res[g.i]=g.pick===g.qs[g.i].answer;gDraw()}
-    if(a==="next"){g.pick=null;g.i++;if(g.i>9){g.st="end";S.game.ch=(S.game.ch||0)+1;save()}gDraw(1)}
+    if(a==="next"){g.pick=null;g.i++;if(g.i>9){g.st="end";S.game.ch=(S.game.ch||0)+1;save();gtAdd("ch",g.res.filter(Boolean).length*10)}gDraw(1)}
     if(a==="share"){const n=g.res.filter(Boolean).length,c=chCode(g.seed,n);
       waShare("🎯 *મારી ચેલેન્જ સ્વીકારશો?*\n10 પ્રશ્નોમાં મારો સ્કોર: *"+n+"/10*\nતમે આનાથી વધુ લાવી શકશો?\n\nએ જ 10 પ્રશ્નો અહીં રમો:\n"+GLINK+"?g="+c+"#games\n\nઅથવા app માં ગેમ ઝોન > મિત્રને ચેલેન્જ ખોલીને કોડ લખો: *"+c+"*\n\nCurrent With Kishan Sir app:")}}
 },
@@ -919,7 +919,7 @@ wh:{
   tap(a,b){const g=g6;
     if(a==="clue")g.n=Math.min(5,g.n+1);
     if(a==="o"){g.pick=+b.dataset.k;const ok=g.pick===g.ans;g.res[g.i]=ok;if(ok)g.pts+=60-g.n*10}
-    if(a==="next"){g.i++;if(g.i>4)g.best=gBest("wh",g.pts);else this.next();return gDraw(1)}
+    if(a==="next"){g.i++;if(g.i>4){g.best=gBest("wh",g.pts);gtAdd("wh",g.pts)}else this.next();return gDraw(1)}
     if(a==="again"){this.start();return gDraw(1)}
     if(a==="share")return gShareScore("હું કોણ?",g.pts+"/250");
     gDraw()}
@@ -944,7 +944,7 @@ mp:{
       if(g.mode==="learn")g.sel=i;
       else{if(g.done||g.bad.includes(i))return;
         if(i===g.qs[g.i]){g.done=true;g.res[g.i]=!g.bad.length}else{g.bad.push(i);if(g.bad.length>1){g.done=true;g.res[g.i]=false}}}}
-    if(a==="next"){g.i++;g.bad=[];g.done=false;if(g.i>9)g.best=gBest("mp",g.res.filter(Boolean).length)}
+    if(a==="next"){g.i++;g.bad=[];g.done=false;if(g.i>9){g.best=gBest("mp",g.res.filter(Boolean).length);gtAdd("mp",g.res.filter(Boolean).length*10)}}
     if(a==="again")this.reset();
     if(a==="share")return gShareScore("ગુજરાતનો નકશો",g.res.filter(Boolean).length+"/10");
     gDraw();const x=document.querySelector(".gmap");if(x&&pos)[x.scrollLeft,x.scrollTop]=pos}
@@ -986,7 +986,7 @@ in:{
       if(g.mode==="learn")g.sel=i;
       else{if(g.done||g.bad.includes(i))return;
         if(i===g.qs[g.i][0]){g.done=true;g.res[g.i]=!g.bad.length}else{g.bad.push(i);if(g.bad.length>1){g.done=true;g.res[g.i]=false}}}}
-    if(a==="next"){g.i++;g.bad=[];g.more=null;g.done=false;if(g.i>9)g.best=gBest("in",g.res.filter(Boolean).length)}
+    if(a==="next"){g.i++;g.bad=[];g.more=null;g.done=false;if(g.i>9){g.best=gBest("in",g.res.filter(Boolean).length);gtAdd("in",g.res.filter(Boolean).length*10)}}
     if(a==="again")this.reset();
     if(a==="share")return gShareScore("ભારતનો નકશો",g.res.filter(Boolean).length+"/10");
     gDraw();const x=document.querySelector(".gmap");if(x&&pos)[x.scrollLeft,x.scrollTop]=pos;const c=document.querySelector(".gcats");if(c)c.scrollLeft=cx}
@@ -1000,7 +1000,7 @@ od:{
     ${p==null?gBtns():`<p class="note ${p===q.ans?"ok-t":"bad-t"}" role="status"><b>${p===q.ans?"સાચું!":"ખોટું."}</b> ${esc(q.r)}</p><button class="go" data-a="next">${g.i<9?"આગળ":"પરિણામ જુઓ"}</button>`}`},
   tap(a,b){const g=g6;
     if(a==="o"){g.pick=+b.dataset.k;g.res[g.i]=g.pick===g.list[g.i].ans}
-    if(a==="next"){g.i++;g.pick=null;if(g.i>9)g.best=gBest("od",g.res.filter(Boolean).length)}
+    if(a==="next"){g.i++;g.pick=null;if(g.i>9){g.best=gBest("od",g.res.filter(Boolean).length);gtAdd("od",g.res.filter(Boolean).length*10)}}
     if(a==="again")this.start();
     if(a==="share")return gShareScore("કયું અલગ છે?",g.res.filter(Boolean).length+"/10");
     gDraw()}
@@ -1013,11 +1013,60 @@ so:{
     return gHead(esc(s[0]),end?"":"ઉપર આવતા નામને નીચેના સાચા ખાનામાં મૂકો.")+gDots(10,g.i,g.res)
       +(end?gEnd(n+" / 10",gWord(n,10),g.best,"નવો વિષય")+bins:`<div class="gitem" aria-live="polite">${esc(g.list[g.i][0])}</div><p class="note ${g.cls}" role="status" style="text-align:center;min-height:1.6em">${g.msg}</p>${bins}`+gBtns())},
   tap(a,b){const g=g6;
-    if(a==="b"){const x=g.list[g.i],ok=+b.dataset.k===x[1];g.res[g.i]=ok;g.cls=ok?"ok-t":"bad-t";g.msg=ok?"સાચું!":esc(x[0])+": "+esc(g.s[1+x[1]]);g.i++;if(g.i>9)g.best=gBest("so",g.res.filter(Boolean).length)}
+    if(a==="b"){const x=g.list[g.i],ok=+b.dataset.k===x[1];g.res[g.i]=ok;g.cls=ok?"ok-t":"bad-t";g.msg=ok?"સાચું!":esc(x[0])+": "+esc(g.s[1+x[1]]);g.i++;if(g.i>9){g.best=gBest("so",g.res.filter(Boolean).length);gtAdd("so",g.res.filter(Boolean).length*10)}}
     if(a==="again")this.start();
     if(a==="share")return gShareScore("ખાનાં ભરો",g.res.filter(Boolean).length+"/10");
     gDraw()}
 }};
+
+/* ---------- the top 3 of the week above every game, and of the whole game zone on its first page ----------
+   A finished game gives points; they are added up from Monday to Sunday (S.game.w = {w: week, p: {game: points, all: games finished}, d, q: the same of today}). At most GT_DAY points a day count in one game and GT_ALL games a day in all.
+   The phone sends its sum only when it is enough for the first three (or its name already stands there), and never while a LIVE test is running, so the server stays free for the test.
+   "all" counts games that brought 40 points or more, also "કોણ પહેલું?", which has no list of its own because two students share one phone.
+   maha/config.json: "gtop": {"on": true, "hide": [id]}; "demo" in that file = sample names, nothing is sent. */
+const GT_DAY=3000,GT_ALL=200,GT_K="vr wh mp in od tp mm sm tl rf so ch all".split(" "),GT_NAME=["હાર્ડકોર ગેમર","સુપર ગેમર","સ્ટાર ગેમર"];
+let gtNow="",gtT=null,gtBusy=false,gtGot=0; // gtT = {w, g: {game: [[points, name, district, id], …]}}
+const gtOn=()=>!!(MC&&MC.gtop&&MC.gtop.on),gtWeek=()=>Math.floor((mhNow()+198e5+3*DAY)/(7*DAY));
+const gtQuiet=()=>MC.events.some(e=>mhNow()>e.s-15*MIN&&mhNow()<e.s+(e.res+10)*MIN);
+const gtMe=()=>{const w=gtWeek(),d=mhDay(mhNow());let m=S.game.w;if(!m||typeof m!=="object"||m.w!==w||!m.p)m=S.game.w={w,p:{},d,q:{}};if(m.d!==d){m.d=d;m.q={}}if(!S.game.u)S.game.u=[...crypto.getRandomValues(new Uint8Array(12))].map(x=>x.toString(16).padStart(2,"0")).join("");return m};
+const gtList=k=>gtT&&gtT.w===gtWeek()&&gtT.g[k]||null;
+function gtAdd(k,pts){
+  if(!MC||!(pts>0))return;const m=gtMe(),put=(k,n,max)=>{const q=m.q[k]||0,a=Math.min(n,max-q);if(a>0){m.q[k]=q+a;m.p[k]=(m.p[k]||0)+a}};
+  if(k!=="kp")put(k,Math.round(pts),GT_DAY);if(pts>=40)put("all",1,GT_ALL);save();
+  if(!gtOn())return;gtDraw();gtLoad().then(()=>{if(k!=="kp")gtSend(k);gtSend("all")});
+}
+async function gtLoad(force){
+  if(!gtOn()||gtBusy)return;const c=gtT||cache("_gt");
+  if(!gtT&&c&&c.g&&c.w===gtWeek()){gtT=c;gtGot=c.at||0;gtDraw()}
+  if(MC.demo){if(!gtT||gtT.w!==gtWeek())gtDemo();return gtDraw()}
+  if(gtQuiet()||!force&&gtT&&gtT.w===gtWeek()&&Math.abs(Date.now()-gtGot)<10*MIN)return;
+  gtBusy=true;gtGot=Date.now();try{const r=await mhFetch("/games"),d=r.ok&&await r.json();if(d&&d.g&&typeof d.g==="object"){gtT={w:d.w,g:d.g,at:Date.now()};cache("_gt",gtT)}}catch(e){}gtBusy=false;gtDraw();
+}
+function gtDemo(){const N=["કિરણ","મીના","રાહુલ","અંજલિ","વિજય","પૂજા","હાર્દિક","નેહા"].map(x=>x+" (નમૂનો)");gtT={w:gtWeek(),g:{}};GT_K.forEach((k,i)=>gtT.g[k]=[0,1,2].map(j=>[k==="all"?[46,38,29][j]:[840,610,390][j]-i*20,N[(i+j*3)%8],[7,28,33,20,26,29,3,8][(i*2+j)%8],"x"+j]))}
+async function gtSend(k){
+  const m=gtMe(),p=m.p[k]||0,l=gtList(k);if(!p||!S.me||S.game.no||!l||!gtOn())return;
+  const at=l.findIndex(x=>x[3]===S.game.i),had=at>=0;if(had?l[at][0]>=p:l.length>2&&p<=l[2][0])return;
+  let a=null;
+  if(MC.demo){S.game.i="me";const x=l.filter(x=>x[3]!=="me");x.push([p,S.me.n,S.me.d,"me"]);a={i:"me",l:x.sort((a,b)=>b[0]-a[0]).slice(0,3)}}
+  else{if(gtQuiet())return;try{const r=await mhFetch("/games",{method:"POST",body:JSON.stringify({u:S.game.u,w:m.w,k,p,n:S.me.n,d:S.me.d})});if(r.ok)a=await r.json()}catch(e){}}
+  if(!a||!Array.isArray(a.l))return;S.game.i=a.i;gtT.g[k]=a.l;save();cache("_gt",gtT);gtDraw();
+  if(!had&&a.l.some(x=>x[3]===a.i))toast(k==="all"?"શાબાશ! તમે ગેમ ઝોનના ટોપ 3 માં આવ્યા. 🏆":"શાબાશ! તમે આ ગેમના ટોપ 3 માં આવ્યા. 🏆");
+}
+function gtDraw(){
+  const all=gtNow==="all",e=$(all?"gtAll":"gtTop"),o=$(all?"gtTop":"gtAll");o.hidden=true;const l=gtOn()&&GT_K.includes(gtNow)&&view()==="games"&&(!all||!$("gMenu").hidden)?gtList(gtNow):null;
+  if(!l)return void(e.hidden=true);
+  const hide=Array.isArray(MC.gtop.hide)?MC.gtop.hide:[],m=gtMe(),p=m.p[gtNow]||0,un=all?"ગેમ":"પોઇન્ટ",in3=!S.game.no&&l.findIndex(x=>x[3]===S.game.i),need=l.length>2?l[2][0]+1-p:1;
+  e.innerHTML=`<div class="gth"><b>${all?"ગેમ ઝોનના ટોપ 3":"આ ગેમના ટોપ 3"}</b><span>આ અઠવાડિયે</span></div><ol>${[0,1,2].map(i=>{const x=l[i],ok=x&&!hide.includes(str(x[3]));
+    return`<li class="m${i+1}${x&&in3===i?" me":""}"><i>${i+1}</i>${all?`<em>${GT_NAME[i]}</em>`:""}<b${ok&&str(x[1]).split(" ").some(w=>w.length>10)?' class="ln"':""}>${ok?esc(str(x[1])):x?"વિદ્યાર્થી":"તમારું નામ?"}</b>${ok&&DIST[x[2]]?`<small>${DIST[x[2]]}</small>`:""}${x?`<u>${mhNum(+x[0]||0)} ${un}</u>`:""}</li>`}).join("")}</ol>
+    <p>${S.game.no?"તમારું નામ અહીં બતાવાતું નથી.":(in3===0?"તમે પહેલા નંબરે છો! ":in3>0?"તમે ટોપ 3 માં છો! ":"")+(p||l.length>2?all?`તમે <b>${mhNum(p)}</b> ગેમ રમ્યા.`:`તમારા <b>${mhNum(p)}</b> પોઇન્ટ.`:"")+(in3>=0&&in3!==false?"":l.length>2?` ટોપ 3 માટે <b>${mhNum(Math.max(1,need))}</b> ${all?"ગેમ":"પોઇન્ટ"} વધુ જોઈએ.`:" ગેમ રમો અને ટોપ 3 માં આવો!")}</p>
+    ${all?`<p class="gtn">${S.game.no?"":"ટોપ 3 માં આવો તો નામ અને જિલ્લો બધાને દેખાય છે. "}<button type="button" data-gt>${S.game.no?"મારું નામ બતાવો":"મારું નામ ન બતાવો"}</button></p>`:""}`;
+  e.hidden=false;
+}
+for(const id of["gtAll","gtTop"])$(id).addEventListener("click",async e=>{
+  if(!e.target.closest("[data-gt]"))return;const no=S.game.no=!S.game.no,m=gtMe();save();gtDraw();
+  if(!no){for(const k of Object.keys(m.p))await gtSend(k);return}
+  if(MC.demo){for(const k of GT_K)gtT.g[k]=gtT.g[k].filter(x=>x[3]!=="me");return gtDraw()}
+  if(S.game.i)try{await mhFetch("/games",{method:"POST",body:JSON.stringify({u:S.game.u,w:m.w,k:"all",p:0})});await gtLoad(true)}catch(e){}});
 
 /* ટોપર ચેલેન્જ (10 levels, one wrong answer ends, two lifelines) */
 let tp=null;
@@ -1030,7 +1079,7 @@ function tpDraw(){
   $("tpOpts").innerHTML=q.options.map((o,k)=>tp.hide.includes(k)?"":`<button data-k="${k}" class="${tp.over&&k===q.answer?"ok":""}" ${tp.over?"disabled":""}><span>${L[k]}</span>${esc(o)}</button>`).join("");
   $("tp50").disabled=!tp.ff||tp.over;$("tpSw").disabled=!tp.sw||tp.over;$("tpAgain").hidden=!tp.over;
 }
-function tpEnd(t){tp.over=true;if(tp.lv>S.game.tp){S.game.tp=tp.lv;save()}$("tpMsg").textContent=t;$("tpMsg").className="note";tpDraw()}
+function tpEnd(t){tp.over=true;gtAdd("tp",tp.lv*10);if(tp.lv>S.game.tp){S.game.tp=tp.lv;save()}$("tpMsg").textContent=t;$("tpMsg").className="note";tpDraw()}
 function tpPick(k){
   if(tp.over)return;const q=tp.qs[tp.i];
   if(k!==q.answer)return tpEnd("ખોટો જવાબ. સાચો જવાબ: "+q.options[q.answer]+". તમે "+tp.lv+" લેવલ પાર કર્યા.");
@@ -1063,7 +1112,7 @@ function smAns(v){
 }
 function smEnd(){
   clearInterval(rfT);const best=sm.score>S.game.sm;if(best){S.game.sm=sm.score;save()}
-  smDraw();$("smAgain").hidden=false;$("smMsg").className="note";$("smMsg").textContent="સમય પૂરો! "+sm.n+" માંથી "+sm.score+" સાચા."+(best?" નવો શ્રેષ્ઠ સ્કોર!":"");
+  smDraw();$("smAgain").hidden=false;$("smMsg").className="note";$("smMsg").textContent="સમય પૂરો! "+sm.n+" માંથી "+sm.score+" સાચા."+(best?" નવો શ્રેષ્ઠ સ્કોર!":"");gtAdd("sm",sm.score*10-(sm.n-sm.score)*5);
 }
 
 /* ---------- MCQ engine: A–D plus E (Not Attempted); +1, −0.25, 0 ---------- */
@@ -1244,7 +1293,7 @@ function kpTick(){
   if(g.ph==="read"&&g.left<=0){g.ph="open";g.left=15000;for(const p of[0,1]){kpHalf(p).classList.remove("wait");kpSay(p,"જવાબ આપો!")}}
   if(g.ph==="open"){kpNo();if(g.left<=0)kpShow(null);return}
   if(g.ph==="shown"&&g.left<=0){g.i++;if(g.i<g.n)return kpAsk();
-    g.ph="end";g.left=3600;const[a,b]=g.sc;S.game.kp=(S.game.kp||0)+1;save();
+    g.ph="end";g.left=3600;const[a,b]=g.sc;S.game.kp=(S.game.kp||0)+1;save();gtAdd("kp",a+b>=g.n/2?40:0);
     return kpBig(p=>a===b?"<b>બરાબરી!</b><p>"+a+" – "+b+"</p>":(p===0)===(a>b)?"<b>તમે જીત્યા! 🏆</b><p>"+g.sc[p]+" – "+g.sc[1-p]+"</p>":"<b>"+esc(g.names[1-p])+" જીત્યા</b><p>"+g.sc[p]+" – "+g.sc[1-p]+"</p><p>આગલી મેચ તમારી!</p>")}
   if(g.ph==="end"&&g.left<=0){g.st="end";kpEnd();gDraw(1)}
 }
@@ -1579,6 +1628,7 @@ window.addEventListener("hashchange",()=>{sOwn=false;sureShow(false)});
    id = remembered on the phone as tk_coach_<id>; el = the button on the home page; till = last day it still counts as new; page = its own page (whoever has been there is not shown it).
    On the home page, after the opening screen and any pop-up; one a visit, newest first. Counts as seen when it is closed or has run for 9 seconds. */
 const COACH=[
+  {id:"gtop",el:()=>gtOn()&&document.querySelector("#home .c-games"),page:"games",till:"2027-01-31",h:"ગેમ રમો, ટોપ 3 માં આવો!",p:"દરેક ગેમમાં આ અઠવાડિયાના ટોપ 3 નાં નામ દેખાશે. સૌથી વધુ રમો અને \"હાર્ડકોર ગેમર\" બનો."},
   {id:"papers",el:()=>document.querySelector("#home .c-papers"),page:"papers",till:"2027-01-31",h:"જૂના પેપરો આવી ગયાં!",p:"કોન્સ્ટેબલ, PSI, TET, TAT, GPSC, તલાટી, ક્લાર્ક જેવી 23 પરીક્ષાનાં 174 પેપર. ખોલવા આ બટન દબાવો."},
   {id:"",el:()=>$("thmBtn"),round:true,seen:()=>!!stored("tk_theme"),h:"Dark mode આવી ગયું!",p:"રાત્રે આરામથી વાંચવા અહીં ઉપર 🌙 દબાવો. ફરી દબાવો એટલે Light mode."}];
 const coachKey=c=>"tk_coach"+(c.id?"_"+c.id:""),coachNext=()=>COACH.find(c=>stored(coachKey(c))!=="1"&&!(c.seen&&c.seen())&&!(c.till&&today()>c.till)&&c.el());
@@ -1678,7 +1728,7 @@ async function mhBoot(){
   c.papers=(Array.isArray(c.mocks)?c.mocks:[]).flatMap(g=>Array.isArray(g.papers)?g.papers:[]).filter(e=>e.id&&e.n>0&&e.min>0);for(const e of c.papers){e.s=0;e.parts=Array.isArray(e.parts)?e.parts:[]}
   // the phone's clock may be wrong: the web server's clock decides
   if(c.demo!==true)try{const r=await fetch(BASE()+"maha/config.json?t="+Date.now(),{method:"HEAD",cache:"no-store"}),d=Date.parse(r.headers.get("date")||"");if(d&&Math.abs(d-Date.now())>15e3)mhOff=d-Date.now()}catch(e){}
-  MC=c;repOn();meSend();mhState();mhTick();clearInterval(mhT);mhT=setInterval(mhTick,1000);if(!Q&&/^(home|maha|test)$/.test(view()))RENDER[view()]();
+  MC=c;repOn();meSend();mhState();mhTick();clearInterval(mhT);mhT=setInterval(mhTick,1000);if(!Q&&/^(home|maha|test)$/.test(view()))RENDER[view()]();if(view()==="games"){gtDraw();gtLoad()}
 }
 function mhTick(){
   if(!mhOn())return;const id=mhId(),p=mhPhase(id),t=mhMine(id),k=id+p+mhShow()+(t?[t.done,t.sent,!!t.r].join():"")+!!mhTop3(id);
