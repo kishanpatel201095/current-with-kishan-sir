@@ -1057,7 +1057,7 @@ function gtDraw(){
   if(!l)return void(e.hidden=true);
   const hide=Array.isArray(MC.gtop.hide)?MC.gtop.hide:[],m=gtMe(),p=m.p[gtNow]||0,un=all?"ગેમ":"પોઇન્ટ",in3=l.findIndex(x=>x[3]===S.game.i),need=l.length>2?l[2][0]+1-p:1;
   e.innerHTML=`<div class="gth"><b>${all?"ગેમ ઝોનના ટોપ 3":"આ ગેમના ટોપ 3"}</b><span>આ અઠવાડિયે</span></div><ol>${[0,1,2].map(i=>{const x=l[i],ok=x&&!hide.includes(str(x[3]));
-    return`<li class="m${i+1}${x&&in3===i?" me":""}"><i>${i+1}</i>${all?`<em>${GT_NAME[i]}</em>`:""}<b${ok&&str(x[1]).split(" ").some(w=>w.length>10)?' class="ln"':""}>${ok?esc(str(x[1])):x?"વિદ્યાર્થી":"તમારું નામ?"}</b>${ok&&DIST[x[2]]?`<small>${DIST[x[2]]}</small>`:""}${x?`<u>${mhNum(+x[0]||0)} ${un}</u>`:""}</li>`}).join("")}</ol>
+    return`<li class="m${i+1}${x&&in3===i?" me":""}"><i>${i+1}</i>${all?`<em>${GT_NAME[i].replace(" GK ","<br>GK ")}</em>`:""}<b${ok&&str(x[1]).split(" ").some(w=>w.length>10)?' class="ln"':""}>${ok?esc(str(x[1])):x?"વિદ્યાર્થી":"તમારું નામ?"}</b>${ok&&DIST[x[2]]?`<small>${DIST[x[2]]}</small>`:""}${x?`<u>${mhNum(+x[0]||0)} ${un}</u>`:""}</li>`}).join("")}</ol>
     <p>${(in3===0?"તમે પહેલા નંબરે છો! ":in3>0?"તમે ટોપ 3 માં છો! ":"")+(p||l.length>2?all?`તમે <b>${mhNum(p)}</b> ગેમ રમ્યા.`:`તમારા <b>${mhNum(p)}</b> પોઇન્ટ.`:"")+(in3>=0?"":l.length>2?` ટોપ 3 માટે <b>${mhNum(Math.max(1,need))}</b> ${all?"ગેમ":"પોઇન્ટ"} વધુ જોઈએ.`:" ગેમ રમો અને ટોપ 3 માં આવો!")}</p>
     ${all?`<p class="gtn">ટોપ 3 માં આવો તો નામ અને જિલ્લો બધાને દેખાય છે.</p>`:""}`;
   e.hidden=false;
