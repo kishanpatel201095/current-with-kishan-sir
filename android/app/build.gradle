@@ -78,6 +78,12 @@ android {
     buildTypes {
         // Test builds never show real ads: tapping your own real ads can get the AdMob account closed.
         debug {
+            if (project.findProperty('TEST_R8') == '1') {   // test the same small code that goes to the Play Store
+                debuggable false
+                minifyEnabled true
+                shrinkResources true
+                proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            }
             applicationIdSuffix '.test'   // the test app installs beside the Play Store app instead of clashing with it
             if (withAds) {
                 manifestPlaceholders = [adsMetaValue: 'ca-app-pub-3940256099942544~3347511713']
@@ -87,7 +93,9 @@ android {
             }
         }
         release {
-            minifyEnabled false
+            minifyEnabled true      // R8: smaller, optimised, renamed code; rules in proguard-rules.pro
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             if (keystoreFile) signingConfig signingConfigs.release
         }
     }
