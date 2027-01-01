@@ -54,6 +54,7 @@ final class Ads {
     private final Runnable bannerAgain = this::retryBanner;
     private AdView banner;
     private boolean bannerShown;
+    private long bannerAt;                               // when the last request for a banner was made
     private RewardedAd reward;
     private long rewardAt;
     private boolean loading, showing, earned, dead;
@@ -139,6 +140,7 @@ final class Ads {
             });
             box.addView(ad, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL));
             banner = ad;
+            bannerAt = System.currentTimeMillis();
             ad.loadAd(new AdRequest.Builder().build());
         } catch (Throwable ignored) {
             // the app works without ads
@@ -148,6 +150,7 @@ final class Ads {
     /** Nothing has been shown yet: ask once more after a while. */
     private void retryBanner() {
         if (dead || banner == null || bannerShown || until() > 0) return;
+        bannerAt = System.currentTimeMillis();
         banner.loadAd(new AdRequest.Builder().build());
     }
 
@@ -257,11 +260,17 @@ final class Ads {
     }
 
     void pause() {
+        main.removeCallbacks(bannerAgain);               // no requests while the app is in the background
         if (banner != null) banner.pause();
     }
 
     void resume() {
         if (banner != null) banner.resume();
+        if (banner != null && !bannerShown) {            // still no banner: go on asking, never sooner than the usual wait
+            main.removeCallbacks(bannerAgain);
+            long waited = System.currentTimeMillis() - bannerAt;
+            main.postDelayed(bannerAgain, waited < 0 ? BANNER_RETRY_MS : Math.max(0, BANNER_RETRY_MS - waited));
+        }
         if (!showing) apply(); // the ad-free time may have ended while the app was in the background
     }
 
