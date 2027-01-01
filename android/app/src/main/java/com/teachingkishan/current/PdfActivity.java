@@ -34,6 +34,9 @@ import java.io.OutputStream;
 public class PdfActivity extends Activity {
     private static final int BRAND = 0xFF101C80, ORANGE = 0xFFFF8A00, SAVE = 7;
 
+    /** The PDF being read. Tapping the app's icon brings MainActivity to the front and closes this screen: then MainActivity opens it again. */
+    static Intent reading;
+
     private Uri url;
     private FrameLayout body;
     private TextView save, note;
@@ -52,6 +55,7 @@ public class PdfActivity extends Activity {
             finish();
             return;
         }
+        reading = getIntent();
         String title = getIntent().getStringExtra("title");
         if (title == null || title.trim().isEmpty()) title = url.getLastPathSegment().replaceAll("(?i)\\.pdf$", "").replace('_', ' ').replace('-', ' ');
 
@@ -282,6 +286,13 @@ public class PdfActivity extends Activity {
         save.setEnabled(!ok);
         if (ok) save.setText("સચવાઈ ગઈ ✓");
         Toast.makeText(this, !ok ? "PDF સચવાઈ નથી. ફોનમાં જગ્યા તપાસો." : Build.VERSION.SDK_INT < 29 ? "PDF સચવાઈ ગઈ." : "PDF ફોનના Downloads ફોલ્ડરમાં સચવાઈ ગઈ.", Toast.LENGTH_LONG).show();
+    }
+
+    /** Closed by the student */
+    @Override
+    public void finish() {
+        reading = null;
+        super.finish();
     }
 
     @Override

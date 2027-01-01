@@ -169,6 +169,7 @@ public class MainActivity extends Activity {
         super.onNewIntent(intent);
         setIntent(intent);
         if (linkOf(intent) != null || intent.hasExtra("testUrl")) web.loadUrl(startUrl(intent));
+        else if (PdfActivity.reading != null) startActivity(new Intent(PdfActivity.reading));
     }
 
     @Override
