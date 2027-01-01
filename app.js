@@ -184,12 +184,13 @@ addEventListener("hashchange",()=>{clearInterval(timer);Q=null;snap();show(view(
 function snap(){const h=(window.claude||{}).hot;if(h&&h.snapshot)h.snapshot(()=>({Q}))}
 
 /* ---------- opened from a notification ----------
-   #puzzle: the day's puzzle · #daytest: today's test · #quiz: the night's 10 questions · #week: Sunday's 5 stories. App version 1.0 passes on only links made of letters.
+   #puzzle: the day's puzzle · #daytest: today's test · #quiz: the night's 10 questions · #week: Sunday's 5 stories · #update: the question to update the app, also when it was already asked today. App version 1.0 passes on only links made of letters.
    When the thing is not there (no network, an old notification), the nearest screen opens instead. */
 const okPuzzle=p=>!!p&&["map","who","odd","sort"].includes(p.type)&&!!str(p.q)&&Array.isArray(p.o)&&p.o.length>1&&p.o.every(x=>typeof x==="string")&&Number.isInteger(p.a)&&p.a>=0&&p.a<p.o.length;
 async function loadPlan(){const p=await getJSON("n/plan.json");if(p&&isISO(p.date))PLAN=p;return PLAN}
 const until=async f=>{for(let i=0;i<48&&!f();i++)await new Promise(r=>setTimeout(r,250));return f()};
 const DEEP={
+  update:["home",async()=>{updLink=true;await checkNotice();if(updLink){updLink=false;if(APPV)afterSplash(()=>toast("તમારી એપ અપડેટ થયેલી છે"))}}],
   puzzle:["games",async()=>{await loadPlan();if(PLAN&&okPuzzle(PLAN.puzzle)&&view()==="games")gOpen("nq")}],
   daytest:["ca",async()=>{await Promise.all([loadPlan(),until(()=>ready)]);const d=caDates()[0];if(view()!=="ca"||Q)return;if(d&&dayTest(d).length)afterSplash(()=>startDay(d,"ca"))}],
   quiz:["mcq",async()=>{await loadPlan();const z=PLAN&&PLAN.quiz,qs=z&&isISO(z.date)&&Array.isArray(z.qs)?normPack({tests:[{q:z.qs}]},str(z.sub)):[];if(qs.length&&view()==="mcq"&&!Q)afterSplash(()=>{if(!Q)start({id:"quiz-"+z.date,title:"રાત્રિ ક્વિઝ: "+str(z.sub),qs,mode:"test",total:qs.length*48,back:"mcq"})})}],
@@ -1507,7 +1508,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")nmClose()});addEvent
    (and, for the later ones, only to change the words or to force an update). Asked once a day. */
 const APPJ=window.TKApp||null;
 const updGo=link=>APPJ&&APPJ.update?APPJ.update():window.open(link,"_blank","noopener");
-let updT=null;
+let updT=null,updLink=false,updUp=false; // updLink = a notification asked for it; updUp = the question has been shown since the app was opened
 window.tkUpdate=v=>{
   if(!(+v>APPV)||S.updAsk===addDays(0))return;
   clearTimeout(updT);updT=setTimeout(function f(){
@@ -1520,9 +1521,9 @@ window.tkUpdate=v=>{
 if(APPJ&&APPJ.checkUpdate)afterSplash(()=>APPJ.checkUpdate());
 async function checkNotice(){
   const d=await getJSON("notice.json");if(d&&d.review)RV=d.review;if(!d||(Q&&!Q.done))return;
-  const u=d.update,n=d.news,today=addDays(0);
-  if(u&&APPV&&+u.version>APPV&&/^https:\/\/play\.google\.com\//.test(u.link||"")&&(u.force||S.updAsk!==today)){
-    S.updAsk=today;save();
+  const u=d.update,n=d.news,today=addDays(0);if(updUp&&!updLink)return;
+  if(u&&APPV&&+u.version>APPV&&/^https:\/\/play\.google\.com\//.test(u.link||"")&&(u.force||updLink||S.updAsk!==today)){
+    updLink=false;updUp=true;S.updAsk=today;save();
     return afterSplash(()=>openPop({kind:"update",title:str(u.title)||"એપની નવી અપડેટ આવી છે",lines:lines(u.lines),btn:"અપડેટ કરો",force:u.force===true,act:()=>updGo(u.link)}));
   }
   if(n&&str(n.id)&&str(n.title)&&S.seen!==str(n.id)&&(!isISO(n.until)||today<=n.until)){

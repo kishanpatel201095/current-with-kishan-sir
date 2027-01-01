@@ -8,6 +8,9 @@ on:
     - cron: "17 7 * * *"    # 12:47 IST, only for a live test in the afternoon
     - cron: "47 9 * * *"    # 15:17 IST, sends at 17:00
     - cron: "47 13 * * *"   # 19:17 IST, sends at 21:00
+  push:                     # one message beside the daily ones: goes out when tools/once.json is put online
+    branches: [main]
+    paths: ["tools/once.json"]
   workflow_dispatch:
     inputs:
       slot:
@@ -18,7 +21,7 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: notify-${{ github.event.schedule || inputs.slot }}
+  group: notify-${{ github.event.schedule || inputs.slot || github.event_name }}
 jobs:
   notify:
     runs-on: ubuntu-latest
@@ -33,13 +36,14 @@ jobs:
           SCHEDULE: ${{ github.event.schedule }}
           MANUAL: ${{ inputs.slot }}
         run: |
+          if [ "$GITHUB_EVENT_NAME" = push ]; then s=once; fi
           case "$SCHEDULE" in
             "47 23 * * *") s=morning ;;
             "47 3 * * *") s=jobs ;;
             "17 7 * * *") s=live ;;
             "47 9 * * *") s=game ;;
             "47 13 * * *") s=night ;;
-            *) s="${MANUAL:-check}" ;;
+            *) s="${s:-${MANUAL:-check}}" ;;
           esac
           echo "slot=$s" >> "$GITHUB_OUTPUT"
       - run: pip install --quiet google-auth requests pillow
@@ -59,4 +63,4 @@ jobs:
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
           SLOT: ${{ steps.slot.outputs.slot }}
-        run: python3 tools/notify.py run "$SLOT"
+        run: if [ "$SLOT" = once ]; then python3 tools/notify.py once --check && python3 tools/notify.py once; else python3 tools/notify.py run "$SLOT"; fi

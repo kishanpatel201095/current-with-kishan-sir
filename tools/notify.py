@@ -3,6 +3,7 @@
 
   python3 tools/notify.py plan [DATE] [--out DIR]     only build the day's plan and pictures (default folder: n/)
   python3 tools/notify.py run morning|jobs|game|night|live   what the workflow does: wait, build, put online, send on time
+  python3 tools/notify.py once                         one message beside the daily ones (tools/once.json), started by putting that file online
   python3 tools/notify.py check                        ask Google to check key and message; nothing is delivered
 
 07:00 morning  only current affairs: "have you seen today's?", with a question from the day's news (Sunday: the week's 5 most important stories)
@@ -397,7 +398,8 @@ def send(msg, account, image="", check_only=False):
     android = {"priority": "HIGH", "ttl": f"{int(msg.get('ttl', 14400))}s"}
     if image:
         android["notification"] = {"image": image}
-    body = {"message": {"topic": msg["topic"], "notification": {"title": msg["title"], "body": msg["body"]}, "data": {"link": msg["link"]}, "android": android}}
+    to = {"condition": msg["condition"]} if msg.get("condition") else {"topic": msg["topic"]}   # a condition over several topics reaches each phone once
+    body = {"message": {**to, "notification": {"title": msg["title"], "body": msg["body"]}, "data": {"link": msg["link"]}, "android": android}}
     if check_only:
         body["validate_only"] = True   # Google checks the key and the message but delivers nothing
     r = requests.post(f"https://fcm.googleapis.com/v1/projects/{account['project_id']}/messages:send",
@@ -504,6 +506,19 @@ def run(slot):
         send(msg, account, image)
 
 
+def once(check_only=False):
+    """tools/once.json = {id, until, title, body, link, condition or topic, ttl, image}. Sent only until "until", so that a run started again later sends nothing."""
+    m = load("tools/once.json")
+    if not m or datetime.datetime.now(IST) > datetime.datetime.fromisoformat(m["until"]):
+        return print("once: nothing to send, or too late")
+    image = online(m["image"], datetime.datetime.now(IST) + datetime.timedelta(minutes=1)) if m.get("image") else ""
+    account = account_key()
+    if not account:
+        return print("not sent (the Firebase key is not set)")
+    print("once", json.dumps(m, ensure_ascii=False), "picture:", image or "none")
+    send(m, account, image, check_only)
+
+
 def main():
     a = [x for x in sys.argv[1:] if not x.startswith("--")]
     today = datetime.datetime.now(IST).date()
@@ -513,6 +528,8 @@ def main():
         print(json.dumps(plan(datetime.date.fromisoformat(a[1]) if len(a) > 1 else today, out)["msg"], ensure_ascii=False, indent=1))
     elif a[:1] == ["run"] and len(a) > 1 and a[1] in WATCH:
         run(a[1])
+    elif a[:1] == ["once"]:
+        once("--check" in sys.argv)
     elif a[:1] == ["check"]:
         p = load("n/plan.json") or {"msg": {"morning": {"topic": "ca", "title": "ચકાસણી", "body": "ચકાસણી", "link": "#ca", "image": "logo-512.png"}}}
         account = account_key()

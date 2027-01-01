@@ -103,6 +103,11 @@ def body(s):
     if t in ("odd", "sort"):
         art = who(PLAY[n % 7], "", 812) + T(866, 150, .9, -14, P.piece("#fde047")) + T(1150, 270, .75, 16, P.piece("#4ade80"))
         return page("game", art, say(740, 270 if t == "odd" else 360, 66 if t == "odd" else 92, f'<h2 class="fs">{e(s["q"])}</h2>') + options(s["o"], t == "odd"))
+    if t == "update":
+        phone = ('<g transform="translate(700 158) rotate(-7 70 130)"><rect x="6" y="10" width="140" height="262" rx="26" opacity=".25"/><rect width="140" height="262" rx="26" fill="#1b2150"/><rect x="10" y="22" width="120" height="214" rx="10" fill="#e0f2fe"/>'
+                 '<circle cx="70" cy="122" r="48" fill="#16a34a"/><path d="M70 96v44M48 122l22 22 22-22" fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/></g>')
+        return page("game", who(("lion", dict(pose="thumb", mood="happy")), "", 822) + phone + T(1140, 210, .7, 14, P.star()),
+                    say(590, 372, 76, f'<h2 class="fs" style="line-height:1.22">{e(s["q"])}</h2><p style="font-size:38px;line-height:1.4;font-weight:700;margin-top:10px;color:#dc2626">{e(s["sub"])}</p>', "no") + go)
     if t == "last":
         return page("last", T(985, 352, 1.12, 0, P.clock()), say(700, 372, 62, f'<h2 class="fs">{e(s["q"])}</h2><p style="font-size:36px;line-height:1.4;font-weight:700;margin-top:10px;color:#b91c1c">{e(s["sub"])}</p>') + go)
     raise ValueError(t)
