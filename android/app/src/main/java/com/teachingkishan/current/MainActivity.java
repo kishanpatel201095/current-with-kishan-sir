@@ -2,7 +2,6 @@ package com.teachingkishan.current;
 
 import android.Manifest;
 import android.app.Activity;
-import android.app.DownloadManager;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.content.Intent;
@@ -15,12 +14,11 @@ import android.net.Network;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
-import android.os.Environment;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowInsets;
 import android.webkit.CookieManager;
-import android.webkit.URLUtil;
+import android.webkit.JavascriptInterface;
 import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
@@ -37,7 +35,7 @@ import com.google.firebase.messaging.FirebaseMessaging;
 
 /**
  * The whole app is the website. This screen shows it, opens other sites and apps outside,
- * downloads PDFs, and sets up notifications.
+ * shows PDFs (PdfActivity), and sets up notifications.
  */
 public class MainActivity extends Activity {
     /** Same number as versionCode. It is added to the user agent as CWKS/n so the website can show "update the app". */
@@ -111,7 +109,7 @@ public class MainActivity extends Activity {
                 Uri u = request.getUrl();
                 if (isOurs(u)) {
                     if (!isPdf(u)) return false;
-                    download(u);
+                    openPdf(u, null);
                     return true;
                 }
                 openOutside(u);
@@ -137,7 +135,7 @@ public class MainActivity extends Activity {
                 failed = false;
             }
         });
-        web.setDownloadListener((url, userAgent, contentDisposition, mimeType, contentLength) -> download(Uri.parse(url)));
+        web.setDownloadListener((url, userAgent, contentDisposition, mimeType, contentLength) -> openPdf(Uri.parse(url), null));
 
         if (Build.VERSION.SDK_INT >= 33) {
             getOnBackInvokedDispatcher().registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::goBack);
@@ -160,6 +158,7 @@ public class MainActivity extends Activity {
 
         web.requestFocus();
         web.addJavascriptInterface(new PlayStore(this, web), "TKApp");
+        web.addJavascriptInterface(new PdfBridge(), "TKPdf");
         ads = new Ads(this, adBox, web);
         if (saved == null || web.restoreState(saved) == null) web.loadUrl(startUrl(getIntent()));
         web.postDelayed(this::setupNotifications, 4000);
@@ -253,23 +252,23 @@ public class MainActivity extends Activity {
         }
     }
 
-    private void download(Uri u) {
-        if (Build.VERSION.SDK_INT >= 29 && isOurs(u)) {
-            try {
-                String name = URLUtil.guessFileName(u.toString(), null, "application/pdf");
-                DownloadManager.Request q = new DownloadManager.Request(u);
-                q.setMimeType("application/pdf");
-                q.setTitle(name);
-                q.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
-                q.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, name);
-                ((DownloadManager) getSystemService(DOWNLOAD_SERVICE)).enqueue(q);
-                Toast.makeText(this, "PDF ડાઉનલોડ થઈ રહી છે. Downloads ફોલ્ડરમાં મળશે.", Toast.LENGTH_LONG).show();
-                return;
-            } catch (Exception ignored) {
-                // fall through to the browser
-            }
+    private void openPdf(Uri u, String title) {
+        if (PdfStore.ours(u)) PdfActivity.open(this, u, title);
+        else openOutside(u);
+    }
+
+    /** window.TKPdf on the website: open(address, title), and list() = the PDFs that open without internet. */
+    private final class PdfBridge {
+        @JavascriptInterface
+        public void open(String address, String title) {
+            Uri u = Uri.parse(address);
+            if (PdfStore.ours(u)) runOnUiThread(() -> openPdf(u, title));
         }
-        openOutside(u);
+
+        @JavascriptInterface
+        public String list() {
+            return PdfStore.list(MainActivity.this);
+        }
     }
 
     private void showOffline() {

@@ -378,7 +378,7 @@ function renderCA(){
   if(dt){$("caTop").textContent=dayName(caDate)+" આપો";$("ctName").textContent=dayName(caDate);$("ctInfo").textContent=dn.length?"તમારા શ્રેષ્ઠ ગુણ "+fmt(Math.max(...dn.map(x=>x.score)))+"/"+dayTest(caDate).length:"ઉપર વાંચેલા સમાચારમાંથી પ્રશ્નો";$("ctBtn").textContent=dn.length?"ફરી આપો":"ટેસ્ટ શરૂ કરો";$("ctLook").hidden=!dn.length}
   const pdf=PDFX.daily.find(p=>p.date===caDate);
   const yt=/^https:\/\/(www\.)?youtube\.com\//.test(TK.YT_URL||"");$("caYt").hidden=caSavedOnly||!!caWeek||!yt||caDate!==dates[0];if(yt)$("caYt").href=TK.YT_URL;
-  $("caPdf").hidden=caSavedOnly||!!caWeek||!pdf;if(pdf)$("caPdfA").href=BASE()+pdf.file;
+  $("caPdf").hidden=caSavedOnly||!!caWeek||!pdf;if(pdf){const a=$("caPdfA");a.href=BASE()+pdf.file;a.dataset.t=gDate(pdf.date)+" · કરંટ અફેર્સ";if(PD)a.textContent="PDF વાંચો";pdfMark()}
   if(!caSavedOnly&&!caWeek&&caDate===today()&&S.read!==caDate){S.read=caDate;save()}
   if(!caSavedOnly&&!caWeek&&caDate===today()&&!S.days.includes(caDate)){S.days.push(caDate);save()}
 }
@@ -454,13 +454,24 @@ function renderExams(){
 /* ---------- PDFs ---------- */
 let fTab="daily";
 const okUrl=u=>/^https?:\/\//i.test(u||"");
+/* Android app 1.3 on: PDFs open inside the app (TKPdf); a tick = it is on the phone and opens without internet */
+const PD=typeof TKPdf==="object"&&TKPdf&&TKPdf.open?TKPdf:null;
+function pdfMark(){
+  if(!PD)return;let l=[];try{l=JSON.parse(PD.list())}catch(e){}
+  for(const a of document.querySelectorAll("#pdf a[download],#papers a[download],#caPdfA"))a.classList.toggle("sv",l.some(f=>a.pathname.endsWith("/"+f)));
+}
+if(PD){
+  document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("a[download]");if(!a||!/\.pdf$/i.test(a.pathname))return;e.preventDefault();PD.open(a.href,a.dataset.t||"")});
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden)pdfMark()});window.addEventListener("focus",pdfMark);
+}
 const allPdfs=()=>S.pdfs.concat(TK.pdfs);
 const mName=m=>{const[y,mo]=m.split("-").map(Number);return new Date(y,mo-1,1).toLocaleDateString("gu-IN",{month:"long",year:"numeric"})};
 function renderPdf(){
   $("fTabs").innerHTML=[["daily","દૈનિક PDF",PDFX.daily.length],["monthly","માસિક PDF",new Set(PDFX.monthly.map(x=>x.month)).size]].map(([k,n,c])=>`<button data-s="${k==="daily"?"world":"india"}" data-t="${k}" aria-pressed="${k===fTab}">${n}<b>${c}</b></button>`).join("");
   const list=fTab==="daily"?PDFX.daily.map(p=>[gDate(p.date)+" · કરંટ અફેર્સ",p]):PDFX.monthly.map(p=>[mName(p.month)+" · માસિક કરંટ અફેર્સ"+(p.part?" · ભાગ "+p.part:""),p]);
-  $("fList").innerHTML=list.map(([t,p])=>`<div class="rowc"><span class="pdfi">PDF</span><div style="flex:1"><b>${esc(t)}</b>${p.note||p.n?`<div class="small">${p.note?esc(p.note):p.n+" સમાચાર"}</div>`:""}</div><a class="btn sm" href="${esc(BASE()+p.file)}" target="_blank" rel="noopener" download>Download</a></div>`).join("")
+  $("fList").innerHTML=list.map(([t,p])=>`<div class="rowc"><span class="pdfi">PDF</span><div style="flex:1"><b>${esc(t)}</b>${p.note||p.n?`<div class="small">${p.note?esc(p.note):p.n+" સમાચાર"}</div>`:""}</div><a class="btn sm" href="${esc(BASE()+p.file)}" target="_blank" rel="noopener" data-t="${esc(t)}" download>${PD?"વાંચો":"Download"}</a></div>`).join("")
     ||`<p class="box">${fTab==="daily"?"રોજ સવારે તે દિવસના કરંટ અફેર્સની PDF અહીં આપમેળે આવી જશે.":"મહિનો પૂરો થાય એટલે આખા મહિનાની PDF અહીં આપમેળે આવી જશે."}</p>`;
+  pdfMark();
   const o=allPdfs();
   $("fOtherH").hidden=$("fOther").hidden=!o.length;
   $("fOther").innerHTML=o.map(p=>`<div class="rowc"><span class="pdfi">PDF</span><div style="flex:1"><b>${esc(p.t)}</b><div class="small">${esc(p.cat||"")}</div></div>${okUrl(p.url)?`<a class="btn sm" href="${esc(p.url)}" target="_blank" rel="noopener">ખોલો</a>`:""}</div>`).join("");
@@ -489,9 +500,10 @@ function paintOld(){
   $("oOne").innerHTML=e?subBtn+oSyl(e.id)+(gs.length>1?`<div class="ogs">${gs.map(g=>`<button data-g="${esc(g)}" aria-pressed="${g===gr}">${esc(g)}</button>`).join("")}</div>`:"")
     +e.papers.filter(p=>!gr||p.g===gr).map(p=>{const d=p.date?pDate(p.date):null,t=[d?gDate(p.date):p.when,p.n?p.n+" પ્રશ્ન":"",p.note].filter(Boolean).join(" · ");
     return`<article class="op"><div class="oy"><b>${esc(p.year)}</b>${d?`<small>${d.toLocaleDateString("gu-IN",{month:"short"})}</small>`:""}</div><div><h3>${esc(p.title)}</h3><p>${esc(t)}</p></div>
-      <div class="oa"><a href="${esc(BASE()+p.file)}" target="_blank" rel="noopener" download>પેપર ડાઉનલોડ</a>${p.key?`<a class="k" href="${esc(BASE()+p.key)}" target="_blank" rel="noopener" download>આન્સર કી</a>`:""}</div></article>`}).join("")
+      <div class="oa"><a href="${esc(BASE()+p.file)}" target="_blank" rel="noopener" data-t="${esc(p.title)}" download>${PD?"પેપર ખોલો":"પેપર ડાઉનલોડ"}</a>${p.key?`<a class="k" href="${esc(BASE()+p.key)}" target="_blank" rel="noopener" data-t="${esc("આન્સર કી · "+p.title)}" download>આન્સર કી</a>`:""}</div></article>`}).join("")
     +(e.pen?`<p class="opn">પેપરમાં પેનની નિશાની કોઈ ઉમેદવારની છે. સાચા જવાબ આન્સર કીમાં જુઓ.</p>`:"")
     :wait?`<p class="box">લોડ થઈ રહ્યું છે…</p>`:"";
+  pdfMark();
 }
 
 /* ---------- syllabus and exam pattern: syllabus/index.json = {"exams":[{id, name, line, org, base (which notice it follows), note, pic, col, facts:[[label, value]], steps:[], stages:[{h, sub, rows:[[subject, marks or text]], notes:[]}], topics:[{h, m, l:[]}], official (site of the board), papers (id in papers/index.json), mock (name of the tab in the mock tests)}]} ---------- */
@@ -1703,6 +1715,7 @@ window.addEventListener("hashchange",()=>{sOwn=false;sureShow(false)});
    id = remembered on the phone as tk_coach_<id>; el = the button on the home page; till = last day it still counts as new; page = its own page (whoever has been there is not shown it).
    On the home page, after the opening screen and any pop-up; one a visit, newest first. Counts as seen when it is closed or has run for 9 seconds. */
 const COACH=[
+  {id:"pdf",el:()=>PD&&document.querySelector("#home .c-pdf"),page:"pdf",till:"2027-02-28",h:"PDF હવે એપમાં જ ખૂલશે!",p:"એક વાર ખોલેલી PDF પછી ઇન્ટરનેટ વગર પણ વાંચી શકાશે. ફોનમાં રાખવી હોય તો \"ફોનમાં સાચવો\" દબાવો."},
   {id:"syl",el:()=>document.querySelector("#home .c-syl"),page:"syllabus",till:"2027-02-05",h:"સિલેબસ હવે એપમાં!",p:"કોન્સ્ટેબલ, PSI, GPSC, CCE, તલાટી, TET, TAT જેવી 20 પરીક્ષાનો સિલેબસ અને પરીક્ષા પદ્ધતિ. ખોલવા આ બટન દબાવો."},
   {id:"gtop",el:()=>gtOn()&&document.querySelector("#home .c-games"),page:"games",till:"2027-01-31",h:"ગેમ રમો, ટોપ 3 માં આવો!",p:"દરેક ગેમમાં આ અઠવાડિયાના ટોપ 3 નાં નામ દેખાશે. સૌથી વધુ રમો અને \"હાર્ડકોર GK ગેમર\" બનો."},
   {id:"papers",el:()=>document.querySelector("#home .c-papers"),page:"papers",till:"2027-01-31",h:"જૂના પેપરો આવી ગયાં!",p:"કોન્સ્ટેબલ, PSI, TET, TAT, GPSC, તલાટી, ક્લાર્ક જેવી 23 પરીક્ષાનાં 174 પેપર. ખોલવા આ બટન દબાવો."},
