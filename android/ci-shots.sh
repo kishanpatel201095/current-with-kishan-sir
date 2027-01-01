@@ -42,3 +42,4 @@ adb shell svc wifi enable; adb shell svc data enable; sleep 20; tap '^ફરી 
 adb shell input swipe 1060 320 1060 1500 1500; sleep 1; shot 14b-handle
 adb logcat -d -s AndroidRuntime:E | tail -n 60 > shots/crash-log.txt
 rm -f shots/u.xml; ls -la shots; cat shots/log.txt
+# 5
