@@ -1733,6 +1733,9 @@ function coachPlace(){
   s.style.right=(c.round?14:Math.max(14,innerWidth-r.left-45-s.offsetWidth))+"px";
   s.style.top=(c.round||r.top<s.offsetHeight+24?r.bottom+(c.round?80:60):r.top-s.offsetHeight-20)+"px";
 }
+const coachSee=()=>{const up=coachNow.el().getBoundingClientRect().bottom-innerHeight*.78;if(up>1)window.scrollBy(0,up)}; // the button must be in sight
+/* while it shows: on a slow phone the page may still move (boxes above that come later) */
+function coachKeep(y){if(!coachNow||$("coach").hidden)return;const t=Math.round(coachNow.el().getBoundingClientRect().top);if(t!==y){coachSee();coachPlace()}setTimeout(coachKeep,300,Math.round(coachNow.el().getBoundingClientRect().top))}
 function coachTry(){
   if(coachNow||coachOver||!coachNext())return;
   if(view()!=="home"||Q||document.hidden||!$("pop").hidden||!$("errF").hidden||!$("repF").hidden||!$("nmF").hidden||scrollY>30||Date.now()-popAt<1200)return void setTimeout(coachTry,900);
@@ -1741,7 +1744,7 @@ function coachTry(){
   coachT=setTimeout(()=>{
     if(!$("pop").hidden||view()!=="home")return coachEnd(false);
     $("coT").textContent=c.h;$("coP").textContent=c.p;$("coach").classList.toggle("sq",!c.round);
-    $("coach").hidden=false;coachPlace();popAt=Date.now()+9e3;coachT=setTimeout(()=>coachEnd(true),9e3); // other pop-ups wait
+    $("coach").hidden=false;coachSee();coachPlace();setTimeout(coachKeep,300);popAt=Date.now()+9e3;coachT=setTimeout(()=>coachEnd(true),9e3); // other pop-ups wait
   },up>0?700:0);
 }
 $("coach").addEventListener("click",e=>{
@@ -1752,7 +1755,7 @@ $("coach").addEventListener("click",e=>{
 $("coach").addEventListener("touchmove",e=>e.preventDefault(),{passive:false});
 for(const v of["resize","scroll"])window.addEventListener(v,()=>{
   if(!coachNow||$("coach").hidden)return;
-  if(v==="resize"){const up=coachNow.el().getBoundingClientRect().bottom-innerHeight*.78;if(up>0)window.scrollBy(0,up)} // the banner has come: the button must stay in sight
+  if(v==="resize")coachSee(); // the banner has come
   coachPlace();
 });
 const coachBeen=()=>{const c=COACH.find(c=>c.page===view());if(c)keepLocal(coachKey(c),"1")};
