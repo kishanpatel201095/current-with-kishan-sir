@@ -1,0 +1,10 @@
+{
+ "id": "app-1.2",
+ "until": "2027-01-01T19:33:00+05:30",
+ "title": "📲 એપની નવી અપડેટ આવી ગઈ!",
+ "body": "Play Store ખોલીને Current With Kishan Sir અપડેટ કરો.",
+ "link": "#update",
+ "condition": "'ca' in topics || 'bharti' in topics || 'test' in topics",
+ "ttl": 36000,
+ "image": "n/app-update-12.webp"
+}
