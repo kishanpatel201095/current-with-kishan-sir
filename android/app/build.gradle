@@ -12,6 +12,8 @@ def admobAppId = System.getenv('ADMOB_APP_ID') ?: (project.findProperty('ADMOB_A
 def admobBannerId = System.getenv('ADMOB_BANNER_ID') ?: (project.findProperty('ADMOB_BANNER_ID') ?: '')
 // Full-screen ad the student may choose to watch for 3 hours without ads. Without this ID the app has only the banner.
 def admobRewardedId = System.getenv('ADMOB_REWARDED_ID') ?: (project.findProperty('ADMOB_REWARDED_ID') ?: '')
+// Full-screen ad in the pause after a test or some games. Without this ID there is none.
+def admobFullId = System.getenv('ADMOB_FULL_ID') ?: (project.findProperty('ADMOB_FULL_ID') ?: '')
 def hasAdmob = admobAppId && admobBannerId
 // The ad library is part of the app only when real AdMob IDs are given, or with -PtestAds (Google's public test ads).
 // Otherwise the app is built with no advertising code, so it does not use the advertising ID.
@@ -26,7 +28,7 @@ def withMeta = metaAppId && metaToken
 def trialPages = project.findProperty('TRIAL_PAGES') == '1'
 def trialDir = file("$buildDir/trial-assets")
 if (trialPages) copy {
-    from('../..') { include 'index.html', 'app.js' }
+    from('../..') { include 'index.html', 'app.js', 'notice.json' }
     into new File(trialDir, 'trial')
 }
 
@@ -41,8 +43,8 @@ android {
         applicationId 'com.teachingkishan.current'
         minSdk 26          // Android 8+: older phones have a browser engine too old for this site
         targetSdk 36
-        versionCode 3          // raise by 1 for every upload to Play Store; keep MainActivity.APP_VERSION the same number
-        versionName '1.2'
+        versionCode 4          // raise by 1 for every upload to Play Store; keep MainActivity.APP_VERSION the same number
+        versionName '1.3'
         manifestPlaceholders = [
                 metaIdName   : withMeta ? 'com.facebook.sdk.ApplicationId' : 'com.teachingkishan.current.META_ID',
                 metaTokenName: withMeta ? 'com.facebook.sdk.ClientToken' : 'com.teachingkishan.current.META_TOKEN',
@@ -51,6 +53,7 @@ android {
         ]
         resValue 'string', 'banner_unit', hasAdmob ? admobBannerId : (testAds ? 'ca-app-pub-3940256099942544/9214589741' : '')   // test value = Google's test banner
         resValue 'string', 'rewarded_unit', hasAdmob ? admobRewardedId : (testAds ? 'ca-app-pub-3940256099942544/5224354917' : '')   // test value = Google's test rewarded ad
+        resValue 'string', 'full_unit', hasAdmob ? admobFullId : (testAds ? 'ca-app-pub-3940256099942544/1033173712' : '')   // test value = Google's test interstitial
     }
     defaultConfig {
         resValue 'string', 'meta_app_id', withMeta ? metaAppId : ''
@@ -80,6 +83,7 @@ android {
                 manifestPlaceholders = [adsMetaValue: 'ca-app-pub-3940256099942544~3347511713']
                 resValue 'string', 'banner_unit', 'ca-app-pub-3940256099942544/9214589741'
                 resValue 'string', 'rewarded_unit', 'ca-app-pub-3940256099942544/5224354917'
+                resValue 'string', 'full_unit', 'ca-app-pub-3940256099942544/1033173712'
             }
         }
         release {

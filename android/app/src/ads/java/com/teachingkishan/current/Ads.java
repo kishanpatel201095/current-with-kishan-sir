@@ -22,6 +22,8 @@ import com.google.android.gms.ads.FullScreenContentCallback;
 import com.google.android.gms.ads.LoadAdError;
 import com.google.android.gms.ads.MobileAds;
 import com.google.android.gms.ads.RequestConfiguration;
+import com.google.android.gms.ads.interstitial.InterstitialAd;
+import com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback;
 import com.google.android.gms.ads.rewarded.RewardedAd;
 import com.google.android.gms.ads.rewarded.RewardedAdLoadCallback;
 
@@ -40,6 +42,7 @@ final class Ads {
     private static final long FREE_HOURS = 3;            // the website reads this number, so its text always matches
     private static final long FREE_MS = FREE_HOURS * 60 * 60 * 1000;
     private static final long BANNER_RETRY_MS = 90L * 1000;
+    private static final long FULL_GAP_MS = 5L * 60 * 1000;    // the website decides when (notice.json "ads"); this is only the floor below which it never happens
     private static final long AD_LIFE_MS = 55L * 60 * 1000;   // Google's full-screen ads expire after an hour
 
     private final Activity activity;
@@ -51,13 +54,18 @@ final class Ads {
     private final boolean test;
     private String bannerUnit;
     private String rewardUnit;
+    private String fullUnit;
     private final Runnable bannerAgain = this::retryBanner;
     private AdView banner;
     private boolean bannerShown;
     private long bannerAt;                               // when the last request for a banner was made
     private RewardedAd reward;
+    private InterstitialAd full;
+    private long fullAt, fullShownAt;
+    private boolean fullLoading;
     private long rewardAt;
     private boolean loading, showing, earned, dead;
+    private boolean front = true;
 
     /** Lets Google ads placed on the website work inside the app's web view. */
     static void registerWebView(WebView web) {
@@ -76,13 +84,14 @@ final class Ads {
         test = (activity.getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0;
         bannerUnit = activity.getString(R.string.banner_unit);
         rewardUnit = activity.getString(R.string.rewarded_unit);
+        fullUnit = activity.getString(R.string.full_unit);
         try {
             // Only ads suitable for a general audience.
             MobileAds.setRequestConfiguration(MobileAds.getRequestConfiguration().toBuilder()
                     .setMaxAdContentRating(RequestConfiguration.MAX_AD_CONTENT_RATING_PG).build());
             MobileAds.initialize(activity, status -> { });
         } catch (Throwable t) {
-            bannerUnit = rewardUnit = "";
+            bannerUnit = rewardUnit = fullUnit = "";
         }
         if (!rewardUnit.isEmpty()) web.addJavascriptInterface(new Bridge(), "TKAds");
         apply();
@@ -232,10 +241,74 @@ final class Ads {
         });
     }
 
+    /* ---------- full-screen ad in the pause after a test or some games ---------- */
+
+    private boolean fullReady() {
+        return full != null && System.currentTimeMillis() - fullAt < AD_LIFE_MS;
+    }
+
+    private boolean fullAllowed() {
+        long since = System.currentTimeMillis() - fullShownAt;
+        return !dead && !showing && !fullUnit.isEmpty() && until() == 0 && (since < 0 || since >= FULL_GAP_MS);
+    }
+
+    private void prepareFull() {
+        if (fullLoading || fullReady() || !fullAllowed()) return;
+        fullLoading = true;
+        full = null;
+        try {
+            InterstitialAd.load(activity, fullUnit, new AdRequest.Builder().build(), new InterstitialAdLoadCallback() {
+                @Override
+                public void onAdLoaded(InterstitialAd ad) {
+                    fullLoading = false;
+                    full = ad;
+                    fullAt = System.currentTimeMillis();
+                    tell("");
+                }
+
+                @Override
+                public void onAdFailedToLoad(LoadAdError error) {
+                    fullLoading = false;
+                    tell("");
+                }
+            });
+        } catch (Throwable t) {
+            fullLoading = false;
+        }
+    }
+
+    /** Only when an ad is ready and the app is in front: an ad that comes late would surprise the student. */
+    private void showFull() {
+        if (!fullReady() || !fullAllowed() || !front) return;
+        InterstitialAd ad = full;
+        full = null;
+        showing = true;
+        ad.setFullScreenContentCallback(new FullScreenContentCallback() {
+            @Override
+            public void onAdShowedFullScreenContent() {
+                fullShownAt = System.currentTimeMillis();
+                tell("full");
+            }
+
+            @Override
+            public void onAdDismissedFullScreenContent() {
+                showing = false;
+                tell("fullclosed");
+            }
+
+            @Override
+            public void onAdFailedToShowFullScreenContent(AdError error) {
+                showing = false;
+                tell("");
+            }
+        });
+        ad.show(activity);
+    }
+
     /* ---------- talking to the page ---------- */
 
     private String state() {
-        return "{\"on\":" + !rewardUnit.isEmpty() + ",\"ready\":" + ready() + ",\"until\":" + until() + ",\"hours\":" + FREE_HOURS + ",\"test\":" + test + "}";
+        return "{\"on\":" + !rewardUnit.isEmpty() + ",\"ready\":" + ready() + ",\"full\":" + fullReady() + ",\"until\":" + until() + ",\"hours\":" + FREE_HOURS + ",\"test\":" + test + "}";
     }
 
     private void tell(String event) {
@@ -257,14 +330,26 @@ final class Ads {
         public void show() {
             main.post(Ads.this::show);
         }
+
+        @JavascriptInterface
+        public void prepareFull() {
+            main.post(Ads.this::prepareFull);
+        }
+
+        @JavascriptInterface
+        public void showFull() {
+            main.post(Ads.this::showFull);
+        }
     }
 
     void pause() {
+        front = false;
         main.removeCallbacks(bannerAgain);               // no requests while the app is in the background
         if (banner != null) banner.pause();
     }
 
     void resume() {
+        front = true;
         if (banner != null) banner.resume();
         if (banner != null && !bannerShown) {            // still no banner: go on asking, never sooner than the usual wait
             main.removeCallbacks(bannerAgain);

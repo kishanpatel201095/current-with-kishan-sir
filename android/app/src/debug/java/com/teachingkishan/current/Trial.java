@@ -10,7 +10,7 @@ import android.webkit.WebResourceResponse;
 import java.io.IOException;
 
 /**
- * Test APK only: page files of this branch (index.html, app.js), put into the APK with -PtrialPages or TRIAL_PAGES in
+ * Test APK only: page files of this branch (index.html, app.js, notice.json), put into the APK with -PtrialPages or TRIAL_PAGES in
  * gradle.properties, are shown in place of the live ones. Everything else (today's current affairs, PDFs ...) comes from the live site.
  */
 final class Trial {
@@ -47,7 +47,7 @@ final class Trial {
     static WebResourceResponse page(Context c, Uri u) {
         if (!MainActivity.HOST.equals(u.getHost()) || u.getPath() == null) return null;
         String name = u.getPath().equals("/") ? "index.html" : u.getPath().substring(1);
-        String type = name.equals("index.html") ? "text/html" : name.equals("app.js") ? "text/javascript" : null;
+        String type = name.equals("index.html") ? "text/html" : name.equals("app.js") ? "text/javascript" : name.equals("notice.json") ? "application/json" : null;
         if (type == null) return null;
         try {
             return new WebResourceResponse(type, "UTF-8", c.getAssets().open("trial/" + name));

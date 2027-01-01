@@ -22,6 +22,9 @@ website asks and opens the Play Store instead. Google's rules: no question or bu
 
 ## Ads
 
+Full-screen ad in the pause after a test or after some games (1.3 on, needs `ADMOB_FULL_ID`): when and how often is decided by the website
+(`app.js`, "a full-screen ad in the pause") with the numbers in `notice.json` → `ads`; `"on": false` turns it off for everybody at once.
+
 `app/src/ads` is compiled only when the AdMob IDs are given. It holds the bottom banner and "watch one ad, then 3 hours without ads"
 (a rewarded ad, needs `ADMOB_REWARDED_ID`). The question itself is on the website (`app.js`, "one ad, then 3 hours without ads").
 Google's rule: its text may only say what to do and what the student gets, never "support us" or similar, and "no" must always be possible.

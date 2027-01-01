@@ -170,7 +170,9 @@ function subHead(id,x){
   if(x&&x.col&&x.col.length>1){m.style.setProperty("--g1",x.col[1]);m.style.setProperty("--g2",x.col[0])}else{m.style.removeProperty("--g1");m.style.removeProperty("--g2")}
   if(c)c.remove();if(x&&x.pic){c=document.createElement("span");c.className="bpic";c.innerHTML=`<img src="${esc(BASE()+x.pic)}" alt="" width="104" height="118">`;b.appendChild(c)}
 }
+let shownV="";
 function show(v){
+  if(shownV==="result"&&v!=="result")abLeave();shownV=v;
   for(const m of document.querySelectorAll("main"))m.hidden=m.id!==v;
   $("nav").hidden=v==="run";
   for(const a of document.querySelectorAll("nav a"))a.toggleAttribute("aria-current",a.getAttribute("href")==="#"+v);
@@ -1079,6 +1081,7 @@ const gtQuiet=()=>MC.events.some(e=>mhNow()>e.s-15*MIN&&mhNow()<e.s+(e.res+10)*M
 const gtMe=()=>{const w=gtWeek(),d=mhDay(mhNow());let m=S.game.w;if(!m||typeof m!=="object"||m.w!==w||!m.p)m=S.game.w={w,p:{},d,q:{}};if(m.d!==d){m.d=d;m.q={}}if(!S.game.u)S.game.u=[...crypto.getRandomValues(new Uint8Array(12))].map(x=>x.toString(16).padStart(2,"0")).join("");return m};
 const gtList=k=>gtT&&gtT.w===gtWeek()&&gtT.g[k]||null;
 function gtAdd(k,pts){
+  abGame();
   if(!MC||!(pts>0))return;const m=gtMe(),put=(k,n,max)=>{const q=m.q[k]||0,a=Math.min(n,max-q);if(a>0){m.q[k]=q+a;m.p[k]=(m.p[k]||0)+a}};
   if(k!=="kp")put(k,Math.round(pts),GT_DAY);if(pts>=40)put("all",1,GT_ALL);save();
   if(!gtOn())return;gtDraw();gtLoad().then(()=>{if(k!=="kp")gtSend(k);gtSend("all")});
@@ -1238,7 +1241,7 @@ function finish(){
   $("rSubs").innerHTML=keys.map(k=>`<div class="sb"><span>${esc(k)}</span><div class="bar"><i style="width:${subs[k][0]/subs[k][1]*100}%"></i></div><b>${subs[k][0]}/${subs[k][1]}</b></div>`).join("");
   $("review").innerHTML=Q.qs.map((q,i)=>{const a=Q.ans[i],s=st[i],right=`<b>${esc(q.options[q.answer])}</b>`;return`<li class="${s===1?"rok":s===-1?"rno":"rsk"}">${q.grp&&(!i||(Q.qs[i-1].grp||[])[0]!==q.grp[0])?`<div class="grp">${grpHtml(q.grp)}</div>`:""}<div class="rq">${esc(q.q)}</div><div class="a">${s===1?`<div class="ok-t">✓ સાચું · તમારો જવાબ: ${right}</div>`:`${old&&s!==-1?"":`<div class="${s===-1?"bad-t":"small"}">${s===-1?old?"✗ તમારી ભૂલ":"✗ ખોટું · તમારો જવાબ: "+esc(q.options[a]):"પ્રયત્ન નથી કર્યો"}</div>`}<div class="ok-t">સાચો જવાબ: ${right}</div>`}${q.exp?`<div class="rx">${esc(q.exp)}</div>`:""}${q.gk?`<div class="rx"><b>Static GK:</b> ${esc(q.gk)}</div>`:""}</div>${errBtn("MCQ",(q.sub&&!Q.title.startsWith(q.sub)?q.sub+" · ":"")+Q.title,q.q,"એપમાં સાચો જવાબ: "+q.options[q.answer])}</li>`}).join("");
   $("shareMsg").textContent="";
-  Q.done=true;Q.score=score;show("result");snap();if(Q.mode==="test"&&!Q.look)revDue=true;
+  Q.done=true;Q.score=score;show("result");snap();if(Q.mode==="test"&&!Q.look){revDue=true;if(!Q.seen&&Q.ans.filter(x=>x!=null).length*2>=n)abTest()}
 }
 
 /* ---------- events ---------- */
@@ -1284,7 +1287,7 @@ $("plAddBtn").addEventListener("click",()=>{const P=S.plan,l=P.week[pDay],sub=$(
 onBtn("plAct",b=>{if(b.dataset.act)planAct(b.dataset.act)});
 $("gTl").addEventListener("click",()=>{gPanel("gTlBox");tlNew()});
 $("gRf").addEventListener("click",()=>{gPanel("gRfBox");rfStart()});
-$("gBack").addEventListener("click",renderGames);
+$("gBack").addEventListener("click",()=>{renderGames();abMenu()});
 onBtn("tlList",b=>{const i=+b.dataset.i,j=i+ +b.dataset.d;[tl[i],tl[j]]=[tl[j],tl[i]];tlDraw()});
 $("tlCheck").addEventListener("click",tlCheck);
 $("tlNext").addEventListener("click",tlNew);
@@ -1351,7 +1354,7 @@ window.addEventListener("popstate",()=>{if($("kp").hidden)return;kpH=false;kpEnd
 document.addEventListener("visibilitychange",()=>{if(document.hidden)kpHold(true)});
 window.addEventListener("hashchange",()=>{kpH=false;kpEnd()});
 for(const k of["ch","wh","mp","in","od","so","kp","vr"])$("g_"+k).addEventListener("click",()=>gOpen(k));
-$("g6").addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b||b.disabled||!g6)return;if(b.dataset.a==="menu")return renderGames();GAMES[g6.k].tap(b.dataset.a,b)});
+$("g6").addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b||b.disabled||!g6)return;if(b.dataset.a==="menu"){renderGames();return abMenu()}GAMES[g6.k].tap(b.dataset.a,b)});
 $("g6").addEventListener("keydown",e=>{if(e.target.id==="chIn"&&e.key==="Enter"){e.preventDefault();GAMES.ch.tap("code")}else if(e.target.tagName==="path"&&(e.key==="Enter"||e.key===" ")){e.preventDefault();GAMES.mp.tap("d",e.target)}});
 onBtn("mmGrid",b=>mmPick(+b.dataset.i));
 $("mmNew").addEventListener("click",mmNew);
@@ -1451,6 +1454,7 @@ document.addEventListener("click",async e=>{
    {"news":{"id":"…","title":"…","lines":["…"],"btn":"…","go":"games","until":"YYYY-MM-DD"},
     "update":{"version":2,"title":"…","lines":["…"],"link":"https://play.google.com/store/apps/details?id=…","force":false},
     "review":{"link":"https://play.google.com/store/apps/details?id=…","title":"…","lines":["…"],"days":3,"gap":15,"max":3}}
+   ads = see "a full-screen ad in the pause" below.
    news  = shown once per id, to everyone.
    update = shown only inside the Android app whose version is lower than "version" (the app adds CWKS/<n> to its user agent); once a day, or every time when force is true. */
 const APPV=(()=>{const m=/\bCWKS\/(\d+)/.exec(navigator.userAgent||"");return m?+m[1]:0})();
@@ -1520,7 +1524,7 @@ window.tkUpdate=v=>{
 };
 if(APPJ&&APPJ.checkUpdate)afterSplash(()=>APPJ.checkUpdate());
 async function checkNotice(){
-  const d=await getJSON("notice.json");if(d&&d.review)RV=d.review;if(!d||(Q&&!Q.done))return;
+  const d=await getJSON("notice.json");if(d&&d.review)RV=d.review;if(d)AB=d.ads&&d.ads.on?d.ads:null;if(!d||(Q&&!Q.done))return;
   const u=d.update,n=d.news,today=addDays(0);if(updUp&&!updLink)return;
   if(u&&APPV&&+u.version>APPV&&/^https:\/\/play\.google\.com\//.test(u.link||"")&&(u.force||updLink||S.updAsk!==today)){
     updLink=false;updUp=true;S.updAsk=today;save();
@@ -1537,10 +1541,13 @@ async function checkNotice(){
    have been read to the end. "પછી" asks again after 15 days, 3 times at most; "Review આપો" never asks again. Removing "review" from notice.json turns it off.
    App versions with window.TKApp (1.1 on) show Google Play's own review card inside the app instead. Google's rules: no question or button of ours may come before it. */
 let RV=null,revDue=false,revT=null;
+function revMay(){ // may the review be asked for now?
+  const c=RV,r=S.rev&&typeof S.rev==="object"?S.rev:{};
+  if(!revDue||!c||!APPV||popSeen||Date.now()-popAt<6e4||!$("pop").hidden||Q||document.hidden||navigator.onLine===false)return false;
+  return/^https:\/\/play\.google\.com\//.test(c.link||"")&&!r.ok&&(r.n||0)<(+c.max||3)&&(AD.test||new Set(S.days).size>=(+c.days||3))&&!(isISO(r.at)&&-daysTo(r.at)<(+c.gap||15));
+}
 function askReview(){
-  const c=RV,r=S.rev&&typeof S.rev==="object"?S.rev:{},t=today();
-  if(!revDue||!c||!APPV||popSeen||Date.now()-popAt<6e4||!$("pop").hidden||Q||document.hidden||navigator.onLine===false)return;
-  if(!/^https:\/\/play\.google\.com\//.test(c.link||"")||r.ok||(r.n||0)>=(+c.max||3)||(!AD.test&&new Set(S.days).size<(+c.days||3))||(isISO(r.at)&&-daysTo(r.at)<(+c.gap||15)))return;
+  if(!revMay())return;const c=RV,r=S.rev&&typeof S.rev==="object"?S.rev:{},t=today();
   revDue=false;S.rev={n:(r.n||0)+1,at:t};save();
   if(APPJ&&APPJ.review){popSeen=true;popAt=Date.now();return APPJ.review()}
   openPop({kind:"review",title:str(c.title)||"એપ ઉપયોગી લાગી?",lines:lines(c.lines),btn:"Review આપો",act:()=>{S.rev.ok=true;save();window.open(c.link,"_blank","noopener")}});
@@ -1571,9 +1578,33 @@ function adRow(){
 window.tkAds=(s,ev)=>{
   AD=s||{};adRow();
   if(ev==="reward")toast("થઈ ગયું! હવે "+adTill()+" એપમાં એકેય Ad નહીં આવે.");
+  if(ev==="full"){const t=abDay();t.n++;t.at=Date.now();t.g=0;save();popAt=Date.now()}
+  if(ev==="fullclosed")popAt=Date.now();
   if(ev==="closed")toast("Ad પૂરી જોયા પછી જ "+adH()+" માટે Ads બંધ થાય છે.");
   if(ev==="failed")toast("અત્યારે Ad મળી નથી. થોડી વાર પછી ફરી પ્રયત્ન કરો.");
 };
+/* ---------- a full-screen ad in the pause after a test or after some games ----------
+   Only in app versions that have TKAds.showFull (1.3 on), and only while notice.json has
+   "ads":{"on":true,"gap":10,"day":5,"games":3}: minutes between two such ads, ads a day, every how many games. Changed or turned off online, without an app update.
+   When: a test (subject, day, mock) with at least half of it answered is over, its result has been seen and the student goes back to a list; or a game is over and
+   the student goes back to the game zone. Never: in the hours without ads, on the first day, around a live test, when another test begins, while something is open.
+   Google's rules: never by the clock, never while reading or playing, never before what was just asked for; so an ad that is not ready in time is left out. */
+let AB=null,abDue=false,abOver=false;
+const abDay=()=>{const d=today();let t=S.ab;if(!t||typeof t!=="object"||!isISO(t.first))t=S.ab={first:S.days.find(x=>x<d)||d,d,n:0,at:0,g:0};if(t.d!==d){t.d=d;t.n=0}return t};
+function abMay(){
+  if(!AB||!ADW||!ADW.showFull||adFree()||navigator.onLine===false)return false;
+  const t=abDay(),ago=Date.now()-t.at;
+  return t.first<today()&&t.n<(+AB.day||0)&&(ago<0||ago>=(+AB.gap||10)*MIN)&&!(MC&&Array.isArray(MC.events)&&gtQuiet());
+}
+const abPrep=()=>{if(abMay()&&!AD.full)ADW.prepareFull()};
+function abTest(){abDue=true;abPrep()}                                   // the ad is fetched while the result is being read
+function abLeave(){if(!abDue)return;abDue=false;setTimeout(abShow,450)}
+function abGame(){if(!ADW||!ADW.showFull)return;abOver=true;const t=abDay();t.g=(t.g||0)+1;save();if(t.g>=(AB&&+AB.games||3))abPrep()}
+function abMenu(){if(abOver&&(abDay().g||0)>=(AB&&+AB.games||3))setTimeout(abShow,450);abOver=false}
+function abShow(){
+  if(!abMay()||!AD.full||Q||document.hidden||!$("pop").hidden||!$("nmF").hidden||revMay()||Date.now()-popAt<2e4)return; // asking for a review comes first
+  ADW.showFull();
+}
 function adOffer(){adAsked=true;openPop({kind:"ads",title:adH()+" Ads વગર શાંતિથી વાંચો",lines:["એક Ad પૂરી જુઓ","પછી "+adH()+" સુધી એપમાં એકેય Ad નહીં"],btn:"Ad જુઓ",later:"અત્યારે નહીં",act:()=>ADW.show()})}
 const AD_WAIT=120,AD_AWAY=18e5; // seconds of use before the question; half an hour in the background counts as opening the app anew
 let adSec=0,adAsked=false,adHid=0;
