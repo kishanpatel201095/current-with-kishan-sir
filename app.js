@@ -1750,7 +1750,11 @@ $("coach").addEventListener("click",e=>{
   coachEnd(true);if(on)b.click();
 });
 $("coach").addEventListener("touchmove",e=>e.preventDefault(),{passive:false});
-for(const v of["resize","scroll"])window.addEventListener(v,()=>{if(coachNow&&!$("coach").hidden)coachPlace()});
+for(const v of["resize","scroll"])window.addEventListener(v,()=>{
+  if(!coachNow||$("coach").hidden)return;
+  if(v==="resize"){const up=coachNow.el().getBoundingClientRect().bottom-innerHeight*.78;if(up>0)window.scrollBy(0,up)} // the banner has come: the button must stay in sight
+  coachPlace();
+});
 const coachBeen=()=>{const c=COACH.find(c=>c.page===view());if(c)keepLocal(coachKey(c),"1")};
 window.addEventListener("hashchange",()=>{coachBeen();coachEnd(false)});coachBeen();
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("coach").hidden)coachEnd(true)});
