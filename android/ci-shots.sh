@@ -34,7 +34,7 @@ adb shell pm grant $APP android.permission.POST_NOTIFICATIONS
 go(){ adb shell "am start -n $ACT --es link '$1'"; sleep "$2"; }
 icon(){ adb shell am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n $ACT; }
 start; for i in 0 1 2 3 4 5 6 7 8 9; do sleep 1; shot 01-home-$i; done; sleep 6
-go '#pdf' 9; tap '^વાંચો' 900 700; sleep 8; shot 04-open; act
+go '#pdf' 12; shot 02-list; tap '^વાંચો' 927 1054; sleep 8; shot 04-open; act
 adb shell input swipe 500 1700 500 500 200; sleep 3
 adb shell '(input tap 500 1100 &); sleep 0.12; input tap 500 1100'; sleep 1; shot 05-zoom-at-once; sleep 2; shot 06-zoomed
 adb shell input swipe 700 1100 300 900 300; sleep 3; shot 06b-moved
@@ -47,9 +47,5 @@ adb shell input keyevent 4; sleep 3; adb shell input tap 927 1530; sleep 5; shot
 adb shell svc wifi enable; adb shell svc data enable; sleep 12; tap 'ફરી પ્રયત્ન' 540 1300; sleep 10; shot 14-again; act
 adb shell input swipe 1060 320 1060 1500 1500; sleep 2; shot 14b-handle
 adb shell input keyevent 4; sleep 2
-go '#home' 100; shot 20-question; adb shell input tap 540 1500; sleep 40; shot 21-ad; tap 'close' || adb shell input tap 1010 62; sleep 3; shot 22-reward; act
-adb shell am force-stop $APP
-adb shell "am start -W -n $ACT --es tryTitle '🧩 આજનો GK કોયડો આવી ગયો' --es tryBody 'સંકેત વાંચો અને ઓળખો.' --es tryLink '#puzzle' --es tryImage 'https://current.teachingkishan.com/n/app-update-12.webp'"
-sleep 20; adb shell cmd statusbar expand-notifications; sleep 3; shot 23-notification
 adb logcat -d -s AndroidRuntime:E | tail -n 60 > shots/crash-log.txt
 rm -f shots/u.xml; ls -la shots; cat shots/log.txt
