@@ -1,14 +1,6 @@
 <!DOCTYPE html>
 <html lang="gu">
-<head><script>/* emulator only */
-(()=>{const K="tk_ca_quiz_v1";if(!localStorage[K]||!localStorage.ci){localStorage.ci=1;localStorage[K]=JSON.stringify({days:["2026-12-01","2026-12-02"],seen:"2026-12-23-results",updAsk:"x",rev:{ok:true},me:{n:"Kishan Patel",d:7,id:"00",s:Date.now()}});for(const k of["","_papers","_gtop","_syl"])localStorage["tk_coach"+k]="1"}
-const w=ms=>new Promise(r=>setTimeout(r,ms)),$=i=>document.getElementById(i),q=s=>[...document.querySelectorAll(s)].find(e=>e.offsetParent);
-addEventListener("load",async()=>{await w(14000);if(!$("pop").hidden)$("popX").click();
- for(let run=0;run<2;run++){location.hash="mcq";await w(1800);for(const s of["#mGrid button","#mOne button[data-g]","#mOne button[data-i]:not([data-look])"]){if(!s.includes("data-i")&&q("#mOne button[data-i]:not([data-look])"))continue;const e=q(s);if(e){e.click();await w(1500)}}
-  for(let i=0;i<40&&$("result").hidden;i++){const o=q("#opts button:not([disabled])");if(o)o.click();await w(60);$("nextBtn").click();await w(60)}
-  for(let i=0;i<3&&$("result").hidden;i++){$("subBtn").click();await w(300)}
-  await w(15000);$("homeBtn").click();await w(40000)}
-})})();</script>
+<head><script>/* emulator only */(()=>{const K="tk_ca_quiz_v1";if(!localStorage.ci){localStorage.ci=1;localStorage[K]=JSON.stringify({days:["2026-12-01","2026-12-02"],seen:"2026-12-23-results",updAsk:"x",rev:{ok:true},me:{n:"Kishan Patel",d:7,id:"00",s:Date.now()}});for(const k of["","_papers","_gtop","_syl"])localStorage["tk_coach"+k]="1"}})();</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Current With Kishan Sir</title>
