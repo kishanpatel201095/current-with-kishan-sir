@@ -38,3 +38,4 @@ for i in $(seq -w 1 12); do sleep 5; shot v$i; act; done
 adb logcat -d -v time | grep -i '/Ads' | cut -c1-220 | tail -n 80 > shots/ads-log.txt
 adb logcat -d -s AndroidRuntime:E | tail -n 60 > shots/crash-log.txt
 rm -f shots/u.xml; ls -la shots; cat shots/log.txt
+# r8
