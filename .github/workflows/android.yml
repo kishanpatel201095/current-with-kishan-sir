@@ -28,6 +28,11 @@ jobs:
             echo "with notifications"; else echo "without notifications"; fi
       - name: Check that the release version compiles with ads and the Meta SDK (dummy Meta IDs)
         run: gradle -p android processReleaseManifest compileReleaseJavaWithJavac -PMETA_APP_ID=1234567890 -PMETA_CLIENT_TOKEN=dummy --no-daemon --stacktrace
+      - name: Build the release bundle (unsigned) and show what R8 reached; Google Play wants at least 25% each
+        run: |
+          gradle -p android bundleRelease --no-daemon --stacktrace
+          A=$(ls android/app/build/outputs/bundle/release/*.aab); ls -l "$A"; unzip -lv "$A" | grep '\.dex'; unzip -l "$A" | grep BUNDLE-METADATA
+          unzip -p "$A" 'BUNDLE-METADATA/com.android.tools/r8.json' | head -c 6000 || true
       - name: Show the release manifest entries
         run: |
           M=$(find android/app/build/intermediates -name AndroidManifest.xml -path "*merged*elease*" | head -1)

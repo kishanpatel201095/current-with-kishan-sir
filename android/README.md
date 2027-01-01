@@ -20,6 +20,11 @@ It shows Google Play's own review card (In-App Review) when the website calls `T
 website asks and opens the Play Store instead. Google's rules: no question or button before the card, and Google decides whether it really appears
 (it does not say). The card can only be seen in a copy installed from the Play Store (internal test track); test APKs show a short message in its place.
 
+## Small code (R8)
+
+From 1.3 the release build is shrunk, optimised and renamed by R8 (Google Play requirement from February 2027). Rules: `app/proguard-rules.pro`.
+`TEST_R8=1` in gradle.properties gives a test APK with the same treatment, for the emulator check.
+
 ## Ads
 
 Full-screen ad in the pause after a test or after some games (1.3 on, needs `ADMOB_FULL_ID`): when and how often is decided by the website
