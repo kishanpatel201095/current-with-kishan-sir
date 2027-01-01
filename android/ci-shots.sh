@@ -33,19 +33,12 @@ adb install -r android/app/build/outputs/apk/debug/app-debug.apk
 adb shell pm grant $APP android.permission.POST_NOTIFICATIONS
 go(){ adb shell "am start -n $ACT --es link '$1'"; sleep "$2"; }
 icon(){ adb shell am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n $ACT; }
-start; for i in 0 1 2 3 4 5 6 7 8 9; do sleep 1; shot 01-home-$i; done; sleep 6
-go '#pdf' 12; shot 02-list; tap '^વાંચો' 927 1054; sleep 8; shot 04-open; act
-adb shell input swipe 500 1700 500 500 200; sleep 3
-adb shell '(input tap 500 1100 &); sleep 0.12; input tap 500 1100'; sleep 1; shot 05-zoom-at-once; sleep 2; shot 06-zoomed
-adb shell input swipe 700 1100 300 900 300; sleep 3; shot 06b-moved
-adb shell input keyevent 3; sleep 3; icon; sleep 6; shot 09-icon-again; act
-adb shell input keyevent 3; sleep 2; adb shell input keyevent 187; sleep 3; adb shell input tap 540 1100; sleep 4; shot 09b-from-recents; act
-adb shell input keyevent 4; sleep 3; shot 10-list-tick; act
-adb shell svc wifi disable; adb shell svc data disable; sleep 6
-tap 'વાંચો' 900 1054; sleep 5; shot 11-no-internet-same; act
-adb shell input keyevent 4; sleep 3; adb shell input tap 927 1530; sleep 5; shot 13-no-internet-other; act
-adb shell svc wifi enable; adb shell svc data enable; sleep 12; tap 'ફરી પ્રયત્ન' 540 1300; sleep 10; shot 14-again; act
-adb shell input swipe 1060 320 1060 1500 1500; sleep 2; shot 14b-handle
-adb shell input keyevent 4; sleep 2
+start; for i in 0 1 2 3 4 5 6 7 8 9; do sleep .3; adb exec-out date +%T >> shots/log.txt; shot 01-home-$i; done; sleep 6
+adb shell svc wifi disable; adb shell svc data disable; sleep 5
+go '#pdf' 8; shot 02-list
+adb shell svc wifi enable; adb shell svc data enable; sleep 20
+go '#pdf' 12; shot 03-list; adb shell svc wifi disable; adb shell svc data disable; sleep 5; adb shell input tap 927 1054; sleep 5; shot 13-no-internet
+adb shell svc wifi enable; adb shell svc data enable; sleep 20; tap '^ફરી પ્રયત્ન કરો' 540 1398; sleep 10; shot 14-again; act
+adb shell input swipe 1060 320 1060 1500 1500; sleep 1; shot 14b-handle
 adb logcat -d -s AndroidRuntime:E | tail -n 60 > shots/crash-log.txt
 rm -f shots/u.xml; ls -la shots; cat shots/log.txt
