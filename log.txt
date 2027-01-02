@@ -1,0 +1,7 @@
+TAP ^Wait at 540 1320
+    topResumedActivity=ActivityRecord{b4fdb11 u0 com.teachingkishan.current.test/com.teachingkishan.current.PdfActivity t8}
+TAP ^Wait at 540 1320
+    topResumedActivity=ActivityRecord{c389a69 u0 com.teachingkishan.current.test/com.teachingkishan.current.PdfActivity t9}
+TAP ડાઉનલોડ 938 204
+total 512
+-rwxrwx--- 1 u0_a186 media_rw 519996 2027-01-02 07:04 ca-2027-01-02.pdf
