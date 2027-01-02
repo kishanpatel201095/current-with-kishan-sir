@@ -303,7 +303,8 @@ final class PdfView extends View {
         int w = Math.min(getWidth(), WIDEST), h = Math.max(1, Math.round(w * ratio[i])), now = round;
         worker.execute(() -> {
             Bitmap[] m = new Bitmap[1];
-            if (now == round && near(i)) try (PdfRenderer.Page g = p.openPage(i)) {
+            boolean wanted = now == round && near(i);
+            if (wanted) try (PdfRenderer.Page g = p.openPage(i)) {
                 Bitmap b = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
                 b.eraseColor(Color.WHITE);
                 g.render(b, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY);
@@ -318,7 +319,8 @@ final class PdfView extends View {
                     pages.put(i, m[0]);
                     makeRoom();
                     invalidate();
-                } else if (near(i) && pages.get(i) == null) asked.add(i); // do not try a damaged page again and again
+                } else if (wanted) asked.add(i); // do not try a damaged page again and again
+                else invalidate();               // it had scrolled away: asked for again if it is back
             });
         });
     }
