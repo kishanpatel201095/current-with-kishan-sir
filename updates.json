@@ -1,6 +1,36 @@
 {
- "updated": "2027-01-01",
+ "updated": "2027-01-02",
  "items": [
+  {
+   "id": "2027/01/gsssb-cce-answer-key-2027",
+   "kind": "key",
+   "scope": "gujarat",
+   "org": "ગુજરાત ગૌણ સેવા પસંદગી મંડળ (GSSSB)",
+   "title": "CCE ગ્રુપ-A અને ગ્રુપ-B પ્રાથમિક પરીક્ષા",
+   "tag": "પ્રોવિઝનલ આન્સર કી",
+   "adv": "468/202627",
+   "exam": "16 થી 23 ડિસેમ્બર 2026",
+   "info": "વાંધા 7 જાન્યુઆરીએ રાત્રે 11:55 સુધી ફક્ત ઓનલાઇન, આધાર-પુરાવા સાથે આપી શકાશે.",
+   "date": "2027-01-07",
+   "dateLbl": "વાંધાની છેલ્લી તારીખ",
+   "posted": "2027-01-01",
+   "official": "https://ojas.gujarat.gov.in"
+  },
+  {
+   "id": "2027/01/gsssb-municipal-accountant-provisional-answer-key-2026",
+   "kind": "key",
+   "scope": "gujarat",
+   "org": "ગુજરાત ગૌણ સેવા પસંદગી મંડળ (GSSSB)",
+   "title": "મ્યુનિસિપલ એકાઉન્ટન્ટ (82 જગ્યા)",
+   "tag": "પ્રોવિઝનલ આન્સર કી",
+   "adv": "450/202627",
+   "exam": "24 ડિસેમ્બર 2026",
+   "info": "રિસ્પોન્સ શીટ સાથે જાહેર. વાંધા 6 જાન્યુઆરીએ રાત્રે 11:55 સુધી ઓનલાઇન આપી શકાશે.",
+   "date": "2027-01-06",
+   "dateLbl": "વાંધાની છેલ્લી તારીખ",
+   "posted": "2027-01-01",
+   "official": "https://gsssb.gujarat.gov.in"
+  },
   {
    "id": "2026/12/gsssb-sub-accountant-auditor-primary-exam-marks-and-main-exam-schedule",
    "kind": "result",
