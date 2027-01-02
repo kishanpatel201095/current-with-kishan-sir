@@ -1,5 +1,5 @@
 name: Android app test in emulator
-# Opens the test APK in a cloud Android phone and saves screenshots to the branch "apk-test".
+# Opens the test APK in a cloud Android phone and saves screenshots to the branch "apk-test2".
 on:
   push:
     paths: ["android/ci-shots.sh", ".github/workflows/android-test.yml"]
@@ -32,13 +32,13 @@ jobs:
           arch: x86_64
           profile: pixel_6
           script: bash android/ci-shots.sh
-      - name: Save screenshots to the apk-test branch
+      - name: Save screenshots to the apk-test2 branch
         if: always()
         env:
           TOKEN: ${{ github.token }}
         run: |
           cd shots
-          git init -q -b apk-test
+          git init -q -b apk-test2
           git add -A
           git -c user.name="github-actions" -c user.email="actions@users.noreply.github.com" commit -qm "Emulator screenshots"
-          git push -f "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}" apk-test
+          git push -f "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}" apk-test2
