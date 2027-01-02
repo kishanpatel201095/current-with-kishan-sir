@@ -1,12 +1,19 @@
 package com.teachingkishan.current;
 
 import android.app.Activity;
+import android.app.DownloadManager;
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
 import android.content.ContentResolver;
 import android.content.ContentValues;
 import android.content.Intent;
 import android.graphics.Insets;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.pdf.PdfRenderer;
+import android.net.ConnectivityManager;
+import android.net.NetworkCapabilities;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -225,6 +232,7 @@ public class PdfActivity extends Activity {
             }
             return;
         }
+        if (!getSystemService(NotificationManager.class).areNotificationsEnabled() && systemDownload()) return;
         new Thread(() -> {
             ContentResolver r = getContentResolver();
             Uri to = null;
@@ -249,8 +257,54 @@ public class PdfActivity extends Activity {
                 }
             }
             boolean done = ok;
+            if (ok) tellDownloaded(to);
             onUi(() -> saved(done));
         }).start();
+    }
+
+    /**
+     * For a student who has not allowed the app's notifications: the phone's own downloader fetches the file again and shows
+     * its own notification, which needs no permission. Without internet: false, and the copy kept in the app is used.
+     */
+    private boolean systemDownload() {
+        try {
+            ConnectivityManager net = getSystemService(ConnectivityManager.class);
+            NetworkCapabilities c = net.getNetworkCapabilities(net.getActiveNetwork());
+            if (c == null || !c.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)) return false;
+            String name = url.getLastPathSegment();
+            getSystemService(DownloadManager.class).enqueue(new DownloadManager.Request(url).setTitle(name).setMimeType("application/pdf")
+                    .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
+                    .setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, name));
+        } catch (RuntimeException e) {
+            return false;
+        }
+        save.setText("ડાઉનલોડ શરૂ ✓");
+        Toast.makeText(this, "ડાઉનલોડ શરૂ થયું. ઉપરની notification પર દબાવીને PDF ખોલો.", Toast.LENGTH_LONG).show();
+        return true;
+    }
+
+    /** "Downloaded" in the phone's notification bar; a tap opens the file in the student's own PDF app. */
+    private void tellDownloaded(Uri file) {
+        if (Build.VERSION.SDK_INT < 26) return;
+        try {
+            NotificationManager m = getSystemService(NotificationManager.class);
+            NotificationChannel ch = new NotificationChannel("downloads", "ડાઉનલોડ", NotificationManager.IMPORTANCE_DEFAULT);
+            ch.setSound(null, null);
+            m.createNotificationChannel(ch);
+            Intent view = new Intent(Intent.ACTION_VIEW).setDataAndType(file, "application/pdf")
+                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+            int id = file.hashCode();
+            m.notify("pdf", id, new Notification.Builder(this, "downloads")
+                    .setSmallIcon(android.R.drawable.stat_sys_download_done)
+                    .setColor(BRAND)
+                    .setContentTitle(url.getLastPathSegment())
+                    .setContentText("ડાઉનલોડ પૂરું થયું. ખોલવા માટે દબાવો.")
+                    .setAutoCancel(true)
+                    .setContentIntent(PendingIntent.getActivity(this, id, view, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE))
+                    .build());
+        } catch (RuntimeException ignored) {
+            // the file is in Downloads all the same
+        }
     }
 
     @Override
@@ -269,6 +323,7 @@ public class PdfActivity extends Activity {
                 ok = false;
             }
             boolean done = ok;
+            if (ok) tellDownloaded(to);
             onUi(() -> saved(done));
         }).start();
     }
