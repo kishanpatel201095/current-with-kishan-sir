@@ -1537,7 +1537,7 @@ window.tkUpdate=v=>{
 };
 if(APPJ&&APPJ.checkUpdate)afterSplash(()=>APPJ.checkUpdate());
 async function checkNotice(){
-  const d=await getJSON("notice.json");if(d&&d.review)RV=d.review;if(d)AB=d.ads&&d.ads.on?d.ads:null;if(!d||(Q&&!Q.done))return;
+  const d=await getJSON("notice.json");if(d&&d.review)RV=d.review;if(d)AB=d.ads&&d.ads.on?d.ads:null;if(d&&d.house&&ADW&&ADW.house)ADW.house(JSON.stringify(d.house)); /* 1.5 on: the strip while Google has no banner ad, see House.java */ if(!d||(Q&&!Q.done))return;
   const u=d.update,n=d.news,today=addDays(0);if(updUp&&!updLink)return;
   if(u&&APPV&&+u.version>APPV&&/^https:\/\/play\.google\.com\//.test(u.link||"")&&(u.force||updLink||S.updAsk!==today)){
     updLink=false;updUp=true;S.updAsk=today;save();

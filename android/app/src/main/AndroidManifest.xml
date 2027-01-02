@@ -5,8 +5,9 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
-    <!-- Lets the Meta SDK match installs that came from Meta ads -->
+    <!-- Lets the Meta SDK match installs that came from Meta ads; the first one: the strip with Kishan Sir's own course opens his course app -->
     <queries>
+        <package android:name="co.jones.wepsz" />
         <provider android:authorities="com.facebook.katana.provider.PlatformProvider" />
         <package android:name="com.facebook.katana" />
         <package android:name="com.facebook.lite" />

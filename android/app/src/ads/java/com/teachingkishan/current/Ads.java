@@ -41,7 +41,8 @@ import com.google.android.gms.ads.rewarded.RewardedAdLoadCallback;
 final class Ads {
     private static final long FREE_HOURS = 3;            // the website reads this number, so its text always matches
     private static final long FREE_MS = FREE_HOURS * 60 * 60 * 1000;
-    private static final long BANNER_RETRY_MS = 90L * 1000;
+    // No ad for the banner: ask again after 2, 4, then every 8 minutes. (Every 90 seconds, as in 1.2 to 1.4, only wasted requests: 9-14% of them got an ad.)
+    private static final long BANNER_RETRY_MS = 2L * 60 * 1000, BANNER_RETRY_MAX_MS = 8L * 60 * 1000;
     private static final long FULL_GAP_MS = 5L * 60 * 1000;    // the website decides when (notice.json "ads"); this is only the floor below which it never happens
     private static final long AD_LIFE_MS = 55L * 60 * 1000;   // Google's full-screen ads expire after an hour
 
@@ -58,6 +59,8 @@ final class Ads {
     private final Runnable bannerAgain = this::retryBanner;
     private AdView banner;
     private boolean bannerShown;
+    private long bannerWait = BANNER_RETRY_MS;
+    private final House house;
     private long bannerAt;                               // when the last request for a banner was made
     private RewardedAd reward;
     private InterstitialAd full;
@@ -80,6 +83,7 @@ final class Ads {
         this.activity = activity;
         this.box = box;
         this.web = web;
+        house = new House(activity);
         prefs = activity.getSharedPreferences("ads", Context.MODE_PRIVATE);
         test = (activity.getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0;
         bannerUnit = activity.getString(R.string.banner_unit);
@@ -121,32 +125,40 @@ final class Ads {
 
     /* ---------- bottom banner ---------- */
 
-    /** One small banner in the strip below the page. The strip stays hidden until an ad has actually loaded. */
+    /**
+     * One small banner in the strip below the page. The strip has its full height from the start, so the app's buttons never move under a
+     * finger when an ad comes; until Google has an ad, Kishan Sir's own course is shown there (House).
+     */
     private void addBanner() {
         if (banner != null || bannerUnit.isEmpty()) return;
         try {
             AdView ad = new AdView(activity);
             ad.setAdUnitId(bannerUnit);
             int widthDp = (int) (activity.getResources().getDisplayMetrics().widthPixels / activity.getResources().getDisplayMetrics().density);
-            ad.setAdSize(AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(activity, widthDp));
+            AdSize size = AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(activity, widthDp);
+            ad.setAdSize(size);
+            ad.setVisibility(View.INVISIBLE);
             ad.setAdListener(new AdListener() {
                 @Override
                 public void onAdLoaded() {
                     if (banner != ad) return;
                     bannerShown = true;
-                    box.setVisibility(View.VISIBLE);
+                    bannerWait = BANNER_RETRY_MS;
+                    ad.setVisibility(View.VISIBLE);
+                    house.view.setVisibility(View.INVISIBLE);
                 }
 
                 @Override
                 public void onAdFailedToLoad(LoadAdError error) {
-                    // A later request without an ad leaves the earlier ad where it is. (Hiding the strip would also stop
-                    // the refresh for good, because Google refreshes only a banner that can be seen.)
+                    // A later request without an ad leaves the earlier ad where it is.
                     if (banner != ad || bannerShown) return;
-                    box.setVisibility(View.GONE);
                     main.removeCallbacks(bannerAgain);
-                    main.postDelayed(bannerAgain, BANNER_RETRY_MS);
+                    main.postDelayed(bannerAgain, bannerWait);
                 }
             });
+            house.view.setVisibility(View.VISIBLE);
+            box.addView(house.view, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, size.getHeightInPixels(activity)));
+            box.setVisibility(View.VISIBLE);
             box.addView(ad, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL));
             banner = ad;
             bannerAt = System.currentTimeMillis();
@@ -160,6 +172,7 @@ final class Ads {
     private void retryBanner() {
         if (dead || banner == null || bannerShown || until() > 0) return;
         bannerAt = System.currentTimeMillis();
+        bannerWait = Math.min(bannerWait * 2, BANNER_RETRY_MAX_MS);
         banner.loadAd(new AdRequest.Builder().build());
     }
 
@@ -331,6 +344,14 @@ final class Ads {
             main.post(Ads.this::show);
         }
 
+        /** notice.json "house": what the strip shows when Google has no ad. */
+        @JavascriptInterface
+        public void house(String json) {
+            main.post(() -> {
+                if (!dead) house.set(json);
+            });
+        }
+
         @JavascriptInterface
         public void prepareFull() {
             main.post(Ads.this::prepareFull);
@@ -354,7 +375,7 @@ final class Ads {
         if (banner != null && !bannerShown) {            // still no banner: go on asking, never sooner than the usual wait
             main.removeCallbacks(bannerAgain);
             long waited = System.currentTimeMillis() - bannerAt;
-            main.postDelayed(bannerAgain, waited < 0 ? BANNER_RETRY_MS : Math.max(0, BANNER_RETRY_MS - waited));
+            main.postDelayed(bannerAgain, waited < 0 ? bannerWait : Math.max(0, bannerWait - waited));
         }
         if (!showing) apply(); // the ad-free time may have ended while the app was in the background
     }

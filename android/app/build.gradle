@@ -43,8 +43,8 @@ android {
         applicationId 'com.teachingkishan.current'
         minSdk 26          // Android 8+: older phones have a browser engine too old for this site
         targetSdk 36
-        versionCode 5          // raise by 1 for every upload to Play Store; keep MainActivity.APP_VERSION the same number
-        versionName '1.4'
+        versionCode 6          // raise by 1 for every upload to Play Store; keep MainActivity.APP_VERSION the same number
+        versionName '1.5'
         manifestPlaceholders = [
                 metaIdName   : withMeta ? 'com.facebook.sdk.ApplicationId' : 'com.teachingkishan.current.META_ID',
                 metaTokenName: withMeta ? 'com.facebook.sdk.ClientToken' : 'com.teachingkishan.current.META_TOKEN',
@@ -61,6 +61,7 @@ android {
     }
     sourceSets {
         main.java.srcDirs += withAds ? 'src/ads/java' : 'src/noads/java'
+        main.res.srcDirs += withAds ? ['src/ads/res'] : []
         if (trialPages) debug.assets.srcDirs += trialDir
     }
     // The upload key comes from the build environment (GitHub secrets); it is never stored in this repository.
