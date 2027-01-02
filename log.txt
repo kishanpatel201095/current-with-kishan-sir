@@ -1,0 +1,9 @@
+NOT FOUND ^Wait
+TAP બંધારણ 540 2253
+    topResumedActivity=ActivityRecord{e8bb22f u0 com.android.chrome/org.chromium.chrome.browser.firstrun.FirstRunActivity t9}
+NOT FOUND ^Wait
+NOT FOUND ^Wait
+NOT FOUND ^Wait
+TAP બંધારણ 540 2253
+    topResumedActivity=ActivityRecord{414c60d u0 com.teachingkishan.current.test/com.teachingkishan.current.MainActivity t11}
+NOT FOUND ^Wait
