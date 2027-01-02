@@ -31,30 +31,17 @@ bottom(){ for i in 1 2 3 4; do adb shell input swipe 540 1500 540 500 250; sleep
 online
 adb install -r android/app/build/outputs/apk/debug/app-debug.apk
 adb shell pm grant $APP android.permission.POST_NOTIFICATIONS
-# a tester who has already closed the "new in the app" pop-up
-start; sleep 14; adb shell input tap 944 456; sleep 12; shot 00-update-question; dump; tap 'અપડેટ કરો' 540 1408; sleep 1; shot 00b-update; dump
-# at 1 min 40 s nothing yet; after 2 minutes the question comes by itself
-sleep 45; shot 01-before-2-minutes; sleep 50; shot 02-after-2-minutes; dump
-tap 'અત્યારે નહીં' 540 1580; sleep 100; shot 03-after-no-same-session; act; prefs "after no"
-
-# closed and opened again: nothing at first, the question after 2 minutes
-adb shell am force-stop $APP; start; sleep 75; shot 04-opened-again-1-minute; sleep 60; shot 05-opened-again-after-2-minutes; dump
-tap '^Ad જુઓ' 540 1408; sleep 8; shot 05b-full-ad; sleep 32; dump; tap 'close' || adb shell input tap 1010 62
-sleep 3; shot 06-reward; act; prefs "after full ad"; adb shell date +%s >> shots/log.txt
-
-# while ads are off: no question even after 2 minutes; reading to the end asks for a review (test message in place of Google's card)
-adb shell am force-stop $APP; start; sleep 130; shot 07-ads-off-after-2-minutes
-adb shell "am start -n $ACT --es link '#ca'"; sleep 6
-adb shell input keyevent 123; sleep 1; for i in 1 2 3 4 5; do shot 08-review-$i; adb shell input keyevent 123; done
-
-# after 3 hours the banner is back
-adb root; sleep 5; adb wait-for-device; adb shell settings put global auto_time 0
-later(){ adb shell "date @$(( $(adb shell date +%s | tr -d '\r') + $1 ))"; adb shell am force-stop $APP; start; sleep 25; bottom; sleep 4; shot "$2"; }
-later 9600 09-after-2h45
-later 1500 10-after-3h10
-# a notification with a picture; a tap opens the day's puzzle
-adb shell am force-stop $APP
-adb shell "am start -W -n $ACT --es tryTitle '🧩 આજનો GK કોયડો આવી ગયો' --es tryBody 'સંકેત વાંચો અને ઓળખો.' --es tryLink '#puzzle' --es tryImage 'https://current.teachingkishan.com/n/2026-12-25-a.jpg'"
-sleep 20; adb shell cmd statusbar expand-notifications; sleep 3; shot 11-notification; tap 'GK કોયડો' 540 700; sleep 9; shot 12-after-tap; act
+go(){ adb shell "am start -n $ACT --es link '$1'"; sleep "$2"; }
+icon(){ adb shell am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n $ACT; }
+adb shell settings put global hide_error_dialogs 1
+for size in "1600x2560 320" "1080x2340 420"; do set -- $size; n=${1%x*}
+adb shell am force-stop $APP; adb shell wm size $1; adb shell wm density $2; sleep 6; tap '^Wait' 540 1320; start; sleep 16; adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS
+go '#pdf' 24; shot $n-2-open; act
+W=$((n/2)); for k in 1 2 3 4 5 6; do adb shell input swipe $W 1500 $W 1100 700; sleep 2.5
+for q in a b c d e; do adb exec-out screencap -p > shots/f-$n-$k$q.png; done; done
+adb shell input swipe $W 1600 $W 300 120; sleep 4; shot $n-3-fling
+adb shell input keyevent 4; sleep 2; done
+adb shell am force-stop $APP; start; sleep 12; go '#pdf' 24; shot 4-open; tap 'ડાઉનલોડ' 900 200; sleep 1; shot 4-download; adb shell ls -l /sdcard/Download >> shots/log.txt
 adb logcat -d -s AndroidRuntime:E | tail -n 60 > shots/crash-log.txt
 rm -f shots/u.xml; ls -la shots; cat shots/log.txt
+# 5
