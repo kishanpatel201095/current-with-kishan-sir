@@ -1525,7 +1525,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")nmClose()});addEvent
 const APPJ=window.TKApp||null;
 const updGo=link=>APPJ&&APPJ.update?APPJ.update():window.open(link,"_blank","noopener");
 let updT=null,updLink=false,updUp=false; // updLink = a notification asked for it; updUp = the question has been shown since the app was opened
-const UPD_FROM={4:"2027-01-03",5:"2027-01-03"}; // 1.3 came on the day of 1.2: its question waits until this Sunday
+const UPD_FROM={4:"2027-01-03",5:"2027-01-03",6:"2027-01-03"}; // 1.3 came on the day of 1.2: its question waits until this Sunday
 window.tkUpdate=v=>{
   if(!(+v>APPV)||S.updAsk===addDays(0)||(UPD_FROM[v]||"")>addDays(0))return;
   clearTimeout(updT);updT=setTimeout(function f(){
