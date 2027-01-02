@@ -1525,7 +1525,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")nmClose()});addEvent
 const APPJ=window.TKApp||null;
 const updGo=link=>APPJ&&APPJ.update?APPJ.update():window.open(link,"_blank","noopener");
 let updT=null,updLink=false,updUp=false; // updLink = a notification asked for it; updUp = the question has been shown since the app was opened
-const UPD_FROM={4:"2027-01-03"}; // 1.3 came on the day of 1.2: its question waits until this Sunday
+const UPD_FROM={4:"2027-01-03",5:"2027-01-03"}; // 1.3 came on the day of 1.2: its question waits until this Sunday
 window.tkUpdate=v=>{
   if(!(+v>APPV)||S.updAsk===addDays(0)||(UPD_FROM[v]||"")>addDays(0))return;
   clearTimeout(updT);updT=setTimeout(function f(){
@@ -1716,7 +1716,7 @@ window.addEventListener("hashchange",()=>{sOwn=false;sureShow(false)});
    id = remembered on the phone as tk_coach_<id>; el = the button on the home page; till = last day it still counts as new; page = its own page (whoever has been there is not shown it).
    On the home page, after the opening screen and any pop-up; one a visit, newest first. Counts as seen when it is closed or has run for 9 seconds. */
 const COACH=[
-  {id:"pdf",el:()=>PD&&document.querySelector("#home .c-pdf"),page:"pdf",till:"2027-02-28",h:"PDF હવે એપમાં જ ખૂલશે!",p:"એક વાર ખોલેલી PDF પછી ઇન્ટરનેટ વગર પણ વાંચી શકાશે. ફોનમાં રાખવી હોય તો \"ફોનમાં સાચવો\" દબાવો."},
+  {id:"pdf",el:()=>PD&&document.querySelector("#home .c-pdf"),page:"pdf",till:"2027-02-28",h:"PDF હવે એપમાં જ ખૂલશે!",p:"એક વાર ખોલેલી PDF પછી ઇન્ટરનેટ વગર પણ વાંચી શકાશે. ફોનમાં ડાઉનલોડ કરવી હોય તો PDF ની ઉપરનું કેસરી બટન દબાવો."},
   {id:"syl",el:()=>document.querySelector("#home .c-syl"),page:"syllabus",till:"2027-02-05",h:"સિલેબસ હવે એપમાં!",p:"કોન્સ્ટેબલ, PSI, GPSC, CCE, તલાટી, TET, TAT જેવી 20 પરીક્ષાનો સિલેબસ અને પરીક્ષા પદ્ધતિ. ખોલવા આ બટન દબાવો."},
   {id:"gtop",el:()=>gtOn()&&document.querySelector("#home .c-games"),page:"games",till:"2027-01-31",h:"ગેમ રમો, ટોપ 3 માં આવો!",p:"દરેક ગેમમાં આ અઠવાડિયાના ટોપ 3 નાં નામ દેખાશે. સૌથી વધુ રમો અને \"હાર્ડકોર GK ગેમર\" બનો."},
   {id:"papers",el:()=>document.querySelector("#home .c-papers"),page:"papers",till:"2027-01-31",h:"જૂના પેપરો આવી ગયાં!",p:"કોન્સ્ટેબલ, PSI, TET, TAT, GPSC, તલાટી, ક્લાર્ક જેવી 23 પરીક્ષાનાં 174 પેપર. ખોલવા આ બટન દબાવો."},

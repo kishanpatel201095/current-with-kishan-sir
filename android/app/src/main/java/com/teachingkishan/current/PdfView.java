@@ -11,7 +11,7 @@ import android.graphics.RectF;
 import android.graphics.pdf.PdfRenderer;
 import android.os.Handler;
 import android.os.Looper;
-import android.util.LruCache;
+import android.util.SparseArray;
 import android.view.GestureDetector;
 import android.view.MotionEvent;
 import android.view.ScaleGestureDetector;
@@ -25,7 +25,7 @@ import java.util.concurrent.Executors;
 
 /** The pages of a PDF one below the other: scroll, pinch or double tap to zoom, drag the handle on the right to go far. */
 final class PdfView extends View {
-    private static final int BACK = 0xFFDDE2EE, KEEP_BYTES = 44 * 1024 * 1024;
+    private static final int BACK = 0xFFDDE2EE, KEEP_BYTES = 44 * 1024 * 1024, WIDEST = 1440;
     private static final float MAX_ZOOM = 5f;
 
     private final ExecutorService worker = Executors.newSingleThreadExecutor(); // PdfRenderer allows one page at a time
@@ -37,18 +37,14 @@ final class PdfView extends View {
     private final Set<Integer> asked = new HashSet<>();
     private final float dp;
     private final int gap;
-    private final LruCache<Integer, Bitmap> pages = new LruCache<Integer, Bitmap>(KEEP_BYTES) {
-        @Override
-        protected int sizeOf(Integer key, Bitmap b) {
-            return b.getByteCount();
-        }
-    };
+    private final SparseArray<Bitmap> pages = new SparseArray<>();
 
     private PdfRenderer pdf;      // used on the worker thread only
     private float[] ratio;        // height : width of every page
     private float[] tops;         // where each page starts at zoom 1; the last entry is the end
     private float zoom = 1, x, y;
     private int startPage;
+    private volatile int from, to; // the pages on the screen and one on either side: these are never let go
     private volatile int round;   // goes up when everything drawn so far is out of date
     private Bitmap sharp;         // while zoomed: what is on the screen, drawn finely
     private float sharpX, sharpY, sharpZoom;
@@ -154,7 +150,7 @@ final class PdfView extends View {
     /** Lets go of the pictures, e.g. when the app is in the background. They are drawn again when needed. */
     void clear() {
         round++;
-        pages.evictAll();
+        pages.clear();
         asked.clear();
         sharp = null;
     }
@@ -248,11 +244,13 @@ final class PdfView extends View {
             c.drawRect(r, fill);
             Bitmap m = pages.get(i);
             if (m != null) c.drawBitmap(m, null, r, smooth);
-            else need(i);
         }
         if (first >= 0) {
-            if (last + 1 < ratio.length && pages.get(last + 1) == null) need(last + 1);
-            if (first > 0 && pages.get(first - 1) == null) need(first - 1);
+            from = Math.max(0, first - 1);
+            to = Math.min(ratio.length - 1, last + 1);
+            for (int i = first; i <= last; i++) if (pages.get(i) == null) need(i);
+            if (pages.get(to) == null) need(to);
+            if (pages.get(from) == null) need(from);
         }
         if (sharp != null && sharpZoom == zoom) c.drawBitmap(sharp, sharpX - x, sharpY - y, null);
 
@@ -277,14 +275,32 @@ final class PdfView extends View {
     }
 
     private boolean near(int i) {
-        float t = tops[i] * zoom - y, h = getHeight() + getWidth() * ratio[i];
-        return t < h * 1.2f && t + getWidth() * ratio[i] * zoom > -h * .2f;
+        return i >= from && i <= to;
+    }
+
+    /** Lets the farthest pages go when there are too many. A page that is still needed stays, however large: dropping it would make it come back at once, for ever. */
+    private void makeRoom() {
+        int sum = 0;
+        for (int i = 0; i < pages.size(); i++) sum += pages.valueAt(i).getByteCount();
+        while (sum > KEEP_BYTES) {
+            int far = -1, best = 0;
+            for (int i = 0; i < pages.size(); i++) {
+                int p = pages.keyAt(i), d = p < from ? from - p : p - to;
+                if (d > best) {
+                    best = d;
+                    far = i;
+                }
+            }
+            if (far < 0) return;
+            sum -= pages.valueAt(far).getByteCount();
+            pages.removeAt(far);
+        }
     }
 
     private void need(int i) {
         PdfRenderer p = pdf;
         if (p == null || !asked.add(i)) return;
-        int w = Math.min(getWidth(), 1440), h = Math.max(1, Math.round(w * ratio[i])), now = round;
+        int w = Math.min(getWidth(), WIDEST), h = Math.max(1, Math.round(w * ratio[i])), now = round;
         worker.execute(() -> {
             Bitmap[] m = new Bitmap[1];
             if (now == round && near(i)) try (PdfRenderer.Page g = p.openPage(i)) {
@@ -300,6 +316,7 @@ final class PdfView extends View {
                 asked.remove(i);
                 if (m[0] != null) {
                     pages.put(i, m[0]);
+                    makeRoom();
                     invalidate();
                 } else if (near(i) && pages.get(i) == null) asked.add(i); // do not try a damaged page again and again
             });

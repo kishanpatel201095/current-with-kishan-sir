@@ -76,7 +76,7 @@ public class PdfActivity extends Activity {
         LinearLayout.LayoutParams np = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1);
         np.setMargins(dp(4), 0, dp(10), 0);
         bar.addView(name, np);
-        save = button("ફોનમાં સાચવો");
+        save = button("⬇ ડાઉનલોડ");
         save.setVisibility(View.GONE);
         save.setOnClickListener(v -> save());
         bar.addView(save);
@@ -284,8 +284,8 @@ public class PdfActivity extends Activity {
 
     private void saved(boolean ok) {
         save.setEnabled(!ok);
-        if (ok) save.setText("સચવાઈ ગઈ ✓");
-        Toast.makeText(this, !ok ? "PDF સચવાઈ નથી. ફોનમાં જગ્યા તપાસો." : Build.VERSION.SDK_INT < 29 ? "PDF સચવાઈ ગઈ." : "PDF ફોનના Downloads ફોલ્ડરમાં સચવાઈ ગઈ.", Toast.LENGTH_LONG).show();
+        if (ok) save.setText("ડાઉનલોડ થઈ ✓");
+        Toast.makeText(this, !ok ? "PDF સચવાઈ નથી. ફોનમાં જગ્યા તપાસો." : Build.VERSION.SDK_INT < 29 ? "PDF સચવાઈ ગઈ." : "PDF ફોનમાં ડાઉનલોડ થઈ ગઈ: Files એપ → Downloads ફોલ્ડર", Toast.LENGTH_LONG).show();
     }
 
     /** Closed by the student */
