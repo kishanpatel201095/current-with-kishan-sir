@@ -1578,18 +1578,22 @@ window.addEventListener("hashchange",()=>{if(revDue)reviewSoon(900)});
    or a game is going on or something is being typed, and is left out when no ad is available. "અત્યારે નહીં" = not again until the app is opened anew.
    Google's rules: the text may only say what to do and what the student gets (never "support us"), and "no" must always be possible. */
 const ADW=window.TKAds&&window.TKAds.show?window.TKAds:null;
-let AD={},adTry=0;
-function adPrep(){if(!ADW||Date.now()-adTry<6e4)return;adTry=Date.now();ADW.prepare()}
+let AD={until:+S.adU||0},adTry=0,adTries=0,adWant=0;
+/* Asked for only when it is about to be used: 40 seconds before the question, or on a tap. (Until 2 Jan 2027 it was fetched at every opening and change of screen:
+   244,000 requests for 2,200 ads seen, and Google answers fewer requests of an app that wastes them.) No ad: again after 5 minutes, 3 times at most. */
+function adPrep(){if(!ADW||adTries>2||Date.now()-adTry<3e5)return;adTry=Date.now();adTries++;ADW.prepare()}
 const adH=()=>(+AD.hours||3)+" કલાક"; // set in the Android app
 const adFree=()=>AD.until>Date.now();
 const adTill=()=>{const d=new Date(AD.until);return(dkey(d)===today()?"આજે ":"કાલે ")+d.toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"}).toUpperCase()+" સુધી"};
 function adRow(){
-  const on=!!ADW&&!!AD.on&&(adFree()||AD.ready);$("adRow").hidden=!on;if(!on)return;
+  const on=!!ADW&&AD.on!==false&&(adFree()||navigator.onLine!==false);$("adRow").hidden=!on;if(!on)return;
   const f=adFree();$("adRow").classList.toggle("free",f);$("adRow").disabled=f;
   $("adRowT").textContent=f?"એપમાં Ads બંધ છે":adH()+" Ads વગર વાપરો";$("adRowS").textContent=f?adTill():"એક Ad પૂરી જુઓ અને બધી Ads બંધ";
 }
 window.tkAds=(s,ev)=>{
-  AD=s||{};adRow();
+  AD=s||{};if((+S.adU||0)!==(+AD.until||0)){S.adU=+AD.until||0;save()}
+  adRow();
+  if(adWant&&(AD.ready||adFree())){clearTimeout(adWant);adWant=0;if(AD.ready&&!adBusy())adOffer()}
   if(ev==="reward")toast("થઈ ગયું! હવે "+adTill()+" એપમાં એકેય Ad નહીં આવે.");
   if(ev==="full"){const t=abDay();t.n++;t.at=Date.now();t.g=0;save();popAt=Date.now()}
   if(ev==="fullclosed")popAt=Date.now();
@@ -1624,14 +1628,17 @@ let adSec=0,adAsked=false,adHid=0;
 const adBusy=()=>!!Q||!$("pop").hidden||!$("errF").hidden||!$("repF").hidden||!$("nmF").hidden||(view()==="games"&&!$("gBack").hidden)||/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||"");
 function adTick(){
   if(adFree()){adSec=0;adAsked=false;return}
-  if(document.hidden||!AD.on)return;
+  if(document.hidden||AD.on===false)return;
   adSec++;
   if(!AD.ready&&!adAsked&&adSec>AD_WAIT-40)adPrep(); // e.g. the hours without ads have just ended
   if(adSec<AD_WAIT||adAsked||!AD.ready||navigator.onLine===false||Date.now()-popAt<2e4||adBusy())return;
   adOffer();
 }
-$("adRow").addEventListener("click",()=>{if(!adFree()&&AD.ready)adOffer()});
-if(ADW){setTimeout(adPrep,2500);setInterval(adTick,1000);window.addEventListener("hashchange",()=>{adRow();adPrep()});document.addEventListener("visibilitychange",()=>{if(document.hidden){adHid=Date.now();return}if(adHid&&Date.now()-adHid>AD_AWAY){adSec=0;adAsked=false}adPrep()})}
+$("adRow").addEventListener("click",()=>{
+  if(adFree()||adWant)return;if(AD.ready)return adOffer();
+  adWant=setTimeout(()=>{adWant=0;toast("અત્યારે Ad મળી નથી. થોડી વાર પછી ફરી પ્રયત્ન કરો.")},12e3);adTry=Date.now();toast("Ad આવી રહી છે…");ADW.prepare();
+});
+if(ADW){adRow();setInterval(adTick,1000);window.addEventListener("hashchange",adRow);document.addEventListener("visibilitychange",()=>{if(document.hidden){adHid=Date.now();return}if(adHid&&Date.now()-adHid>AD_AWAY){adSec=0;adAsked=false;adTries=0}})}
 
 onBtn("jList",b=>{if(b.dataset.more){jMore+=JOB_PAGE;renderBharti();return}
   const j=jShown[+b.dataset.n];if(!j||!b.classList.contains("wa"))return;
